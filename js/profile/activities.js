@@ -270,15 +270,44 @@ async function initActivities() {
 
 // ======================================================
 // Build Activity Description
+// (December 2026: title first, details on a second, lighter line)
 // ======================================================
+
+const ACTIVITY_TYPE_LABELS = {
+    en: {
+        workshop: "Workshop",
+        conference: "Conference",
+        seminar: "Seminar",
+        forum: "Forum",
+        program: "Programme",
+        festival: "Festival"
+    },
+    ar: {
+        workshop: "ورشة عمل",
+        conference: "مؤتمر",
+        seminar: "ندوة",
+        forum: "ملتقى",
+        program: "برنامج",
+        festival: "مهرجان"
+    }
+};
 
 function buildDescription(
     activity,
     lang
 ) {
 
+    // Remove the linking word at the end ("entitled", "titled", "on", "the" / "بعنوان", "حول")
     const description =
-        activity.description?.[lang] || "";
+        (activity.description?.[lang] || "")
+            .trim()
+            .replace(
+                lang === "ar"
+                    ? /\s+(بعنوان|حول)$/
+                    : /\s+(entitled|titled|on|the)$/i,
+                ""
+            )
+            .replace(/[\s,،]+$/, "");
 
     const title =
         activity.title?.[lang] || "";
@@ -298,26 +327,27 @@ function buildDescription(
             lang
         );
 
-    const parts = [
+    const type =
+        ACTIVITY_TYPE_LABELS[lang]?.[normalizeType(activity.type)] || "";
 
-        description
-            ? `${description} <strong>"${title}"</strong>`
-            : "",
+    const sep =
+        lang === "ar" ? "، " : ", ";
 
-        host,
-        institution,
-        city,
-        date
+    const place =
+        [host, institution, city].filter(Boolean).join(sep);
 
-    ].filter(Boolean);
+    const meta =
+        [description, place, date]
+            .filter(Boolean)
+            .join(" · ");
 
-    if (lang === "ar") {
-
-        return parts.join("، ") + ".";
-
-    }
-
-    return parts.join(", ") + ".";
+    return `
+        <div class="act-title">
+            <strong>${title}</strong>
+            ${type ? `<span class="act-tag">${type}</span>` : ""}
+        </div>
+        <div class="act-meta">${meta}</div>
+    `;
 
 }
 

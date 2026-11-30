@@ -65,6 +65,43 @@ async function initPublications() {
             ".publication-table"
         );
 
+    // ==================================================
+    // December 2026: search box (created here, so the HTML
+    // pages do not need to change)
+    // ==================================================
+
+    const searchLabels = {
+        en: { placeholder: "Search title, author, journal or year", short: "Search publications", label: "Search publications" },
+        ar: { placeholder: "ابحث بالعنوان أو المؤلف أو السنة", short: "ابحث في المنشورات", label: "البحث في المنشورات" }
+    };
+
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "publication-search";
+    searchWrap.innerHTML = `
+        <svg class="publication-search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input type="search" id="publicationSearch"
+            placeholder="${searchLabels[lang].placeholder}"
+            aria-label="${searchLabels[lang].label}"
+            autocomplete="off">
+    `;
+    filterContainer.insertAdjacentElement("afterend", searchWrap);
+
+    const searchInput = searchWrap.querySelector("input");
+
+    // Small screens: a shorter hint, so it is never cut off
+    // (the text stays 16 px, so iPhone does not zoom in when tapped)
+    const smallScreen = window.matchMedia("(max-width: 419px)");
+    const setHint = () => {
+        searchInput.placeholder = smallScreen.matches
+            ? searchLabels[lang].short
+            : searchLabels[lang].placeholder;
+    };
+    setHint();
+    if (smallScreen.addEventListener) {
+        smallScreen.addEventListener("change", setHint);
+    }
+    let currentFilter = "all";
+
     try {
 
         const response =
@@ -129,15 +166,26 @@ async function initPublications() {
                         "active"
                     );
 
+                    currentFilter =
+                        button.dataset.filter;
+
                     renderPublications(
                         publications,
-                        button.dataset.filter
+                        currentFilter
                     );
 
                 }
             );
 
         });
+
+        searchInput.addEventListener(
+            "input",
+            () => renderPublications(
+                publications,
+                currentFilter
+            )
+        );
 
         // ==============================================
         // Render Publications
@@ -148,13 +196,23 @@ async function initPublications() {
             filter
         ) {
 
+            const query =
+                normaliseText(searchInput.value);
+
             const filteredPublications =
-                filter === "all"
+                (filter === "all"
                     ? publicationsData
                     : publicationsData.filter(
                         publication =>
                             publication.type ===
                             filter
+                    ))
+                    .filter(
+                        publication =>
+                            !query ||
+                            normaliseText(
+                                Object.values(publication).join(" ")
+                            ).includes(query)
                     );
 
             tableBody.innerHTML = "";
@@ -178,22 +236,10 @@ async function initPublications() {
                         <td>${publication.year}</td>
 
                         <td>
-                            ${formatCitation(
-                                publication
+                            ${formatCitationLinked(
+                                publication,
+                                lang
                             )}
-
-                            ${
-                                publication.link
-                                    ? `
-                                    <a
-                                        href="${publication.link}"
-                                        target="_blank"
-                                        rel="noopener noreferrer">
-                                        [Link]<span class="sr-only"> – ${publication.title} ${lang === "ar" ? "(يُفتح في نافذة جديدة)" : "(opens in a new tab)"}</span>
-                                    </a>
-                                    `
-                                    : ""
-                            }
                         </td>
                     `;
 
@@ -270,6 +316,62 @@ async function initPublications() {
         }
 
     }
+
+}
+
+// ======================================================
+// December 2026 helpers: linked title, own name in bold,
+// and text matching for the search box
+// ======================================================
+
+const OWN_NAME = "Alardawi, M.";
+
+function formatCitationLinked(pub, lang) {
+
+    let citation =
+        formatCitation(pub);
+
+    // Own name in bold
+    citation =
+        citation.replace(
+            OWN_NAME,
+            `<strong class="own-name">${OWN_NAME}</strong>`
+        );
+
+    // The title itself becomes the link (replaces "[Link]")
+    if (pub.link && pub.title) {
+
+        const at =
+            citation.indexOf(pub.title);
+
+        if (at !== -1) {
+
+            const newTab =
+                lang === "ar"
+                    ? "(يُفتح في نافذة جديدة)"
+                    : "(opens in a new tab)";
+
+            citation =
+                citation.slice(0, at) +
+                `<a class="pub-link" href="${pub.link}" target="_blank" rel="noopener noreferrer">${pub.title}<span class="pub-link-icon" aria-hidden="true">↗</span><span class="sr-only"> ${newTab}</span></a>` +
+                citation.slice(at + pub.title.length);
+
+        }
+
+    }
+
+    return citation;
+
+}
+
+function normaliseText(text = "") {
+
+    return String(text)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[‘’'"]/g, "")
+        .trim();
 
 }
 

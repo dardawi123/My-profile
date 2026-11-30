@@ -1,118 +1,165 @@
 {
-
   "title": {
     "en": "Training Courses and Skills",
     "ar": "الدورات التدريبية والمهارات"
   },
+  "groups": [
+    {
+      "id": "research",
+      "en": "Research Methods and Artificial Intelligence",
+      "ar": "مناهج البحث والذكاء الاصطناعي"
+    },
+    {
+      "id": "teaching",
+      "en": "Teaching and Educational Technology",
+      "ar": "التدريس والتقنيات التعليمية"
+    },
+    {
+      "id": "media",
+      "en": "Media and Communication",
+      "ar": "الإعلام والاتصال"
+    },
+    {
+      "id": "admin",
+      "en": "Academic Administration and Professional Development",
+      "ar": "الإدارة الأكاديمية والتطوير المهني"
+    }
+  ],
   "items": [
     {
+      "group": "admin",
       "en": "Academic Promotion Regulations and Procedures: File Preparation and Points Calculation.",
       "ar": "لوائح الترقية وإجراءاتها: إعداد ملف الترقية واحتساب النقاط."
     },
     {
+      "group": "research",
       "en": "Screenwriting with Artificial Intelligence.",
       "ar": "دورة في كتابة السيناريو باستخدام الذكاء الاصطناعي."
     },
     {
+      "group": "teaching",
       "en": "Video Games: Educational and Social Impacts and Opportunities.",
       "ar": "دورة حول ألعاب الفيديو بين التأثيرات والفرص التعليمية والاجتماعية."
     },
     {
+      "group": "admin",
       "en": "Academic Promotion Procedures for Humanities and Social Sciences.",
       "ar": "دورة في إجراءات الترقيات العلمية للتخصصات الإنسانية والاجتماعية."
     },
     {
+      "group": "research",
       "en": "CITI Program: Human Subjects Research Certification.",
       "ar": "برنامج CITI: شهادة في أخلاقيات البحث على المشاركين من البشر."
     },
     {
+      "group": "research",
       "en": "Artificial Intelligence in Education and Scientific Research: An Applied Model of ChatGPT.",
       "ar": "الذكاء الاصطناعي في التعليم والبحث العلمي: نموذج تطبيقي باستخدام ChatGPT."
     },
     {
+      "group": "research",
       "en": "Artificial Intelligence in Scientific Research.",
       "ar": "الذكاء الاصطناعي في البحث العلمي."
     },
     {
+      "group": "research",
       "en": "Strategies for Starting a Research Project for Publication in ISI Journals.",
       "ar": "استراتيجيات بدء مشروع بحثي للنشر في مجلات ISI."
     },
     {
+      "group": "teaching",
       "en": "Completion of 100 training hours in the Professional Teacher Diploma.",
       "ar": "إتمام ١٠٠ ساعة تدريبية في دبلوم المعلم المحترف."
     },
     {
+      "group": "teaching",
       "en": "International Computer Driving Licence (ICDL).",
       "ar": "الرخصة الدولية لقيادة الكمبيوتر (ICDL)."
     },
     {
+      "group": "admin",
       "en": "Administrative Report Writing Skills.",
       "ar": "مهارات إعداد التقارير الإدارية."
     },
     {
+      "group": "teaching",
       "en": "Using Virtual Classroom Systems.",
       "ar": "كيفية استخدام أنظمة الفصول الافتراضية."
     },
     {
+      "group": "admin",
       "en": "Coordination of General Administrative Tasks.",
       "ar": "تنسيق المهام الإدارية العامة."
     },
     {
+      "group": "admin",
       "en": "Scholarship Preparation Programme.",
       "ar": "برنامج التحضير للابتعاث."
     },
     {
+      "group": "teaching",
       "en": "Technology Integration in Education.",
       "ar": "دورة في دمج التكنولوجيا في التعليم."
     },
     {
+      "group": "admin",
       "en": "Creative Thinking and Problem Solving.",
       "ar": "دورة في التفكير الإبداعي وحل المشكلات."
     },
     {
+      "group": "media",
       "en": "Professional Writing in Public Relations.",
       "ar": "تدريب عملي في الكتابة الاحترافية للعلاقات العامة."
     },
     {
+      "group": "media",
       "en": "Fundamentals of Public Relations.",
       "ar": "تدريب عملي في أسس العلاقات العامة."
     },
     {
+      "group": "media",
       "en": "Production of Media and Information Materials.",
       "ar": "تدريب عملي في إنتاج المواد الإعلامية."
     },
     {
+      "group": "media",
       "en": "Journalistic Information Systems.",
       "ar": "تدريب عملي في نظم المعلومات الصحفية."
     },
     {
+      "group": "media",
       "en": "Journalistic Writing Practice.",
       "ar": "تدريب عملي في التحرير الصحفي."
     },
     {
+      "group": "admin",
       "en": "Coordination of Academic Accreditation Processes.",
       "ar": "تنسيق عمليات الاعتماد الأكاديمي."
     },
     {
+      "group": "teaching",
       "en": "Introduction to Digital Storytelling.",
       "ar": "مقدمة في رواية القصص الرقمية."
     },
     {
+      "group": "research",
       "en": "Basic Statistical Analysis Using MegaStat.",
       "ar": "التحليل الإحصائي الأساسي باستخدام MegaStat."
     },
     {
+      "group": "research",
       "en": "Training Course in Research Methods Using Sage.",
       "ar": "دورة تدريبية في منهجيات البحث باستخدام Sage."
     },
     {
+      "group": "research",
       "en": "Training Course in Information Management Using Zotero.",
       "ar": "دورة تدريبية في إدارة المعلومات باستخدام Zotero."
     },
     {
+      "group": "research",
       "en": "Training Course in Research Enhancement Strategies.",
       "ar": "دورة تدريبية في استراتيجيات تعزيز البحث."
     }
   ]
-
 }

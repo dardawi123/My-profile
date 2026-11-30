@@ -1,7 +1,7 @@
 /* =========================================================
    Research Problem Compass — English language file
    Data, labels and sentence builders for the English version
-   Prepared by Dr. Mervat Alardawi
+   Prepared by Dr. Merfat Alardawi
    ========================================================= */
 window.RC = {
   lang: 'en',
@@ -25,7 +25,7 @@ window.RC = {
       statement: 'Problem statement:',
       purpose: 'Purpose statement:',
       questions: 'Research questions:',
-      credit: '— Prepared with the Research Problem Compass, developed by Dr. Mervat Alardawi'
+      credit: '— Prepared with the Research Problem Compass, developed by Dr. Merfat Alardawi'
     },
     levels: [
       { t: 'Rigorous and ready', d: 'Your statement meets the criteria; share it with your supervisor or a critical peer before finalizing it.' },
@@ -40,7 +40,7 @@ window.RC = {
     { id: 'audience', t: 'Audiences and reception', d: 'How viewers interpret works and experience viewing (Hall, 1980; Staiger, 1992).', ex: 'How do young people receive Saudi films screened at festivals?', sl: 'Participants', sp: 'e.g., female university students who watch dubbed Turkish drama' },
     { id: 'production', t: 'Production and production culture', d: 'The practices of practitioners, writers’ rooms and creative labour (Caldwell, 2008; Mayer et al., 2009).', ex: 'How do female screenwriters negotiate self-censorship?', sl: 'Participants or production site', sp: 'e.g., writers and producers at three production companies in Riyadh' },
     { id: 'practice', t: 'Practice-based research', d: 'The film or screenplay as a means of knowing and as a research output (Batty & Kerrigan, 2018).', ex: 'What does directing a short film reveal about narrating oral memory?', sl: 'The creative work produced', sp: 'e.g., a short documentary produced by the researcher' },
-    { id: 'industry', t: 'Industry, policy and education', d: 'Platforms, distribution, cultural policy and filmmaking education (Daou, 2025).', ex: 'How is filmmaking education being reshaped by artificial intelligence?', sl: 'Institutions or participants', sp: 'e.g., faculty members and students in two cinematic arts programs' }
+    { id: 'industry', t: 'Industry, policy and education', d: 'Platforms, distribution, cultural policy and filmmaking education (Daou, 2025).', ex: 'How is filmmaking education being reshaped by artificial intelligence?', sl: 'Institutions or participants', sp: 'e.g., faculty members and students in two cinematic arts Programmes' }
   ],
 
   gaps: [

@@ -727,7 +727,7 @@ Academic Highlights
 .timeline-list li {
   display: grid;
   position: relative;
-  grid-template-columns: 8.5rem 1fr;
+  grid-template-columns: 9.5rem 1fr;
   column-gap: 0.5rem;
   padding-bottom: 1.3rem;
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);

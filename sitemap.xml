@@ -89,14 +89,30 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.alardawi.com/pages/profile-en/teaching-en.html"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://www.alardawi.com/pages/profile-ar/teaching-ar.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.alardawi.com/pages/profile-en/teaching-en.html"/>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://www.alardawi.com/pages/profile-ar/teaching-ar.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.alardawi.com/pages/profile-en/teaching-en.html"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://www.alardawi.com/pages/profile-ar/teaching-ar.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.alardawi.com/pages/profile-en/teaching-en.html"/>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+
+  <!-- INTERACTIVE RESEARCH TOOLS -->
+  <url>
+    <loc>https://www.alardawi.com/pages/profile-en/research-tools-en.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.alardawi.com/pages/profile-en/research-tools-en.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.alardawi.com/pages/profile-ar/research-tools-ar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.alardawi.com/pages/profile-en/research-tools-en.html"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.alardawi.com/pages/profile-ar/research-tools-ar.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.alardawi.com/pages/profile-en/research-tools-en.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.alardawi.com/pages/profile-ar/research-tools-ar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.alardawi.com/pages/profile-en/research-tools-en.html"/>
+    <lastmod>2026-12-01</lastmod>
   </url>
 
   <!-- TRAINING -->

@@ -1872,3 +1872,176 @@ html[lang="ar"] .footer-heading {
     padding-bottom: 4.75rem;
   }
 }
+
+/* =====================================================================
+   RESEARCH TOOLS (December 2026)
+   - Teaching page: short "Interactive Research Tools" card (.tools-teaser)
+   - Research Tools page: intro, Planning/Writing groups, numbered cards
+   Both pages use this stylesheet.
+   ===================================================================== */
+
+/* Group links (pill buttons) — Teaching page and top of Research Tools page */
+.tools-pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.tools-pills a,
+.tools-pills a:link,
+.tools-pills a:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--res-border-hover);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main-color) 8%, var(--card-bg-color));
+  color: var(--res-accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.tools-pills a:hover {
+  background: color-mix(in srgb, var(--main-color) 16%, var(--card-bg-color));
+  border-color: var(--main-color);
+}
+.tools-pills a:focus-visible {
+  outline: 2px solid var(--res-accent);
+  outline-offset: 3px;
+}
+
+/* Teaching page: the "View all research tools" button */
+.tools-teaser .tools-teaser__btn {
+  align-self: flex-start;
+  width: auto;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+/* Solid teal, like the "Download CV" button; darker teal slides in on hover */
+.tools-teaser .tools-teaser__btn,
+.tools-teaser a.tools-teaser__btn:link,
+.tools-teaser a.tools-teaser__btn:visited {
+  background-color: var(--main-color);
+  color: var(--text-white-color);
+}
+.tools-teaser .tools-teaser__btn::before {
+  background-color: color-mix(in srgb, var(--main-color) 85%, black);
+}
+
+/* More space between the paragraph, the group links and the button */
+.tools-teaser .tools-pills,
+.tools-intro .tools-pills {
+  margin-top: 0.5rem;
+}
+.tools-teaser .tools-teaser__btn {
+  margin-top: 0.75rem;
+}
+@media (max-width: 599.98px) {
+  .tools-pills {
+    gap: 0.8rem;
+  }
+  .tools-teaser .tools-pills,
+  .tools-intro .tools-pills {
+    margin-top: 0.75rem;
+  }
+  .tools-teaser .tools-teaser__btn {
+    margin-top: 1rem;
+  }
+}
+
+.tools-teaser .tools-teaser__btn:focus-visible {
+  outline: 2px solid var(--res-accent);
+  outline-offset: 3px;
+}
+
+/* Arrows point the other way on Arabic pages */
+.tools-arrow {
+  display: inline-block;
+  line-height: 1;
+}
+[dir="rtl"] .tools-arrow {
+  transform: scaleX(-1);
+}
+
+/* Phones: both group links stacked, the same width
+   (as wide as the longer one), text at the start */
+@media (max-width: 599.98px) {
+  .tools-pills {
+    display: grid;
+    grid-template-columns: fit-content(100%);
+  }
+  .tools-pills a,
+  .tools-pills a:link,
+  .tools-pills a:visited {
+    display: flex;
+    width: 100%;
+  }
+}
+
+/* Research Tools page: jumping to #planning / #writing
+   stops below the sticky header */
+.tools-group {
+  scroll-margin-top: 6rem;
+}
+
+/* Research Tools page: number badge on each card picture */
+.resource-card__num {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  background: var(--main-color);
+  color: var(--text-white-color);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+@media (max-width: 599.98px) {
+  .resource-card__num {
+    inset-block-start: 0.35rem;
+    inset-inline-start: 0.35rem;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Research Tools page: "Back to Teaching" link */
+.tools-back {
+  margin: 0 0 1rem;
+}
+.tools-back a,
+.tools-back a:link,
+.tools-back a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--res-accent, var(--link-color, var(--main-color)));
+  text-decoration: none;
+}
+/* Underline the words only, not the arrow */
+.tools-back__text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tools-back a:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

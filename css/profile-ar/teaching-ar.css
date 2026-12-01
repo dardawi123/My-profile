@@ -1791,7 +1791,7 @@ body.dark .resource-card__guide:hover {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 0.8rem !important;
-  opacity: 0.7;
+  opacity: 0.9; /* was 0.7 - too faint to read (contrast) */
 }
 html[lang="ar"] .footer-heading {
   letter-spacing: 0;

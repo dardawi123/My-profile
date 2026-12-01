@@ -1482,7 +1482,7 @@ html[lang="ar"] .training-group-title { font-size: clamp(1.25rem, 1.1rem + 0.5vw
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 0.8rem !important;
-  opacity: 0.7;
+  opacity: 0.9; /* was 0.7 - too faint to read (contrast) */
 }
 html[lang="ar"] .footer-heading {
   letter-spacing: 0;
@@ -1562,4 +1562,14 @@ html[lang="ar"] .footer-heading {
   .footer-main {
     padding-bottom: 4.75rem;
   }
+}
+
+/* =====================================================================
+   LAYOUT SHIFT FIX (December 2026)
+   The course list is filled in by JavaScript a moment after the page
+   appears. Until then, keep room for it, so the footer does not show
+   first and then jump down the page.
+   ===================================================================== */
+#trainingList:empty {
+  min-height: 100vh;
 }

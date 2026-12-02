@@ -8,6 +8,14 @@
    Academic tools developed by Dr. Merfat Alardawi | د. مرفت العرضاوي
    ========================================================= */
 
+/* ---------- 0. Self-hosted fonts (same files as the main site; no Google Fonts) ---------- */
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-v20-latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-v20-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-v20-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/inter-v20-latin-700.woff2") format("woff2"); }
+
 /* ---------- 1. Design tokens (same values as the tools) ---------- */
 :root {
   --green: #1F6F6B;
@@ -69,8 +77,8 @@ button { font: inherit; }
 /* ---------- 4. Buttons ---------- */
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; }
-.btn-gold { background: var(--gold); color: var(--green-ink); }
-.btn-gold:hover { background: #D8B672; color: var(--green-ink); }
+.btn-gold { background: var(--gold); color: #0E3A38; } /* darker text: contrast 5.3:1 (was 4.4:1) */
+.btn-gold:hover { background: #D8B672; color: #0E3A38; }
 .btn-light { background: transparent; border: 1.5px solid rgba(244,241,232,.65); color: #F4F1E8; }
 .btn-light:hover { background: rgba(255,255,255,.1); color: #fff; }
 .btn[hidden] { display: none; }
@@ -195,3 +203,6 @@ html[lang="en"] .footer-links a { text-underline-offset: 4px; }
   .guide-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; }
 }
 .guide-print-footer { display: none; }
+
+/* ---------- English pages: body text in Inter (same as the main English site) ---------- */
+html[lang="en"] { --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }

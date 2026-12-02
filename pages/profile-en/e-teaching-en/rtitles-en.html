@@ -50,10 +50,6 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/rtitles/rtitles-1200.jpg">
   <meta name="twitter:image:alt" content="A vintage film camera, books on film studies, television studies and research methods, and an open notebook headed Research Title">
 
-  <!-- Preconnects (start connecting early to the font servers) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- Language preference (tiny; must run before the page renders) -->
   <script src="/js/profile/e-teaching/rtitles/lang-pref.js"></script>
 
@@ -62,10 +58,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- Fonts -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-v20-latin-regular.woff2" crossorigin>
 
   <!-- Banner image (start downloading early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/rtitles/rtitles-1200.webp" imagesrcset="/assets/e-teaching/rtitles/rtitles-960.webp 960w, /assets/e-teaching/rtitles/rtitles-1200.webp 1200w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/rtitles/rtitles-1200.webp" imagesrcset="/assets/e-teaching/rtitles/rtitles-960.webp 960w, /assets/e-teaching/rtitles/rtitles-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 
   <!-- Page stylesheet -->
   <link rel="stylesheet" href="/css/e-teaching/rtitles/rtitles.css">
@@ -111,7 +108,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/rtitles/rtitles-960.webp 960w, /assets/e-teaching/rtitles/rtitles-1200.webp 1200w" sizes="100vw">
-      <img src="/assets/e-teaching/rtitles/rtitles-1200.jpg" srcset="/assets/e-teaching/rtitles/rtitles-960.jpg 960w, /assets/e-teaching/rtitles/rtitles-1200.jpg 1200w" sizes="100vw" width="1200" height="614" alt="A vintage film camera on a tripod beside books titled Film Studies, Television Studies and Research Methods, and an open notebook with the words Refine, Formulate, Focus and Specify and a circled heading, Research Title.">
+      <img src="/assets/e-teaching/rtitles/rtitles-1200.jpg" srcset="/assets/e-teaching/rtitles/rtitles-960.jpg 960w, /assets/e-teaching/rtitles/rtitles-1200.jpg 1200w" sizes="100vw" width="1200" height="614" alt="A vintage film camera on a tripod beside books titled Film Studies, Television Studies and Research Methods, and an open notebook with the words Refine, Formulate, Focus and Specify and a circled heading, Research Title." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

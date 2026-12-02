@@ -58,11 +58,10 @@
   <script src="/js/profile/e-teaching/tframe/lang-pref.js"></script>
 
   <!-- FONTS & STYLES -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-v20-latin-regular.woff2" crossorigin>
   <link rel="stylesheet" href="/css/e-teaching/tframe/tframe.css">
-  <link rel="preload" as="image" href="/assets/e-teaching/tframe/tframe-1200.webp" imagesrcset="/assets/e-teaching/tframe/tframe-960.webp 960w, /assets/e-teaching/tframe/tframe-1200.webp 1200w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/tframe/tframe-1200.webp" imagesrcset="/assets/e-teaching/tframe/tframe-960.webp 960w, /assets/e-teaching/tframe/tframe-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 </head>
 
 <body id="top">
@@ -109,7 +108,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/tframe/tframe-960.webp 960w, /assets/e-teaching/tframe/tframe-1200.webp 1200w" sizes="100vw">
-      <img src="/assets/e-teaching/tframe/tframe-1200.jpg" srcset="/assets/e-teaching/tframe/tframe-960.jpg 960w, /assets/e-teaching/tframe/tframe-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="A glowing platform from which translucent layered panels rise, showing a hierarchy diagram, overlapping circles and network nodes, surrounded by floating panels with film frames, charts, a play button and an audience, all linked by golden lines, with a film strip curving around the base on a deep teal background.">
+      <img src="/assets/e-teaching/tframe/tframe-1200.jpg" srcset="/assets/e-teaching/tframe/tframe-960.jpg 960w, /assets/e-teaching/tframe/tframe-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="A glowing platform from which translucent layered panels rise, showing a hierarchy diagram, overlapping circles and network nodes, surrounded by floating panels with film frames, charts, a play button and an audience, all linked by golden lines, with a film strip curving around the base on a deep teal background." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

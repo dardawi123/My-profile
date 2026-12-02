@@ -50,19 +50,16 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/compass/compass.jpg">
   <meta name="twitter:image:alt" content="A director's chair, film reel and theatre masks on a cinematic green background">
 
-  <!-- Preconnects (start connecting early to the font servers) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- Favicon -->
   <link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- Fonts -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-v20-latin-regular.woff2" crossorigin>
 
   <!-- Banner image (start downloading early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/compass/compass.webp">
+  <link rel="preload" as="image" href="/assets/e-teaching/compass/compass.webp" fetchpriority="high">
   
   <!-- Page stylesheet -->
   <link rel="stylesheet" href="/css/e-teaching/compass/compass.css">

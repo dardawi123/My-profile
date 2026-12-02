@@ -50,10 +50,6 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/rconc/rconc-1200.jpg">
   <meta name="twitter:image:alt" content="A camera, director’s chair, open book with a magnifying glass and laptops with charts under a holographic dome of icons on a teal background">
 
-  <!-- Preconnects (start connecting early to the font servers) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- Language preference (tiny; must run before the page renders) -->
   <script src="/js/profile/e-teaching/rconc/lang-pref.js"></script>
 
@@ -62,10 +58,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- Fonts -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-v20-latin-regular.woff2" crossorigin>
 
   <!-- Banner image (start downloading early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/rconc/rconc-1200.webp" imagesrcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/rconc/rconc-1200.webp" imagesrcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 
   <!-- Page stylesheet -->
   <link rel="stylesheet" href="/css/e-teaching/rconc/rconc.css">
@@ -116,7 +113,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" sizes="100vw">
-      <img src="/assets/e-teaching/rconc/rconc-1200.jpg" srcset="/assets/e-teaching/rconc/rconc-960.jpg 960w, /assets/e-teaching/rconc/rconc-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="On a deep teal background, a holographic dome links floating panels with a clapperboard, an audience, overlapping circles and stacked layers; beneath it stand a director’s chair, a film camera on a tripod, a stack of books, an open book with a magnifying glass, a monitor showing film frames and a laptop with a rising bar chart, while film strips curve across the scene.">
+      <img src="/assets/e-teaching/rconc/rconc-1200.jpg" srcset="/assets/e-teaching/rconc/rconc-960.jpg 960w, /assets/e-teaching/rconc/rconc-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="On a deep teal background, a holographic dome links floating panels with a clapperboard, an audience, overlapping circles and stacked layers; beneath it stand a director’s chair, a film camera on a tripod, a stack of books, an open book with a magnifying glass, a monitor showing film frames and a laptop with a rising bar chart, while film strips curve across the scene." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

@@ -50,10 +50,6 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/rmethods/rmethods-1200.jpg">
   <meta name="twitter:image:alt" content="A professional cinema camera beside an open notebook with a research methodology flowchart">
 
-  <!-- Preconnects (start connecting early to the font servers) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- Language preference (tiny; must run before the page renders) -->
   <script src="/js/profile/e-teaching/rmethods/lang-pref.js"></script>
 
@@ -62,10 +58,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- Fonts -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-v20-latin-regular.woff2" crossorigin>
 
   <!-- Banner image (start downloading early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/rmethods/rmethods-1200.webp" imagesrcset="/assets/e-teaching/rmethods/rmethods-960.webp 960w, /assets/e-teaching/rmethods/rmethods-1200.webp 1200w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/rmethods/rmethods-1200.webp" imagesrcset="/assets/e-teaching/rmethods/rmethods-960.webp 960w, /assets/e-teaching/rmethods/rmethods-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 
   <!-- Page stylesheet -->
   <link rel="stylesheet" href="/css/e-teaching/rmethods/rmethods.css">
@@ -112,7 +109,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/rmethods/rmethods-960.webp 960w, /assets/e-teaching/rmethods/rmethods-1200.webp 1200w" sizes="100vw">
-      <img src="/assets/e-teaching/rmethods/rmethods-1200.jpg" srcset="/assets/e-teaching/rmethods/rmethods-960.jpg 960w, /assets/e-teaching/rmethods/rmethods-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="A professional cinema camera on a rig beside an open notebook showing a research flowchart: research design, sampling, data collection and data analysis, linked below to ethics, validity and trustworthiness, and methodological rigour.">
+      <img src="/assets/e-teaching/rmethods/rmethods-1200.jpg" srcset="/assets/e-teaching/rmethods/rmethods-960.jpg 960w, /assets/e-teaching/rmethods/rmethods-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="A professional cinema camera on a rig beside an open notebook showing a research flowchart: research design, sampling, data collection and data analysis, linked below to ethics, validity and trustworthiness, and methodological rigour." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

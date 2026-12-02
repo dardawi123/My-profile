@@ -5,6 +5,14 @@
    Prepared by Dr. Mervat Alardawi | إعداد د. مرفت العرضاوي
    ========================================================= */
 
+/* ---------- 0. Self-hosted fonts (same files as the main site; no Google Fonts) ---------- */
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-v20-latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-v20-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-v20-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/inter-v20-latin-700.woff2") format("woff2"); }
+
 :root {
   --green: #1F6F6B;
   --green-dark: #154E4B;
@@ -68,7 +76,7 @@ p { margin: 0; }
   background-color: var(--teal-hero);
   background-image:
     linear-gradient(90deg, rgba(6,52,50,.9) 0%, rgba(6,52,50,.6) 42%, rgba(6,52,50,0) 68%),
-    url("/assets/e-teaching/compass/compass.webp");
+    url("/assets/e-teaching/compass/compass-960.webp");
   background-size: cover;
   background-position: right bottom;
 }
@@ -265,7 +273,7 @@ textarea.inp { min-height: 96px; resize: vertical; line-height: 1.8; }
 .lab {
   color: var(--on-dark);
   background-color: var(--teal-deep);
-  background-image: linear-gradient(0deg, rgba(15,64,62,.93), rgba(15,64,62,.93)), url("/assets/e-teaching/compass/compass.webp");
+  background-image: linear-gradient(0deg, rgba(15,64,62,.93), rgba(15,64,62,.93)), url("/assets/e-teaching/compass/compass-960.webp");
   background-size: cover;
   background-position: center;
 }
@@ -413,7 +421,7 @@ html[lang="en"] .footer-links a { text-underline-offset: 4px; }
 /* ---------- Mobile ---------- */
 /* Tablet portrait and below: text spans the image, so darken it evenly */
 @media (max-width: 900px) {
-  .hero { background-image: linear-gradient(0deg, rgba(6,52,50,.86), rgba(6,52,50,.86)), url("/assets/e-teaching/compass/compass.webp"); }
+  .hero { background-image: linear-gradient(0deg, rgba(6,52,50,.86), rgba(6,52,50,.86)), url("/assets/e-teaching/compass/compass-960.webp"); }
   .hero-content { max-width: 640px; }
 }
 
@@ -440,3 +448,6 @@ html[lang="en"] .footer-links a { text-underline-offset: 4px; }
 .step-guide::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #1F6F6B; color: #fff; font-size: 12px; font-weight: 700; }
 .step-guide:hover { background: #E5F0EE; color: #0B1F1E; border-color: #1F6F6B; }
 @media print { .step-guide, .guide-switch { display: none !important; } }
+
+/* ---------- English pages: body text in Inter (same as the main English site) ---------- */
+html[lang="en"] { --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }

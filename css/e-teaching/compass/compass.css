@@ -9,7 +9,6 @@
 @font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2"); }
 @font-face { font-family: "Amiri"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-v20-latin-regular.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-v20-latin-500.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-v20-latin-600.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/inter-v20-latin-700.woff2") format("woff2"); }
 
@@ -451,3 +450,8 @@ html[lang="en"] .footer-links a { text-underline-offset: 4px; }
 
 /* ---------- English pages: body text in Inter (same as the main English site) ---------- */
 html[lang="en"] { --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+
+/* ---------- English pages: headings in Source Serif 4 (same as the main English site; smaller file than Amiri) ---------- */
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/source-serif-4-v15-latin-700.woff2") format("woff2"); }
+html[lang="en"] { --font-display: "Source Serif 4", Georgia, serif; }
+html[lang="en"] [lang="ar"] { --font-display: "Amiri", "Times New Roman", serif; }

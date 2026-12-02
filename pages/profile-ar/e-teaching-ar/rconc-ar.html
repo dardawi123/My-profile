@@ -50,10 +50,6 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/rconc/rconc-1200.jpg">
   <meta name="twitter:image:alt" content="كاميرا وكرسي مخرج وكتاب مفتوح عليه عدسة مكبرة وحواسيب عليها رسوم بيانية تحت قبة رقمية من الأيقونات على خلفية خضراء مزرقة">
 
-  <!-- PRECONNECTS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- LANGUAGE PREFERENCE -->
   <script src="/js/profile/e-teaching/rconc/lang-pref.js"></script>
 
@@ -62,10 +58,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- FONTS -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
 
   <!-- BANNER IMAGE (loads early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/rconc/rconc-1200.webp" imagesrcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/rconc/rconc-1200.webp" imagesrcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 
   <!-- STYLESHEET -->
   <link rel="stylesheet" href="/css/e-teaching/rconc/rconc.css">
@@ -116,7 +112,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/rconc/rconc-960.webp 960w, /assets/e-teaching/rconc/rconc-1200.webp 1200w" sizes="100vw">
-      <img src="/assets/e-teaching/rconc/rconc-1200.jpg" srcset="/assets/e-teaching/rconc/rconc-960.jpg 960w, /assets/e-teaching/rconc/rconc-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="على خلفية خضراء مزرقة داكنة، قبة رقمية شفافة تربط لوحات عائمة عليها لوح تصوير وجمهور ودوائر متداخلة وطبقات متراصة؛ وتحتها كرسي مخرج، وكاميرا سينمائية على حامل ثلاثي، ورزمة كتب، وكتاب مفتوح فوقه عدسة مكبرة، وشاشة تعرض لقطات فيلم، وحاسوب محمول عليه رسم بياني شريطي متصاعد، وأشرطة أفلام تنحني عبر المشهد.">
+      <img src="/assets/e-teaching/rconc/rconc-1200.jpg" srcset="/assets/e-teaching/rconc/rconc-960.jpg 960w, /assets/e-teaching/rconc/rconc-1200.jpg 1200w" sizes="100vw" width="1200" height="675" alt="على خلفية خضراء مزرقة داكنة، قبة رقمية شفافة تربط لوحات عائمة عليها لوح تصوير وجمهور ودوائر متداخلة وطبقات متراصة؛ وتحتها كرسي مخرج، وكاميرا سينمائية على حامل ثلاثي، ورزمة كتب، وكتاب مفتوح فوقه عدسة مكبرة، وشاشة تعرض لقطات فيلم، وحاسوب محمول عليه رسم بياني شريطي متصاعد، وأشرطة أفلام تنحني عبر المشهد." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

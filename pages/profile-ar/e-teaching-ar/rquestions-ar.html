@@ -50,10 +50,6 @@
   <meta name="twitter:image" content="https://www.alardawi.com/assets/e-teaching/rquestions/rquestions-1672.jpg">
   <meta name="twitter:image:alt" content="عدسة كاميرا وكتب في دراسات الأفلام ودفتر لأسئلة البحث على خلفية خضراء">
 
-  <!-- PRECONNECTS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <!-- LANGUAGE PREFERENCE -->
   <script src="/js/profile/e-teaching/rquestions/lang-pref.js"></script>
 
@@ -62,10 +58,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <!-- FONTS -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-v30-arabic_latin-700.woff2" crossorigin>
 
   <!-- BANNER IMAGE (loads early) -->
-  <link rel="preload" as="image" href="/assets/e-teaching/rquestions/rquestions-1672.webp" imagesrcset="/assets/e-teaching/rquestions/rquestions-960.webp 960w, /assets/e-teaching/rquestions/rquestions-1672.webp 1672w" imagesizes="100vw">
+  <link rel="preload" as="image" href="/assets/e-teaching/rquestions/rquestions-1672.webp" imagesrcset="/assets/e-teaching/rquestions/rquestions-960.webp 960w, /assets/e-teaching/rquestions/rquestions-1672.webp 1672w" imagesizes="100vw" fetchpriority="high">
 
   <!-- STYLESHEET -->
   <link rel="stylesheet" href="/css/e-teaching/rquestions/rquestions.css">
@@ -109,7 +105,7 @@
   <div class="hero-media">
     <picture>
       <source type="image/webp" srcset="/assets/e-teaching/rquestions/rquestions-960.webp 960w, /assets/e-teaching/rquestions/rquestions-1672.webp 1672w" sizes="100vw">      
-      <img src="/assets/e-teaching/rquestions/rquestions-1672.jpg" srcset="/assets/e-teaching/rquestions/rquestions-960.jpg 960w, /assets/e-teaching/rquestions/rquestions-1672.jpg 1672w" sizes="100vw" width="1672" height="941"    alt="عدسة سينمائية وكتب في الدراسات السينمائية والتلفزيونية ومناهج البحث، ودفتر مفتوح يتضمن المشكلة البحثية ومراجعة الأدبيات والفجوة البحثية وسؤال البحث.">
+      <img src="/assets/e-teaching/rquestions/rquestions-1672.jpg" srcset="/assets/e-teaching/rquestions/rquestions-960.jpg 960w, /assets/e-teaching/rquestions/rquestions-1672.jpg 1672w" sizes="100vw" width="1672" height="941"    alt="عدسة سينمائية وكتب في الدراسات السينمائية والتلفزيونية ومناهج البحث، ودفتر مفتوح يتضمن المشكلة البحثية ومراجعة الأدبيات والفجوة البحثية وسؤال البحث." fetchpriority="high">
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>

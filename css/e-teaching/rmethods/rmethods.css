@@ -5,6 +5,14 @@
    Logical properties (inline-start / inline-end) serve both directions.
    Academic tool developed by Dr. Merfat Alardawi | د. مرفت العرضاوي
    ========================================================= */
+/* ---------- 0. Self-hosted fonts (same files as the main site; no Google Fonts) ---------- */
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-v20-latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-v20-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-v20-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/inter-v20-latin-700.woff2") format("woff2"); }
+
 /* ---------- 1. Design tokens ---------- */
 :root {
   --green: #1F6F6B;          /* primary */
@@ -104,8 +112,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-primary:hover { background: var(--green-dark); color: #fff; }
 .btn-ghost { background: transparent; border: 1.5px solid var(--green); color: var(--green); }
 .btn-ghost:hover { background: var(--green-tint); color: var(--green-dark); }
-.btn-gold { background: var(--gold); color: var(--green-ink); }
-.btn-gold:hover { background: #D8B672; color: var(--green-ink); }
+.btn-gold { background: var(--gold); color: #0E3A38; } /* darker text: contrast 5.3:1 (was 4.4:1) */
+.btn-gold:hover { background: #D8B672; color: #0E3A38; }
 .btn-light { background: transparent; border: 1.5px solid rgba(244,241,232,.65); color: #F4F1E8; }
 .btn-light:hover { background: rgba(255,255,255,.1); color: #fff; }
 .btn-danger { background: transparent; border: 1.5px solid var(--bad); color: var(--bad); }
@@ -532,3 +540,6 @@ table.data th[scope="row"] { text-align: start; color: var(--green-dark); backgr
 .step-guide::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; }
 .step-guide:hover { background: var(--green-tint); color: var(--green-ink); border-color: var(--green); }
 @media print { .step-guide, .guide-switch { display: none !important; } }
+
+/* ---------- English pages: body text in Inter (same as the main English site) ---------- */
+html[lang="en"] { --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }

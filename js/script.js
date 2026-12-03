@@ -991,7 +991,7 @@ function initVisitorCounter() {
     // https://countapi.mileshilliard.com/api/v1/hit/alardawi-com-homepage-total-visitors
     const API_BASE = "https://countapi.mileshilliard.com/api/v1";
     const KEY = "alardawi-com-homepage-total-visitors";
-    const OFFSET = 1500;
+    const OFFSET = 0;
     const FETCH_TIMEOUT_MS = 6000;
     const COUNT_UP_DURATION_MS = 900;
     const SESSION_FLAG = "visitorCounter:countedThisSession";
@@ -1069,9 +1069,26 @@ function initVisitorCounter() {
         location.hostname === "localhost" ||
         location.hostname === "127.0.0.1";
 
+    // Do not count test tools and search-engine robots
+    // (PageSpeed / Lighthouse, headless browsers, Googlebot and other crawlers).
+    const isRobot =
+        navigator.webdriver === true ||
+        /lighthouse|headless|bot|crawl|spider|slurp|preview|pingdom|gtmetrix/i.test(navigator.userAgent || "");
+
+    // Owner switch: open any page once with ?nocount to stop counting your own
+    // visits in this browser (open with ?count to switch counting back on).
+    const OWNER_FLAG = "visitorCounter:owner";
+    try {
+        const params = new URLSearchParams(location.search);
+        if (params.has("nocount")) localStorage.setItem(OWNER_FLAG, "1");
+        if (params.has("count")) localStorage.removeItem(OWNER_FLAG);
+    } catch (e) {}
+    let isOwner = false;
+    try { isOwner = localStorage.getItem(OWNER_FLAG) === "1"; } catch (e) {}
+
     const alreadyCounted = wasCountedRecently();
 
-    const action = isLocal
+    const action = (isLocal || isRobot || isOwner)
         ? "get"
         : (alreadyCounted ? "get" : "hit");
 
@@ -1093,7 +1110,7 @@ function initVisitorCounter() {
                     "Counter API returned an unexpected payload"
                 );
             }
-            if (!alreadyCounted && !isLocal) {
+            if (action === "hit") {
                 markCounted();
             }
             showCount(count + OFFSET);

@@ -421,12 +421,21 @@
 <dialog id="study-dialog" aria-labelledby="dlg-title"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/js/profile/e-teaching/litreview/litreview-en.js" defer></script>
-<script src="/js/profile/e-teaching/litreview/engine.js" defer></script>
-<script src="/js/profile/e-teaching/litreview/glossary.js" defer></script>
-<script src="/js/profile/e-teaching/litreview/references.js" defer></script>
-<script src="/js/profile/e-teaching/litreview/app.js" defer></script>
+<!-- Tool scripts load after the page has loaded, so the first view appears sooner. -->
+<script>
+window.addEventListener('load', function () {
+  requestAnimationFrame(function () { setTimeout(function () {
+    ['/js/profile/e-teaching/litreview/litreview-en.js',
+     '/js/profile/e-teaching/litreview/engine.js',
+     '/js/profile/e-teaching/litreview/glossary.js',
+     '/js/profile/e-teaching/litreview/references.js',
+     '/js/profile/e-teaching/litreview/app.js',
+     '/js/script.js'].forEach(function (src) {
+      var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s);
+    });
+  }, 150); });
+});
+</script>
 <!-- Site-wide script: visitor counter, current year and smooth scroll to top -->
-<script src="/js/script.js" defer></script>
 </body>
 </html>

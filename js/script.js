@@ -1186,7 +1186,7 @@ function initDigitalResources() {
 // ======================================================
 // Main Initializer
 // ======================================================
-document.addEventListener("DOMContentLoaded", () => {
+((fn) => document.readyState === 'complete' ? fn() : document.addEventListener('DOMContentLoaded', fn))(() => {
 
     requestAnimationFrame(() => {
         document.body.classList.add("page-loaded");

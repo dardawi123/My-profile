@@ -305,7 +305,7 @@
   }
 
   /* ---------- Boot ---------- */
-  document.addEventListener('DOMContentLoaded', () => {
+  ((fn) => document.readyState === 'complete' ? fn() : document.addEventListener('DOMContentLoaded', fn))(() => {
     renderInfo();
     initWizard();
     initLab();

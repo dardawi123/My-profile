@@ -717,7 +717,7 @@
   }
 
   /* ---------------- Boot ---------------- */
-  document.addEventListener('DOMContentLoaded', () => {
+  ((fn) => document.readyState === 'complete' ? fn() : document.addEventListener('DOMContentLoaded', fn))(() => {
     const had = load();
     renderBuilder();
     renderGuides(); renderExamples(); renderGlossary(); renderRefs();

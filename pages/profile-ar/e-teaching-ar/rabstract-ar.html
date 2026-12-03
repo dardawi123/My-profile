@@ -413,12 +413,21 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="/js/profile/e-teaching/rabstract/rabstract-ar.js" defer></script>
-<script src="/js/profile/e-teaching/rabstract/engine.js" defer></script>
-<script src="/js/profile/e-teaching/rabstract/glossary.js" defer></script>
-<script src="/js/profile/e-teaching/rabstract/references.js" defer></script>
-<script src="/js/profile/e-teaching/rabstract/app.js" defer></script>
+<!-- Tool scripts load after the page has loaded, so the first view appears sooner. -->
+<script>
+window.addEventListener('load', function () {
+  requestAnimationFrame(function () { setTimeout(function () {
+    ['/js/profile/e-teaching/rabstract/rabstract-ar.js',
+     '/js/profile/e-teaching/rabstract/engine.js',
+     '/js/profile/e-teaching/rabstract/glossary.js',
+     '/js/profile/e-teaching/rabstract/references.js',
+     '/js/profile/e-teaching/rabstract/app.js',
+     '/js/script.js'].forEach(function (src) {
+      var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s);
+    });
+  }, 150); });
+});
+</script>
 <!-- النص البرمجي العام للموقع: عداد الزوار والسنة الحالية والعودة إلى الأعلى -->
-<script src="/js/script.js" defer></script>
 </body>
 </html>

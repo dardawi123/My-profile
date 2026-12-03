@@ -1087,38 +1087,52 @@ function initVisitorCounter() {
     try { isOwner = localStorage.getItem(OWNER_FLAG) === "1"; } catch (e) {}
 
     const alreadyCounted = wasCountedRecently();
+    const canCount = !(isLocal || isRobot || isOwner || alreadyCounted);
 
-    const action = (isLocal || isRobot || isOwner)
-        ? "get"
-        : (alreadyCounted ? "get" : "hit");
+    function request(action) {
+        return fetchWithTimeout(`${API_BASE}/${action}/${KEY}`, FETCH_TIMEOUT_MS)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`Counter API responded with ${response.status}`);
+                }
+                return response.json();
+            })
+            .then((data) => {
+                const count = Number(data.value);
+                if (Number.isNaN(count)) {
+                    throw new Error("Counter API returned an unexpected payload");
+                }
+                return count;
+            });
+    }
 
-    const url = `${API_BASE}/${action}/${KEY}`;
-
-    fetchWithTimeout(url, FETCH_TIMEOUT_MS)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error(
-                    `Counter API responded with ${response.status}`
-                );
-            }
-            return response.json();
-        })
-        .then((data) => {
-            const count = Number(data.value);
-            if (Number.isNaN(count)) {
-                throw new Error(
-                    "Counter API returned an unexpected payload"
-                );
-            }
-            if (action === "hit") {
-                markCounted();
-            }
-            showCount(count + OFFSET);
-        })
+    // 1) Show the current total (reading only, never adds).
+    request("get")
+        .then((count) => showCount(count + OFFSET))
         .catch((error) => {
             console.warn("Visitor counter: service unavailable.", error);
             valueEl.textContent = "\u2014";
         });
+
+    // 2) Count a visitor only after a real human action on the page
+    //    (tap, click, scroll by touch/wheel, or key press).
+    //    Test tools such as PageSpeed and search-engine robots never do this.
+    if (canCount) {
+        const EVENTS = ["pointerdown", "touchstart", "wheel", "keydown"];
+        let done = false;
+        const countOnce = () => {
+            if (done) return;
+            done = true;
+            EVENTS.forEach((ev) => window.removeEventListener(ev, countOnce, true));
+            markCounted();
+            request("hit")
+                .then((count) => showCount(count + OFFSET))
+                .catch((error) => console.warn("Visitor counter: could not count.", error));
+        };
+        EVENTS.forEach((ev) =>
+            window.addEventListener(ev, countOnce, { capture: true, passive: true })
+        );
+    }
 }
 
 // ======================================================

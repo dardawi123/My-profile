@@ -1,0 +1,490 @@
+/* Screenplay Editor — styles (used by index.html) */
+/* ---------- fonts stored in the fonts folder (no internet needed) ----------
+   Interface: Inter and Source Serif 4 (from alardawi.com). Script: Courier Prime (English offline fallback),
+   Noto Naskh Arabic and Amiri (Arabic). Courier and Courier New are system fonts and are not bundled.
+   Licences: SIL Open Font License (see fonts/OFL-*.txt). */
+@font-face { font-family: "Inter"; font-weight: 400; font-style: normal; font-display: optional; src: url("assets/fonts/inter-v20-latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-style: normal; font-display: optional; src: url("assets/fonts/inter-v20-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: normal; font-display: optional; src: url("assets/fonts/inter-v20-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-style: normal; font-display: optional; src: url("assets/fonts/inter-v20-latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 500; font-style: normal; font-display: optional; src: url("assets/fonts/source-serif-4-v15-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 600; font-style: normal; font-display: optional; src: url("assets/fonts/source-serif-4-v15-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 700; font-style: normal; font-display: optional; src: url("assets/fonts/source-serif-4-v15-latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-style: normal; src: url("assets/fonts/courier-prime-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-style: normal; src: url("assets/fonts/courier-prime-latin-ext-400.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-style: normal; src: url("assets/fonts/courier-prime-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-style: normal; src: url("assets/fonts/courier-prime-latin-ext-700.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Noto Naskh Arabic: one file holds weights 400 to 700 */
+@font-face { font-family: "Noto Naskh Arabic"; font-weight: 400 700; font-style: normal; src: url("assets/fonts/noto-naskh-arabic-arabic-400-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "Noto Naskh Arabic"; font-weight: 400 700; font-style: normal; src: url("assets/fonts/noto-naskh-arabic-latin-400-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Amiri"; font-weight: 400; font-style: normal; src: url("assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2"); }
+@font-face { font-family: "Amiri"; font-weight: 700; font-style: normal; src: url("assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2"); }
+/* Arabic letters only: used for Arabic words inside an English line, so English letters keep Courier */
+@font-face { font-family: "SE Arabic Naskh"; font-weight: 400 700; src: url("assets/fonts/noto-naskh-arabic-arabic-400-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "SE Arabic Amiri"; font-weight: 400; src: url("assets/fonts/amiri-v30-arabic_latin-regular.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "SE Arabic Amiri"; font-weight: 700; src: url("assets/fonts/amiri-v30-arabic_latin-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+
+/* Look and colors follow alardawi.com (teal header and footer, Inter and Source Serif 4 fonts) */
+:root {
+  --ui-font: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --display-font: "Source Serif 4", Georgia, serif;
+  /* interface colors (the script pages always stay white) */
+  --accent: #1F6F6B; --accent-ink: #F5F5F5;   /* the website's main teal and its white text */
+  --desk: #E5E7EB; --bar: #F5F5F5; --field: #FCFCFC; --line: #D1D5DB;
+  --ink: #0B1215; --muted: #5B6670;
+  --site-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.26);
+  /* English script text: Courier, then Courier New, then Courier Prime (stored locally), then any monospace.
+     --ar-inline (Arabic letters only, set by app.js from the Arabic font menu) comes second so Arabic words
+     inside an English line use the chosen Arabic font instead of Courier New's Arabic. */
+  --ar-inline: "SE Arabic Naskh";
+  --en-font: Courier, var(--ar-inline), "Courier New", "Courier Prime", monospace;
+  --ar-font: "Noto Naskh Arabic", serif;            /* changed by app.js: Noto Naskh Arabic, Amiri or Courier New */
+  --ar-size: 16px; --ar-lh: 24px;                  /* Arabic size: 12pt = 16px to start, set by app.js (12-16pt) */
+  --lh: 16px;          /* one screenplay line (12pt Courier = 6 lines per inch) */
+  /* paper size, changed by app.js: A4 = 794 x 1123px (210 x 297mm); US Letter = 816 x 1056px (8.5 x 11in).
+     --outer is the margin on the outer side, chosen so the text line is the standard 6in on both papers. */
+  --page-w: 794px; --page-h: 1123px; --outer: 74px;
+  --print-w: 210mm; --print-h: 297mm; --safari-h: 960px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); font-family: var(--ui-font); color: var(--ink); }
+/* Inter and Source Serif 4 have no Arabic letters, so the interface uses Noto Naskh Arabic in Arabic mode */
+html[lang=ar] { --ui-font: "Noto Naskh Arabic", "Inter", system-ui, sans-serif; --display-font: "Noto Naskh Arabic", "Source Serif 4", serif; }
+
+/* ---------- toolbar (like the alardawi.com header) ---------- */
+.toolbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 18px; background: var(--accent); color: var(--accent-ink);
+  box-shadow: var(--site-shadow); border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.toolbar .brand {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--accent-ink); text-decoration: none;
+  margin-inline-end: 2px;
+}
+.toolbar .brand img { width: 48px; height: auto; display: block; }
+.toolbar .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.toolbar .brand-name { font-family: var(--display-font); font-weight: 700; font-size: 17px; white-space: nowrap; }
+.toolbar .brand-app { font-size: 12px; font-weight: 500; opacity: .85; white-space: nowrap; }
+html[lang=ar] .toolbar .brand-name { font-weight: 700; }
+.toolbar input[type=text] {
+  font: inherit; font-size: 14px; padding: 6px 9px; border: 1px solid transparent; border-radius: 5px; width: 210px;
+  background: var(--bar); color: var(--ink);
+}
+.toolbar select, .toolbar button {
+  font: inherit; font-size: 14px; font-weight: 500; padding: 6px 10px; border: 1px solid transparent;
+  border-radius: 5px; background: var(--bar); color: var(--ink); cursor: pointer;
+  transition: background-color .2s, box-shadow .2s;
+}
+.toolbar button:hover, .toolbar select:hover { background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+.toolbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.toolbar .sep { width: 1px; height: 24px; background: rgba(245,245,245,.35); }
+.toolbar .grow { flex: 1; }
+.toolbar label { font-size: 13px; color: var(--accent-ink); opacity: .9; }
+/* English / العربية: plain white words with an underline on the current one, as on the website */
+.lang-toggle { display: inline-flex; align-items: center; gap: 4px; }
+.lang-toggle button {
+  background: transparent; color: var(--accent-ink); border: 0; padding: 5px 6px; position: relative; font-weight: 600;
+}
+.lang-toggle button:hover { background: transparent; box-shadow: none; }
+.lang-toggle button + button { border-inline-start: 1px solid rgba(245,245,245,.6); border-radius: 0; }
+.lang-toggle button::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; background: var(--accent-ink);
+  transform: scaleX(0); transition: transform .3s;
+}
+.lang-toggle button.on::after, .lang-toggle button:hover::after { transform: scaleX(1); }
+.lang-toggle button.on { font-weight: 700; }
+.pageinfo { font-size: 13px; white-space: nowrap; font-weight: 600; }
+.saved { font-size: 12px; opacity: .8; white-space: nowrap; }
+
+/* ---------- paper ---------- */
+main { padding: 28px 12px 56px; overflow-x: auto; }
+#paper { position: relative; width: var(--page-w); margin: 0 auto; }
+.sheet {
+  transition: background-color .2s;
+  position: absolute; left: 0; width: var(--page-w); height: var(--page-h);
+  background: #fff; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.sheet .pnum {
+  position: absolute; top: 48px; inset-inline-end: var(--outer);  /* 0.5in from top, at the outer margin */
+  font-family: var(--en-font); font-size: 16px; line-height: 16px;
+  direction: ltr; unicode-bidi: isolate;    /* keeps "2." the right way round in Arabic */
+}
+#editor {
+  position: relative; z-index: 1; outline: none;
+  /* A4 with industry margins: top 1in, bottom 1in, binding side 1.5in;
+     the outer side is ~0.77in so the text line stays the standard 6in wide */
+  padding-top: 96px; padding-bottom: 96px;
+  padding-inline-start: 144px; padding-inline-end: var(--outer);
+  caret-color: #000; color: #000;
+}
+#editor, #printArea {
+  font-family: var(--en-font); font-size: 16px; line-height: var(--lh);
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+#paper[lang=ar] #editor, #printArea[lang=ar] { font-family: var(--ar-font); font-size: var(--ar-size); }
+#paper[lang=ar], #printArea[lang=ar] { --lh: var(--ar-lh); }
+
+/* ---------- the six elements ---------- */
+.b { position: relative; margin-top: var(--lh); scroll-margin: 110px 0 100px; }
+.b:first-child { margin-top: 0; }
+.b.scene      { text-transform: uppercase; font-weight: 700; }
+/* .b.action: Action uses the full text width, so it needs no rules of its own */
+.b.character  { text-transform: uppercase; padding-inline-start: 2.2in; }              /* starts 3.7in from the page edge */
+.b.paren      { margin-top: 0; padding-inline-start: 1.6in; padding-inline-end: 2in; } /* 3.1in to 5.5in */
+.b.dialogue   { margin-top: 0; padding-inline-start: 1in; padding-inline-end: 1.5in; } /* 2.5in to 6in   */
+.b.transition { text-transform: uppercase; text-align: end; }
+
+/* faint label on the empty line you are typing in */
+.b.is-empty.is-current::before {
+  content: attr(data-ph); position: absolute; color: #b9b9b9; pointer-events: none;
+  font-family: var(--ui-font); font-size: 13px; text-transform: none; font-weight: 400;
+}
+.b.is-empty.is-current.transition::before { inset-inline-end: 0; }
+
+/* ---------- hint bar ---------- */
+/* warning shown when the editor is opened inside a preview window */
+.preview-warn {
+  display: none; padding: 10px 16px; background: #fff4d6; border-bottom: 1px solid #e8cf8a;
+  font-size: 14px; color: #5a4300; text-align: center;
+}
+.preview-warn.show { display: block; }
+/* bottom bar (like the alardawi.com footer) */
+.hintbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.12);
+}
+.hintbar .hint-row {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 6px 18px;
+}
+.hintbar b { color: var(--accent-ink); }
+.hintbar kbd { background: rgba(245,245,245,.15); color: var(--accent-ink); border-color: rgba(245,245,245,.45); }
+kbd {
+  font-family: var(--ui-font); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 5px; background: var(--field); color: var(--ink);
+}
+
+/* ---------- help ---------- */
+dialog { border: 0; background: var(--bar); color: var(--ink); border-radius: 10px; padding: 22px 26px; max-width: 560px; box-shadow: 0 8px 40px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog h2 { margin-top: 0; color: var(--accent); font-size: 21px; font-family: var(--display-font); }
+dialog table { border-collapse: collapse; width: 100%; font-size: 14px; }
+dialog td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+dialog .close, dialog .btn { margin-top: 14px; font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+dialog .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.dlg-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- PDF export: the browser prints these pages (A4 or US Letter) ---------- */
+#printArea { display: none; }
+@media print {
+  /* @page size is set by app.js (A4 or letter) */
+  html, body { background: #fff; color: #000; transition: none; }
+  .toolbar, .hintbar, main, dialog, .preview-warn, .site-footer { display: none !important; }
+  #printArea { display: block; }
+  .ppage {
+    position: relative; width: var(--print-w); height: var(--print-h);   /* no overflow:hidden: Safari then drew pages without text */
+    padding-top: 96px; padding-inline-start: 144px; padding-inline-end: var(--outer);
+    break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;   /* keep page colors when printing */
+  }
+  .ppage:last-child { break-after: auto; page-break-after: auto; }
+  .ppage .pnum {
+    position: absolute; top: 48px; inset-inline-end: var(--outer);
+    font-family: var(--en-font); font-size: 16px; line-height: 16px;
+    direction: ltr; unicode-bidi: isolate;
+  }
+  .ppage .b:first-child { margin-top: 0 !important; }
+
+  /* Safari ignores "margin: 0" above, keeps its own small page margins (about 0.25in
+     at the sides, 0.55in top, 0.25in bottom) and may enlarge the page slightly
+     (seen: 1px = 0.80pt instead of 0.75pt). 960px is short enough to fit on one sheet
+     either way, and still holds a full page of text (28px + 931px). */
+  #printArea.safari .ppage {
+    width: auto; height: var(--safari-h);   /* 960px on A4, 900px on US Letter (set by app.js) */
+    padding-top: 28px; padding-inline-start: 120px; padding-inline-end: 50px;
+  }
+  #printArea.safari .ppage .pnum { top: 0; inset-inline-end: 50px; }
+}
+
+/* ---------- Save as PDF steps ---------- */
+#pdfSteps ol { padding-inline-start: 22px; line-height: 1.6; }
+#pdfSteps small { color: var(--muted); }
+#pdfDlg label { font-size: 14px; color: var(--muted); }
+
+/* ---------- website footer, below the last page ----------
+   Same look as the footer on alardawi.com (css/profile-xx/teaching-xx.css, Dec 2026):
+   darker teal main section + main-teal bottom bar, white back-to-top button. */
+.site-footer {
+  --sf-main: var(--accent); --sf-white: var(--accent-ink);
+  --sf-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --sf-display: "Source Serif 4", Georgia, serif;
+  color: var(--sf-white); font-family: var(--sf-body);
+}
+html[lang=ar] .site-footer { --sf-body: "IBM Plex Sans Arabic", system-ui, sans-serif; --sf-display: "Amiri", "Times New Roman", serif; }
+.site-footer p { margin: 0; }
+.sf-main-wrap { background: color-mix(in srgb, var(--sf-main) 88%, black); padding: clamp(2rem, 1.6rem + 1.5vw, 3rem) clamp(1rem, 4vw, 3rem); }
+.sf-main { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem 3rem; }
+.sf-about p { font-size: 0.95rem; line-height: 1.6; opacity: 0.85; }
+.sf-about .sf-name { font-family: var(--sf-display); font-size: 1.35rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.4rem; opacity: 1; }
+html[lang=ar] .sf-about .sf-name { font-weight: 700; }
+.sf-heading { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem !important; opacity: 0.9; }
+html[lang=ar] .sf-heading { letter-spacing: 0; font-size: 0.95rem; }
+.sf-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.sf-links a { color: var(--sf-white); text-decoration: none; font-size: 0.95rem; opacity: 0.9; }
+.sf-links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.2em; }
+.sf-icons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.sf-icons a {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sf-white) 35%, transparent); color: var(--sf-white); text-decoration: none;
+  font-size: 1.1rem; transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.sf-icons a:hover { background: color-mix(in srgb, var(--sf-white) 15%, transparent); border-color: var(--sf-white); }
+.site-footer a:focus-visible { outline: 2px solid var(--sf-white); outline-offset: 3px; }
+/* bottom bar: copyright at the start, back-to-top at the end (mirrored in Arabic, as on the site) */
+.sf-bottom {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: var(--sf-main); border-top: 1px solid color-mix(in srgb, var(--sf-white) 15%, transparent);
+  padding: 15px 2% 46px;   /* extra room under the fixed status bar */
+}
+.sf-copy { margin: 0; color: var(--sf-white); font-size: clamp(0.8rem, 0.7234rem + 0.3404vw, 1rem); display: inline-flex; align-items: center; gap: 5px; }
+.sf-copy img { width: 20px; height: auto; }
+/* visitor counter (same as alardawi.com) */
+.sf-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; color: var(--sf-white); font-size: clamp(0.8rem, 0.7234rem + 0.3404vw, 1rem); }
+.sf-visitors { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.sf-visitors__count { display: inline-flex; align-items: center; gap: 0.15rem; }
+.sf-visitors__icon { width: 1.275em; height: 1.275em; vertical-align: middle; }
+.sf-visitors__value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.sf-separator, .sf-visitors__bracket { opacity: 0.75; user-select: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* back-to-top: white square, teal arrow; darker teal slides up on hover (same as alardawi.com) */
+.sf-top {
+  display: inline-flex; justify-content: center; align-items: center; width: 2.5rem; height: 2.5rem; padding: 0.8rem; box-sizing: border-box;
+  background: var(--sf-white); color: var(--sf-main); border: 2px solid var(--sf-main); border-radius: .5rem;
+  position: relative; overflow: hidden; z-index: 1; transition: .5s ease; text-decoration: none;
+}
+.sf-top::before {
+  content: ''; position: absolute; top: 100%; left: 0; width: 100%; height: 100%;
+  background: color-mix(in srgb, var(--sf-main) 70%, black); transition: top 0.4s ease; z-index: -1;
+}
+.sf-top:hover { color: var(--sf-white); }
+.sf-top:hover::before { top: 0; }
+.sf-top i { font-size: 1.5rem; font-weight: 600; z-index: 2; }
+.sf-bottom { position: relative; }
+/* Phones and tablets (as on alardawi.com): bottom bar stacks and centres;
+   back-to-top moves out of the bar and sits centred just above it */
+@media (max-width: 875px) {
+  .sf-bottom { flex-direction: column; align-items: center; text-align: center; gap: 1rem; }
+  .sf-meta { flex-direction: column; align-items: center; gap: 0.25rem; }
+  .sf-separator { display: none; }
+  .sf-top { position: absolute; top: -50px; left: 50%; transform: translateX(-50%); }
+  .sf-top::before { background: var(--sf-main); }
+}
+@media (max-width: 768px) { .sf-main-wrap { padding-bottom: 4.75rem; } }
+@media (max-width: 900px) { .sf-main { grid-template-columns: 1fr 1fr; } .sf-about { grid-column: 1 / -1; } }
+@media (max-width: 560px) {
+  .sf-main { grid-template-columns: 1fr; gap: 1.75rem; text-align: center; }
+  .sf-links ul { justify-items: center; } .sf-icons { justify-content: center; }
+}
+
+/* ---------- side panel: search, scenes, characters (never printed) ---------- */
+/* Sits under the toolbar on the left (right for Arabic). Wide screens: the pages move over to make room.
+   Narrow screens: it slides over the page instead. --tb-h is the toolbar height, set by app.js. */
+.side-panel {
+  position: fixed; top: var(--tb-h, 104px); bottom: var(--hb-h, 33px); inset-inline-start: 0; z-index: 15;
+  width: 280px; display: flex; flex-direction: column;
+  background: var(--bar); color: var(--ink); border-inline-end: 1px solid var(--line);
+  box-shadow: 0 4px 18px rgba(0,0,0,.12);
+}
+.side-panel[hidden] { display: none; }
+@media (min-width: 1120px) {
+  body.panel-open main, body.panel-open .site-footer { margin-inline-start: 280px; }
+}
+#btnPanel.on, #btnTitlePage.on, #btnSceneNums.on, #btnContd.on { background: #fff; box-shadow: inset 0 -3px 0 var(--accent); }
+.sp-search { display: flex; align-items: center; gap: 4px; padding: 10px; border-bottom: 1px solid var(--line); }
+.sp-search input {
+  flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink);
+}
+.sp-search button {
+  font: inherit; font-size: 11px; width: 28px; height: 30px; padding: 0; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--field); color: var(--ink);
+}
+.sp-search button:hover { background: #fff; border-color: var(--accent); }
+.sp-count { font-size: 12px; color: var(--muted); min-width: 52px; text-align: center; white-space: nowrap; }
+.sp-body { flex: 1; overflow-y: auto; padding: 4px 0 12px; }
+.sp-head {
+  margin: 12px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent);
+}
+html[lang=ar] .sp-head { letter-spacing: 0; font-size: 14px; }
+.sp-n { color: var(--muted); font-weight: 500; }
+.sp-list { list-style: none; margin: 0; padding: 0 6px; }
+.sp-list button {
+  display: flex; width: 100%; align-items: baseline; gap: 8px; padding: 6px 8px; margin: 1px 0;
+  font: inherit; font-size: 13px; text-align: start; color: var(--ink); cursor: pointer;
+  background: transparent; border: 0; border-radius: 5px;
+}
+.sp-list button:hover { background: #fff; }
+.sp-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sp-list button.on { background: rgba(31,111,107,.12); box-shadow: inset 3px 0 0 var(--accent); }
+html[dir=rtl] .sp-list button.on { box-shadow: inset -3px 0 0 var(--accent); }
+.sp-num { color: var(--muted); min-width: 20px; font-variant-numeric: tabular-nums; }
+.sp-name { flex: 1; overflow-wrap: anywhere; }
+#sceneList .sp-name { font-weight: 600; }
+html[lang=en] #sceneList .sp-name, html[lang=en] #charList .sp-name { text-transform: uppercase; }
+.sp-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.sp-empty { color: var(--muted); font-size: 13px; padding: 4px 14px; }
+/* search results on the page: all matches light yellow, the current one orange */
+::highlight(find-all) { background-color: #fff2a8; color: #000; }
+::highlight(find-cur) { background-color: #ffb347; color: #000; }
+.b.find-hit { box-shadow: 0 0 0 2px #ffb347; border-radius: 2px; }   /* for browsers without highlights */
+@media print { .side-panel { display: none !important; } }
+
+/* ---------- title page (its own sheet above page 1; not numbered or counted) ---------- */
+.tp-wrap[hidden] { display: none; }
+.tp-caption { width: var(--page-w); margin: 0 auto 6px; font-size: 12px; color: var(--muted); }
+.tp-sheet {
+  position: relative; width: var(--page-w); height: var(--page-h); margin: 0 auto 24px;
+  background: #fff; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  font-family: var(--en-font); font-size: 16px; line-height: 16px;
+}
+.tp-sheet[lang=ar] { font-family: var(--ar-font); font-size: var(--ar-size); line-height: var(--ar-lh); }
+.tp-sheet input, .tp-sheet textarea {
+  display: block; width: 100%; margin: 0; padding: 0; border: 0; outline: none; background: transparent;
+  font: inherit; line-height: inherit; color: #000; resize: none; overflow: hidden; border-radius: 2px;
+}
+.tp-sheet input:focus, .tp-sheet textarea:focus { background: rgba(31,111,107,.07); box-shadow: 0 0 0 3px rgba(31,111,107,.07); }
+.tp-sheet ::placeholder { color: #b9b9b9; opacity: 1; text-transform: none; font-family: var(--ui-font); font-size: 13px; }
+/* centred block about a third of the way down, inside the same margins as the script pages */
+.tp-center { position: absolute; top: calc(var(--page-h) * .313); inset-inline-start: 144px; inset-inline-end: var(--outer); text-align: center; }
+.tp-center input, .tp-center textarea { text-align: center; }
+.tp-sheet .tp-title { text-transform: uppercase; font-weight: 700; }
+.tp-sheet[lang=ar] .tp-title { text-transform: none; }
+#tpCredit { margin-top: 2em; }      /* one empty line under the title */
+#tpAuthor { margin-top: 1em; }      /* writer's name under "Written by" */
+.tp-sheet .tp-based { margin-top: 3em; }
+/* contact details at the bottom on the page's start side; draft and date at the bottom on its end side.
+   Placed by the PAGE's direction (left/right), not the box's own: an English draft line on an Arabic page
+   has dir=ltr, and inset-inline-* would then flip it onto the contact box. */
+.tp-contact { position: absolute; bottom: 96px; left: 144px; right: auto; width: 300px !important; text-align: left; }
+.tp-draft   { position: absolute; bottom: 96px; right: var(--outer); left: auto; width: 250px !important; text-align: right; }
+[dir=rtl] .tp-contact { left: auto; right: 144px; text-align: right; }
+[dir=rtl] .tp-draft   { right: auto; left: var(--outer); text-align: left; }
+
+/* title page in the PDF */
+.tp-print .tp-p { margin: 0; white-space: pre-wrap; }
+.tp-print .tp-center { top: calc(var(--page-h) * .313); }
+.tp-print .tp-contact, .tp-print .tp-draft { position: absolute; bottom: 96px; }
+#printArea:not([lang=ar]) .tp-print .tp-title { text-transform: uppercase; }
+@media print {
+  .tp-wrap { display: none !important; }
+  #printArea.safari .tp-print .tp-center { top: 300px; inset-inline-start: 120px; inset-inline-end: 50px; }
+  #printArea.safari .tp-print .tp-contact { bottom: 40px; left: 120px; }
+  #printArea.safari .tp-print .tp-draft { bottom: 40px; right: 50px; }
+  #printArea.safari[dir=rtl] .tp-print .tp-contact { left: auto; right: 120px; }
+  #printArea.safari[dir=rtl] .tp-print .tp-draft { right: auto; left: 50px; }
+}
+.tp-print .tp-title { font-weight: 700; }
+
+/* ---------- a line in the other language (Arabic in an English script, or English in an Arabic one) ---------- */
+/* Each line follows its first letter: Arabic lines get the Arabic font and run right to left (indents mirror
+   automatically); English lines in an Arabic script get Courier and run left to right. Set by app.js (applyDir). */
+#paper[lang=en] .b.ar-line, #printArea:not([lang=ar]) .b.ar-line,
+.tp-sheet:not([lang=ar]) .ar-line, #printArea:not([lang=ar]) .tp-p.ar-line {
+  font-family: var(--ar-font); font-size: var(--ar-size); line-height: var(--ar-lh); letter-spacing: 0; text-transform: none;
+}
+#paper[lang=ar] .b.en-line, #printArea[lang=ar] .b.en-line,
+.tp-sheet[lang=ar] .en-line, #printArea[lang=ar] .tp-p.en-line {
+  font-family: var(--en-font); font-size: 16px;
+}
+
+/* ---------- scene numbers (production drafts): the same number in both margins of each scene heading ---------- */
+/* Placed by the page's direction: on the binding side 0.75in from the page edge, and just outside the text
+   on the outer side. In an Arabic script the two sides swap. Set on/off by app.js (data-num). */
+.b.scene[data-num]:not(.is-empty)::before, .b.scene[data-num]:not(.is-empty)::after {
+  content: attr(data-num); position: absolute; top: 0; width: 60px;
+  font-family: var(--en-font); font-size: 16px; font-weight: 700; direction: ltr; unicode-bidi: isolate;
+}
+#paper[dir=ltr] .b.scene[data-num]::before, #printArea[dir=ltr] .b.scene[data-num]::before { left: -72px; right: auto; text-align: left; }
+#paper[dir=ltr] .b.scene[data-num]::after,  #printArea[dir=ltr] .b.scene[data-num]::after  { left: calc(100% + 24px); right: auto; text-align: left; }
+#paper[dir=rtl] .b.scene[data-num]::before, #printArea[dir=rtl] .b.scene[data-num]::before { right: -72px; left: auto; text-align: right; }
+#paper[dir=rtl] .b.scene[data-num]::after,  #printArea[dir=rtl] .b.scene[data-num]::after  { right: calc(100% + 24px); left: auto; text-align: right; }
+.pdf-warn { background: #fff4d6; border: 1px solid #e8cf8a; border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+
+/* ---------- drafts ---------- */
+dialog.wide { max-width: 760px; width: 94vw; }
+dialog h3 { font-size: 15px; margin: 18px 0 6px; color: var(--accent); }
+.dr-intro { font-size: 14px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+.dr-save { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dr-save label { font-size: 14px; font-weight: 600; }
+.dr-save input { flex: 1; min-width: 200px; font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+.dr-save .btn { margin-top: 0; }
+.dr-check { display: block; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.dr-list { max-height: 40vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.dr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.dr-row:last-child { border-bottom: 0; }
+.dr-name { flex: 1; min-width: 160px; font-weight: 600; font-size: 14px; }
+.dr-date { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.dr-row .btn { margin-top: 0; padding: 4px 10px; font-size: 13px; }
+.dr-row .btn.danger { color: #9b1c1c; }
+.dr-empty { padding: 14px; font-size: 14px; color: var(--muted); }
+.dr-compare { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; }
+.dr-compare select { font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; max-width: 220px; }
+.dr-compare .btn { margin-top: 0; }
+/* read-only viewer: one long page, same layout as the script */
+dialog.viewer-dlg { max-width: none; width: min(900px, 96vw); height: 92vh; padding: 0; display: none; }
+dialog.viewer-dlg[open] { display: flex; flex-direction: column; }
+.vw-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 22px 12px; border-bottom: 1px solid var(--line); }
+.vw-head h2 { margin: 0 0 4px; }
+.vw-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.vw-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.vw-actions .btn { margin-top: 0; }
+.vw-scroll { flex: 1; overflow: auto; background: var(--desk); padding: 18px 0; }
+.viewer {
+  width: var(--page-w); margin: 0 auto; background: #fff; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  padding: 72px var(--outer) 96px 144px;
+  font-family: var(--en-font); font-size: 16px; line-height: var(--lh); white-space: pre-wrap; overflow-wrap: break-word;
+}
+.viewer[dir=rtl] { padding: 72px 144px 96px var(--outer); }
+.viewer[lang=ar] { font-family: var(--ar-font); font-size: var(--ar-size); --lh: var(--ar-lh); }
+.viewer:not([lang=ar]) .b.ar-line { font-family: var(--ar-font); font-size: var(--ar-size); line-height: var(--ar-lh); text-transform: none; }
+.viewer[lang=ar] .b.en-line { font-family: var(--en-font); font-size: 16px; }
+.viewer .b.empty-line { min-height: var(--lh); }
+/* comparison colours: added lines green, deleted lines red and struck through */
+.b.diff-add { background: #dcf5dc; box-shadow: -6px 0 0 #dcf5dc, 6px 0 0 #dcf5dc; }
+.b.diff-del { background: #fde2e2; color: #8a1f1f; text-decoration: line-through; box-shadow: -6px 0 0 #fde2e2, 6px 0 0 #fde2e2; }
+.vw-legend span { display: inline-block; padding: 0 6px; border-radius: 3px; margin-inline-end: 6px; }
+.vw-legend .add { background: #dcf5dc; }
+.vw-legend .del { background: #fde2e2; text-decoration: line-through; }
+
+/* ---------- Export menu (toolbar) ---------- */
+.menu-wrap { position: relative; }
+#btnExport[aria-expanded=true] { background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+.toolbar .menu {
+  position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 30; min-width: 290px;
+  padding: 6px; background: #fff; color: var(--ink); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.toolbar .menu[hidden] { display: none; }
+.toolbar .menu button {
+  display: block; width: 100%; text-align: start; padding: 8px 12px; border: 0; border-radius: 6px;
+  background: transparent; box-shadow: none; font-weight: 400;
+}
+.toolbar .menu button:hover, .toolbar .menu button:focus-visible { background: #E6F0EF; box-shadow: none; outline: none; }
+.toolbar .menu b { font-weight: 600; }
+.toolbar .menu bdi { color: #666; }
+.toolbar .menu small { display: block; margin-top: 2px; font-size: 12.5px; color: #555; }
+@media print { .toolbar .menu { display: none !important; } }
+
+/* CONT'D after a character name (set by app.js as data-contd); shown on screen and in the PDF */
+.b.character[data-contd]:not(.is-empty)::after { content: attr(data-contd); }

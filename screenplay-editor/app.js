@@ -1,0 +1,2179 @@
+/* Screenplay Editor — behaviour (used by index.html) */
+(function () {
+'use strict';
+
+/* ===================== CONFIG ===================== */
+const PX_PER_IN = 96;
+const PAGE = { height: 1123, gap: 24, top: PX_PER_IN, bottom: PX_PER_IN };   // A4 (297mm); changed by applyPaper()
+PAGE.body = PAGE.height - PAGE.top - PAGE.bottom;          // usable text height on one page
+// Paper sizes. Screen in px (96 per inch); Word in twips (1440 per inch). The outer margin keeps a 6in text line.
+// safari: printed page height for Safari, which keeps its own margins and scales the print (see styles.css).
+// Measured from Safari 17.6 PDFs (about 0.80pt per px): US Letter has room for about 913px, so 900px is used;
+// 960px spilled onto extra sheets. A4 has room for about 980px, so 960px is used.
+const PAPER = {
+  a4:     { w: 794, h: 1123, outer: 74, printW: '210mm', printH: '297mm', safari: 960, css: 'A4',
+            twW: 11906, twH: 16838, twOuter: 1109 },
+  letter: { w: 816, h: 1056, outer: 96, printW: '8.5in', printH: '11in', safari: 900, css: 'letter',
+            twW: 12240, twH: 15840, twOuter: 1440 }
+};
+
+// Element order also sets the Alt+1 … Alt+6 shortcuts.
+const TYPES = ['scene', 'action', 'character', 'paren', 'dialogue', 'transition'];
+
+// What Enter creates after each element (like Final Draft).
+const ENTER_NEXT = { scene: 'action', action: 'action', character: 'dialogue',
+                     paren: 'dialogue', dialogue: 'action', transition: 'scene' };
+// What Tab turns the current line into. Shift+Tab goes the other way.
+const TAB_NEXT   = { action: 'character', character: 'transition', transition: 'scene',
+                     scene: 'action', dialogue: 'paren', paren: 'dialogue' };
+const SHIFT_TAB  = { action: 'scene', scene: 'transition', transition: 'character',
+                     character: 'action', dialogue: 'character', paren: 'dialogue' };
+const NO_SPACE_BEFORE = { paren: true, dialogue: true };   // these sit directly under the line above
+
+const SCENE_RE = /^(INT|EXT|EST|INT\.?\/EXT|EXT\.?\/INT|I\/E)[.\s]|^(داخلي|خارجي|داخلي\/خارجي|خارجي\/داخلي)([.\s:\-–]|$)/i;
+const TRANS_RE = /^[A-Z][A-Z .']*TO:$|^FADE (IN|OUT)[:.]?$|^(قطع|مزج|انتقال|تلاشي|اختفاء)[^\n]*:$/i;
+
+// Arabic font menu. css: the font for Arabic text; inline: Arabic words inside English lines; word: name in Word files.
+// Noto Naskh Arabic and Amiri are stored in the fonts folder; Courier New is a system font (falls back to Noto Naskh Arabic).
+const AR_FONTS = {
+  naskh:      { css: '"Noto Naskh Arabic", serif', inline: '"SE Arabic Naskh"', word: 'Noto Naskh Arabic' },
+  amiri:      { css: '"Amiri", "Noto Naskh Arabic", serif', inline: '"SE Arabic Amiri"', word: 'Amiri' },
+  couriernew: { css: '"Courier New", "Noto Naskh Arabic", serif', inline: '"Courier New"', word: 'Courier New' }
+};
+const AR_SIZES = [12, 13, 14, 15, 16];             // Arabic text size in points (12pt to start)
+/** CSS settings for an Arabic font and size: 1pt = 4/3 px; line spacing is 1.5 times the size. */
+function arVars(font, size) {
+  const f = AR_FONTS[font] || AR_FONTS.naskh, px = (AR_SIZES.includes(size) ? size : 12) * 4 / 3;
+  return { '--ar-font': f.css, '--ar-inline': f.inline, '--ar-size': px + 'px', '--ar-lh': Math.round(px * 1.5) + 'px' };
+}
+function setVars(el, vars) { Object.keys(vars).forEach(k => el.style.setProperty(k, vars[k])); }
+
+// Page colors: one color per page (light red, blue, green, yellow). Older saved colors not in this list show as white.
+// Soft tints so the black text stays easy to read. They show on screen and in the PDF / printout.
+const PAGE_COLORS = {
+  white: '#ffffff', red: '#fadcdc', blue: '#dce8fa', green: '#dcf1d8', yellow: '#fbf4c0'
+};
+const PAGE_COLOR_IDS = Object.keys(PAGE_COLORS);
+// colored squares shown in front of each color name (emoji, so they show in every browser, Safari included)
+const PAGE_COLOR_DOT = { white: '⬜', red: '🟥', blue: '🟦', green: '🟩', yellow: '🟨' };
+const pageColorOf = n => PAGE_COLORS[state.pageColors[n]] || '#ffffff';
+
+/* ===================== LANGUAGE ===================== */
+const T = {
+  en: {
+    appName: 'Screenplay Editor', owner: 'Dr. Merfat Alardawi', element: 'Element', new: 'New', help: 'Help', titlePh: 'Script title',
+    types: { scene: 'Scene Heading', action: 'Action', character: 'Character',
+             paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition' },
+    page: (p, n) => `Page ${p} of ${n}`, minutes: n => `≈ ${n} min`,
+    saved: 'Saved in this browser', saving: 'Saving…',
+    confirmNew: 'Start a new, empty script? The current script will be replaced.',
+    hintEnter: 'Enter', hintTab: 'Tab', newLine: 'new',
+    close: 'Close',
+    open: 'Open…', save: 'Save', pdf: 'Save as PDF', export: 'Export', word: 'Word', arFontCourier: 'Courier New (typewriter)',
+    fmtTxt: 'Plain text', fmtTxtNote: 'Simple reading copy', fmtFountainNote: 'For other screenwriting apps', fmtMdNote: 'For notes and development documents',
+    tipWord: 'Save a Microsoft Word copy (.docx)',
+    pdfTitle: 'Save as PDF', pdfGo: 'Continue', pdfHide: 'Don’t show these steps again',
+    pdfSteps: `<ol>
+      <li>Click <b>Continue</b>. The print window opens.</li>
+      <li>Where it says <b>Destination</b> or <b>Printer</b>, choose <b>Save as PDF</b>.<br>
+          <small>On a Mac (Safari): click the <b>PDF</b> button at the bottom, then <b>Save as PDF</b>.</small></li>
+      <li>Click <b>Save</b> and choose where to keep the file.</li>
+    </ol>`,
+    tipOpen: 'Open a script file (.screenplay, .fountain or .txt) from your computer',
+    tipSave: 'Save this script as a file on your computer (.screenplay)',
+    tipPdf: 'Export a PDF: in the print window choose “Save as PDF”',
+    tipArFont: 'Font for Arabic text (also Arabic lines in English scripts)', tipArSize: 'Size of Arabic text (12 pt to start)',
+    tipExport: 'Export as plain text, Fountain or Markdown',
+    confirmOpen: 'Open this file? The script on screen will be replaced. (Click Cancel and Save first if you want to keep it.)',
+    badFile: 'Sorry, this file could not be opened.',
+    previewWarn: '⚠ You are viewing the editor inside a preview window, which blocks Save, PDF and Text. Download this file to your computer and double-click it to open it in your web browser.',
+    copy: y => `© ${y} Dr. Merfat Alardawi. All Rights Reserved.`,
+    siteHome: 'https://www.alardawi.com/',
+    ownerTitle: 'Assistant Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
+    ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Academic Profiles',
+    siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
+                ['Publications', '/pages/profile-en/publication-en.html'], ['Academic Activities', '/pages/profile-en/conferences-en.html'],
+                ['Teaching', '/pages/profile-en/teaching-en.html'], ['Research Tools', '/pages/profile-en/research-tools-en.html'],
+                ['Training', '/pages/profile-en/training-en.html'], ['Download CV (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-en.pdf']],
+    pageColor: 'Page color', tipPageColor: 'Color of the page you are typing on (also in the PDF)',
+    pageColors: { white: 'White', red: 'Light red', blue: 'Light blue', green: 'Light green', yellow: 'Light yellow' },
+    pageColorLabel: (n, c) => `Page ${n}: ${c}`,
+    cancel: 'Cancel',
+    panel: 'Scenes', tipPanel: 'Show or hide the side panel: scenes, characters and search (Ctrl+F / Cmd+F)',
+    scenesHd: 'Scenes', charsHd: 'Characters', findPh: 'Search the script', prev: 'Previous', next: 'Next',
+    findCount: (i, n) => n ? `${i} of ${n}` : 'none', noScenes: 'No scene headings yet.', noChars: 'No characters yet.',
+    drafts: n => n ? `Drafts (${n})` : 'Drafts', tipDrafts: 'Save a named draft of this script, and view, compare or restore earlier drafts',
+    draftsTitle: 'Drafts',
+    draftsIntro: 'A draft is a saved copy of the script as it is now. The page always shows your current version. Drafts are kept inside the .screenplay file (click Save) and in this browser. They are never printed or exported.',
+    draftNameLbl: 'Draft name', draftSave: 'Save draft', draftToTitle: 'Also put this name and today’s date in the title page’s draft box',
+    draftsListHd: 'Saved drafts', noDrafts: 'No drafts yet. Name the first one above and click Save draft.',
+    view: 'View', restore: 'Restore', compare: 'Compare', del: 'Delete', current: 'Current version',
+    compareLbl: 'Compare', compareGo: 'Show differences',
+    needName: 'Please type a name for the draft.',
+    confirmRestore: n => `Replace the current version with the draft “${n}”?\n\nYour current version will first be saved as a draft, so nothing is lost.`,
+    beforeRestore: n => `Before restoring “${n}”`,
+    confirmDelete: n => `Delete the draft “${n}”? This cannot be undone.`,
+    viewSub: (d, lines) => `Saved ${d} · ${lines} lines · read only`,
+    cmpSub: (a, d) => `<span class="vw-legend"><span class="add">${a} added</span><span class="del">${d} deleted</span></span>`,
+    cmpSame: 'No differences: the two versions are the same.',
+    cmpTitle: (a, b) => `${a} → ${b}`,
+    storageFull: 'Not saved in this browser (storage full). Use Save.',
+    paperA4: 'A4', paperLetter: 'US Letter', tipPaper: 'Paper size (screen, PDF and Word)',
+    sceneNums: 'Scene numbers', tipSceneNums: 'Number the scenes in both margins (for production drafts). Off for spec scripts.',
+    contd: "CONT'D", tipContd: "Add (CONT'D) when the same character speaks again in a scene after an action line",
+    hintEsc: 'toolbar',
+    pdfPaper: p => `<p><small>Paper: <b>${p}</b>. In Safari, check that <b>Paper Size</b> in the print window is also ${p}.</small></p>`,
+    safariPaper: p => `<p class="pdf-warn"><b>${p} in Safari:</b> Safari always uses the paper set in its print window
+      (it remembers the last one), not the one chosen here, so check it each time:</p>
+      <ol>
+      <li>Click <b>Continue</b>. The print window opens.</li>
+      <li>If you see a <b>Show Details</b> button at the bottom, click it.</li>
+      <li>Next to <b>Paper Size</b>, choose <b>${p}</b>. The preview should now show the full page.</li>
+      <li>Click the <b>PDF</b> button at the bottom, then <b>Save as PDF</b>.</li>
+    </ol>`,
+    titlePage: 'Title page', tipTitlePage: 'Show or hide the title page (it is printed and exported only when shown)',
+    tpCaption: 'Title page: not numbered and not counted in the page total. Empty boxes are left out.',
+    creditDefault: 'Written by', tpTitlePh: 'Script title', tpCreditPh: 'Written by', tpAuthorPh: 'Writer’s name',
+    tpBasedPh: 'Based on… (optional)', tpContactPh: 'Contact details (optional): name, email, phone',
+    tpDraftPh: 'Draft and date (optional)',
+    untitled: '(empty scene heading)', pageShort: p => `p. ${p}`, speeches: n => n === 1 ? '1 line' : `${n} lines`
+  },
+  ar: {
+    appName: 'محرر السيناريو', owner: 'د. مرفت العرضاوي', element: 'العنصر', new: 'جديد', help: 'مساعدة', titlePh: 'عنوان النص',
+    types: { scene: 'عنوان المشهد', action: 'وصف الحدث', character: 'الشخصية',
+             paren: 'ملاحظة أداء', dialogue: 'الحوار', transition: 'الانتقال' },
+    page: (p, n) => `صفحة ${p} من ${n}`, minutes: n => `≈ ${n} دقيقة`,
+    saved: 'محفوظ في هذا المتصفح', saving: 'جارٍ الحفظ…',
+    confirmNew: 'هل تريد بدء نص جديد فارغ؟ سيُستبدل النص الحالي.',
+    hintEnter: 'Enter', hintTab: 'Tab', newLine: 'سطر جديد:',
+    close: 'إغلاق',
+    open: 'فتح…', save: 'حفظ', pdf: 'حفظ PDF', export: 'تصدير', word: 'Word', arFontCourier: 'Courier New (آلة كاتبة)',
+    fmtTxt: 'نص عادي', fmtTxtNote: 'للقراءة والطباعة البسيطة', fmtFountainNote: 'لبرامج كتابة السيناريو الأخرى', fmtMdNote: 'للملاحظات ووثائق التطوير',
+    tipWord: 'حفظ نسخة Microsoft Word (.docx)',
+    pdfTitle: 'حفظ PDF', pdfGo: 'متابعة', pdfHide: 'لا تعرض هذه الخطوات مرة أخرى',
+    pdfSteps: `<ol>
+      <li>اضغط <b>متابعة</b>، فتُفتح نافذة الطباعة.</li>
+      <li>عند <b>الوجهة</b> أو <b>الطابعة</b> اختر <b>حفظ بتنسيق PDF</b>&rlm; (<bdi>Save as PDF</bdi>)&rlm;.<br>
+          <small>على الماك (سفاري): اضغط زر <b>PDF</b> في الأسفل، ثم <b>حفظ بتنسيق PDF</b>.</small></li>
+      <li>اضغط <b>حفظ</b> واختر مكان الملف.</li>
+    </ol>`,
+    tipOpen: 'فتح ملف نص (.screenplay أو .fountain أو .txt) من جهازك',
+    tipSave: 'حفظ النص كملف على جهازك (.screenplay)',
+    tipPdf: 'تصدير PDF: في نافذة الطباعة اختر «حفظ بتنسيق PDF»',
+    tipArFont: 'خط النص العربي (وكذلك الأسطر العربية في النصوص الإنجليزية)', tipArSize: 'حجم النص العربي (12 نقطة للبداية)',
+    tipExport: 'تصدير كنص عادي أو Fountain أو Markdown',
+    confirmOpen: 'فتح هذا الملف؟ سيُستبدل النص المعروض. (اضغط إلغاء ثم حفظ إن أردت الاحتفاظ به.)',
+    badFile: 'عذراً، تعذّر فتح هذا الملف.',
+    previewWarn: '⚠ المحرر مفتوح داخل نافذة معاينة تمنع الحفظ وتصدير PDF والنص. نزّل هذا الملف إلى جهازك ثم انقر عليه مرتين ليفتح في المتصفح.',
+    copy: y => `© ${y} د. مرفت العرضاوي. جميع الحقوق محفوظة.`,
+    siteHome: 'https://www.alardawi.com/ar/',
+    ownerTitle: 'أستاذ مساعد في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
+    ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'الحسابات الأكاديمية',
+    siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
+                ['النشر العلمي', '/pages/profile-ar/publication-ar.html'], ['الأنشطة الأكاديمية', '/pages/profile-ar/conferences-ar.html'],
+                ['الخبرة التدريسية', '/pages/profile-ar/teaching-ar.html'], ['أدوات البحث العلمي', '/pages/profile-ar/research-tools-ar.html'],
+                ['التدريب', '/pages/profile-ar/training-ar.html'], ['تحميل السيرة الذاتية (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-ar.pdf']],
+    pageColor: 'لون الصفحة', tipPageColor: 'لون الصفحة التي تكتب فيها (يظهر أيضاً في PDF)',
+    pageColors: { white: 'أبيض', red: 'أحمر فاتح', blue: 'أزرق فاتح', green: 'أخضر فاتح', yellow: 'أصفر فاتح' },
+    pageColorLabel: (n, c) => `صفحة ${n}: ${c}`,
+    cancel: 'إلغاء',
+    panel: 'المشاهد', tipPanel: 'إظهار أو إخفاء اللوحة الجانبية: المشاهد والشخصيات والبحث (Ctrl+F / Cmd+F)',
+    scenesHd: 'المشاهد', charsHd: 'الشخصيات', findPh: 'ابحث في النص', prev: 'السابق', next: 'التالي',
+    findCount: (i, n) => n ? `${i} من ${n}` : 'لا نتائج', noScenes: 'لا توجد عناوين مشاهد بعد.', noChars: 'لا توجد شخصيات بعد.',
+    drafts: n => n ? `المسودات (${n})` : 'المسودات', tipDrafts: 'حفظ مسودة باسم لهذا النص، وعرض المسودات السابقة أو مقارنتها أو استعادتها',
+    draftsTitle: 'المسودات',
+    draftsIntro: 'المسودة نسخة محفوظة من النص كما هو الآن. الصفحة تعرض دائماً نسختك الحالية. تُحفظ المسودات داخل ملف .screenplay (اضغط حفظ) وفي هذا المتصفح، ولا تُطبع ولا تُصدَّر أبداً.',
+    draftNameLbl: 'اسم المسودة', draftSave: 'حفظ المسودة', draftToTitle: 'ضع هذا الاسم وتاريخ اليوم أيضاً في خانة المسودة في صفحة العنوان',
+    draftsListHd: 'المسودات المحفوظة', noDrafts: 'لا توجد مسودات بعد. اكتب اسم المسودة الأولى في الأعلى واضغط حفظ المسودة.',
+    view: 'عرض', restore: 'استعادة', compare: 'مقارنة', del: 'حذف', current: 'النسخة الحالية',
+    compareLbl: 'قارن', compareGo: 'إظهار الفروق',
+    needName: 'اكتب اسماً للمسودة من فضلك.',
+    confirmRestore: n => `هل تريد استبدال النسخة الحالية بالمسودة «${n}»؟\n\nستُحفظ نسختك الحالية أولاً كمسودة، فلا يضيع شيء.`,
+    beforeRestore: n => `قبل استعادة «${n}»`,
+    confirmDelete: n => `حذف المسودة «${n}»؟ لا يمكن التراجع عن ذلك.`,
+    viewSub: (d, lines) => `حُفظت ${d} · ${lines} سطراً · للقراءة فقط`,
+    cmpSub: (a, d) => `<span class="vw-legend"><span class="add">أُضيف ${a}</span><span class="del">حُذف ${d}</span></span>`,
+    cmpSame: 'لا توجد فروق: النسختان متطابقتان.',
+    cmpTitle: (a, b) => `${a} ← ${b}`,
+    storageFull: 'لم يُحفظ في المتصفح (المساحة ممتلئة). استخدم حفظ.',
+    paperA4: 'A4', paperLetter: 'Letter أمريكي', tipPaper: 'حجم الورق (الشاشة وPDF وWord)',
+    sceneNums: 'أرقام المشاهد', tipSceneNums: 'ترقيم المشاهد في الهامشين (لنسخ الإنتاج). يُلغى في نسخ العرض.',
+    contd: 'متابعة', tipContd: 'إضافة (متابعة) حين تعود الشخصية نفسها للكلام في المشهد بعد سطر وصف',
+    hintEsc: 'شريط الأدوات',
+    pdfPaper: p => `<p><small>الورق: <b>${p}</b>. في سفاري تأكد أن <b>حجم الورق</b> في نافذة الطباعة هو ${p} أيضاً.</small></p>`,
+    safariPaper: p => `<p class="pdf-warn"><b>ورق ${p} في سفاري:</b> يستخدم سفاري دائماً حجم الورق المحدد في نافذة الطباعة
+      (ويتذكر آخر اختيار)، لا المختار هنا، لذا تحقق منه في كل مرة:</p>
+      <ol>
+      <li>اضغط <b>متابعة</b>، فتُفتح نافذة الطباعة.</li>
+      <li>إن ظهر زر <b>إظهار التفاصيل</b>&rlm; (<bdi>Show Details</bdi>) في الأسفل فاضغطه.</li>
+      <li>بجانب <b>حجم الورق</b>&rlm; (<bdi>Paper Size</bdi>) اختر <b><bdi>${p}</bdi></b>. يجب أن تظهر الصفحة كاملة في المعاينة.</li>
+      <li>اضغط زر <b>PDF</b> في الأسفل، ثم <b>حفظ بتنسيق PDF</b>.</li>
+    </ol>`,
+    titlePage: 'صفحة العنوان', tipTitlePage: 'إظهار أو إخفاء صفحة العنوان (تُطبع وتُصدَّر فقط عند إظهارها)',
+    tpCaption: 'صفحة العنوان: لا تُرقَّم ولا تُحسب ضمن عدد الصفحات. الخانات الفارغة لا تظهر.',
+    creditDefault: 'تأليف', tpTitlePh: 'عنوان النص', tpCreditPh: 'تأليف', tpAuthorPh: 'اسم الكاتب',
+    tpBasedPh: 'مقتبس عن… (اختياري)', tpContactPh: 'معلومات التواصل (اختياري): الاسم، البريد، الهاتف',
+    tpDraftPh: 'المسودة والتاريخ (اختياري)',
+    untitled: '(عنوان مشهد فارغ)', pageShort: p => `ص ${p}`, speeches: n => n === 1 ? 'حوار واحد' : (n === 2 ? 'حواران' : `${n} حوارات`)
+  }
+};
+
+const HELP = {
+  en: `<h2>How to use the editor</h2>
+  <p>Just type. The editor formats each line for you. The bar at the bottom always shows which element you are in and what the keys will do next.</p>
+  <table>
+   <tr><td><kbd>Enter</kbd></td><td>Starts the next line with the usual next element: Scene Heading → Action, Character → Dialogue, Dialogue → Action, Transition → Scene Heading.</td></tr>
+   <tr><td><kbd>Tab</kbd></td><td>Changes the current line: Action → Character → Transition → Scene Heading → Action. In Dialogue, Tab switches to Parenthetical. At the end of a Character or Dialogue line, Tab adds a Parenthetical below.</td></tr>
+   <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Changes the line in the other direction.</td></tr>
+   <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd></td><td>Scene Heading, Action, Character, Parenthetical, Dialogue, Transition. You can also use the Element menu.</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> to redo). On a Mac use <kbd>Cmd</kbd>.</td></tr>
+   <tr><td><kbd>Esc</kbd> or <kbd>Alt</kbd>+<kbd>0</kbd></td><td>(On a Mac, <kbd>Option</kbd>+<kbd>0</kbd>; use it in full screen, where Esc leaves full screen.) Leaves the script (or the title page) and moves to the toolbar's Element menu; then <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move through the buttons. <kbd>Esc</kbd> (or <kbd>Alt</kbd>+<kbd>0</kbd>) in the toolbar takes you back to where you were writing. In Safari, <kbd>Tab</kbd> reaches only menus and text boxes unless you hold <kbd>Option</kbd> (<kbd>Option</kbd>+<kbd>Tab</kbd>) or turn on Safari › Settings › Advanced › “Press Tab to highlight each item on a webpage”.</td></tr>
+  </table>
+  <p>Shortcuts: an Action line that starts with INT. or EXT. becomes a Scene Heading when you press Enter, and one that ends with “TO:” becomes a Transition. Typing “(” on an empty Dialogue line makes a Parenthetical.</p>
+  <h2>Saving and exporting</h2>
+  <table>
+   <tr><td><b>Save</b></td><td>Downloads your script as a <i>.screenplay</i> file (usually into Downloads). Keep it, email it, or move it to another computer.</td></tr>
+   <tr><td><b>Open…</b></td><td>Opens a <i>.screenplay</i> file you saved before. It can also open a <i>.fountain</i> script from another screenwriting app, or a plain <i>.txt</i> script and guess each element.</td></tr>
+   <tr><td><b>Save as PDF</b></td><td>Shows the steps, then opens the print window. Choose <b>Save as PDF</b> as the printer (or a real printer to print on paper). Page colors are kept.</td></tr>
+   <tr><td><b>Word</b></td><td>Downloads a Microsoft Word file (.docx) with the screenplay layout, ready to open in Word. Page colors are not included in Word.</td></tr>
+   <tr><td><b>Export</b></td><td><b>Plain text</b> (.txt): a copy laid out with spaces.<br><b>Fountain</b> (.fountain): plain-text screenplay format that other screenwriting apps (such as Highland, Fade In or WriterSolo) can open. Arabic scene headings, names and transitions carry Fountain’s marks (. @ &gt;) so other apps read them correctly; most of those apps lay pages out left to right.<br><b>Markdown</b> (.md): a readable copy for notes and development documents; not a paginated script.</td></tr>
+  </table>
+  <p>Between saves, your work is also kept automatically in this browser on this computer.</p>
+  <h2>Fonts</h2>
+  <p>English script text uses Courier at 12 pt (or Courier New; the app carries Courier Prime for computers that have neither). For Arabic, choose <b>Noto Naskh Arabic</b>, <b>Amiri</b> or <b>Courier New (typewriter)</b> and a size from 12 to 16 pt in the toolbar; the choice is saved with the script and used in the PDF and Word files. Courier New gives every Arabic letter the same width, like a typewriter, so the letters look spaced out; choose Noto Naskh Arabic or Amiri for normal Arabic spacing. All fonts are stored with the app, so it works without internet. A Word file cannot carry fonts: on another computer, install the fonts from the app’s <i>fonts</i> folder for the same look.</p>
+  <h2>Drafts</h2>
+  <p>Click <b>Drafts</b> to save a named copy of the script as it is now (for example First Draft, Second Draft, Polish, Final Draft, then the production colours: Blue, Pink, Yellow and Green Revisions). The next usual name is suggested, but you can type any name. The page always shows your current version. In the Drafts window you can <b>View</b> an old draft without changing your work, <b>Compare</b> it with the current version or with another draft (added lines in green, deleted lines in red), <b>Restore</b> it (your current version is saved as a draft first) or <b>Delete</b> it. Drafts are kept inside the .screenplay file when you click Save, and in this browser; they are never printed or exported.</p>
+  <h2>Paper, scene numbers and CONT'D</h2>
+  <p>Use the <b>A4 / US Letter</b> menu in the toolbar to choose the paper. The pages on screen, the page count, the PDF and the Word file all follow it. In Safari, also choose the same <b>Paper Size</b> in the print window. Click <b>Scene numbers</b> to number every scene heading in both margins, as in production drafts; leave it off for spec scripts. Numbers update by themselves when you add, delete or move scenes. Click <b>CONT'D</b> to turn on or off the automatic <b>(CONT'D)</b> after a character's name when the same character speaks again in a scene after an action line (an Arabic name gets <b>(متابعة)</b>). It is on for new scripts and appears in the PDF and all exports. These settings are saved with the script.</p>
+  <h2>Title page</h2>
+  <p>The title page sits above page 1. Click on it and type the title, the writer’s name and, if you like, “Based on…”, contact details (bottom left) and the draft and date (bottom right). The title is the same as the title box in the toolbar. The title page is not numbered and does not count in the page total. It is included in the PDF, Word and Text exports; click <b>Title page</b> in the toolbar to hide it and leave it out.</p>
+  <h2>Scenes panel</h2>
+  <p>Click <b>Scenes</b> in the toolbar (or press <kbd>Ctrl</kbd>+<kbd>F</kbd>, on a Mac <kbd>Cmd</kbd>+<kbd>F</kbd>) to open the side panel. It lists every scene heading with its page, and every character with how many lines they speak. Click a scene to jump to it. Click a character to jump to their next line; click again for the one after. Type in the search box to find words: <kbd>Enter</kbd> goes to the next match, <kbd>Shift</kbd>+<kbd>Enter</kbd> to the previous one, and <kbd>Esc</kbd> takes you back to the script. The panel never changes your script and is not printed.</p>
+  <h2>Page colors</h2>
+  <p>Click anywhere on a page, then pick a color from the <b>Page</b> menu in the toolbar. Only that page changes color. The colors are light red, light blue, light green and light yellow, and they also appear in the PDF. Choose White to remove a color. Note: the color belongs to the page number, so if text moves to another page the color stays with the page.</p>`,
+  ar: `<h2>طريقة الاستخدام</h2>
+  <p>اكتب فقط، والمحرر ينسّق كل سطر. يوضح الشريط السفلي العنصر الحالي وما ستفعله المفاتيح.</p>
+  <table>
+   <tr><td><kbd>Enter</kbd></td><td>يبدأ السطر التالي بالعنصر المعتاد: عنوان المشهد ← وصف الحدث، الشخصية ← الحوار، الحوار ← وصف الحدث، الانتقال ← عنوان المشهد.</td></tr>
+   <tr><td><kbd>Tab</kbd></td><td>يغيّر نوع السطر الحالي: وصف الحدث ← الشخصية ← الانتقال ← عنوان المشهد. في الحوار ينقل إلى ملاحظة الأداء. وفي نهاية سطر الشخصية أو الحوار يضيف ملاحظة أداء تحته.</td></tr>
+   <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>يغيّر السطر في الاتجاه المعاكس.</td></tr>
+   <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd></td><td>عنوان المشهد، وصف الحدث، الشخصية، ملاحظة أداء، الحوار، الانتقال. ويمكن أيضاً استخدام قائمة العنصر.</td></tr>
+   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>تراجع (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> للإعادة). على الماك استخدم <kbd>Cmd</kbd>.</td></tr>
+   <tr><td><kbd>Esc</kbd> أو <kbd>Alt</kbd>+<kbd>0</kbd></td><td>(على الماك <kbd>Option</kbd>+<kbd>0</kbd>، واستخدمه في وضع ملء الشاشة حيث يُخرج Esc من ملء الشاشة.) يخرج من النص (أو صفحة العنوان) إلى قائمة العنصر في شريط الأدوات، ثم تنقلك <kbd>Tab</kbd> و<kbd>Shift</kbd>+<kbd>Tab</kbd> بين الأزرار. و<kbd>Esc</kbd> (أو <kbd>Alt</kbd>+<kbd>0</kbd>) في شريط الأدوات يعيدك إلى مكان الكتابة. في سفاري تصل <kbd>Tab</kbd> إلى القوائم ومربعات النص فقط، إلا إذا ضغطت <kbd>Option</kbd>+<kbd>Tab</kbd> أو فعّلت من سفاري › الإعدادات › متقدم خيار «اضغط Tab لتمييز كل عنصر في صفحة الويب».</td></tr>
+  </table>
+  <p>اختصارات: سطر وصف يبدأ بـ «داخلي» أو «خارجي» يتحول إلى عنوان مشهد عند الضغط على Enter، وسطر ينتهي بنقطتين مثل «قطع إلى:» يتحول إلى انتقال. كتابة «(» في سطر حوار فارغ تجعله ملاحظة أداء.</p>
+  <h2>الحفظ والتصدير</h2>
+  <table>
+   <tr><td><b>حفظ</b></td><td>ينزّل النص كملف <i>.screenplay</i> (عادة في مجلد التنزيلات). يمكنك الاحتفاظ به أو إرساله أو نقله إلى جهاز آخر.</td></tr>
+   <tr><td><b>فتح…</b></td><td>يفتح ملف <i>.screenplay</i> حفظته سابقاً، ويمكنه أيضاً فتح نص <i>.fountain</i> من برنامج سيناريو آخر، أو نص عادي <i>.txt</i> وتخمين العناصر.</td></tr>
+   <tr><td><b>حفظ PDF</b></td><td>يعرض الخطوات ثم يفتح نافذة الطباعة. اختر <b>حفظ بتنسيق PDF</b> بدلاً من الطابعة (أو طابعة حقيقية للطباعة على الورق). تبقى ألوان الصفحات.</td></tr>
+   <tr><td><b>Word</b></td><td>ينزّل ملف Microsoft Word ‏(.docx) بتنسيق السيناريو، جاهزاً للفتح في Word. ألوان الصفحات لا تُنقل إلى Word.</td></tr>
+   <tr><td><b>تصدير</b></td><td><b>نص عادي</b> ‏(.txt): نسخة منسّقة بالمسافات.<br><b>Fountain</b> ‏(.fountain): صيغة نصية للسيناريو تفتحها برامج كتابة السيناريو الأخرى (مثل Highland وFade In وWriterSolo). تحمل عناوين المشاهد والأسماء والانتقالات العربية علامات Fountain ‏(. @ &gt;) لتقرأها البرامج الأخرى بشكل صحيح، ومعظم هذه البرامج يعرض الصفحات من اليسار إلى اليمين.<br><b>Markdown</b> ‏(.md): نسخة مقروءة للملاحظات ووثائق التطوير، وليست نصاً مقسّماً إلى صفحات.</td></tr>
+  </table>
+  <p>بين مرات الحفظ، يُحفظ عملك تلقائياً أيضاً في هذا المتصفح على هذا الجهاز.</p>
+  <h2>الخطوط</h2>
+  <p>النص الإنجليزي بخط Courier بحجم 12 نقطة (أو Courier New، ويحمل التطبيق خط Courier Prime للأجهزة التي لا تملك أياً منهما). للنص العربي اختر من شريط الأدوات <b>Noto Naskh Arabic</b> أو <b>Amiri</b> أو <b>Courier New (آلة كاتبة)</b> وحجماً من 12 إلى 16 نقطة؛ يُحفظ الاختيار مع النص ويُستخدم في ملفات PDF وWord. خط Courier New يعطي كل حرف عربي العرض نفسه مثل الآلة الكاتبة، فتبدو الحروف متباعدة؛ اختر Noto Naskh Arabic أو Amiri لتباعد عربي طبيعي. كل الخطوط محفوظة مع التطبيق، فيعمل دون إنترنت. ملف Word لا يحمل الخطوط معه: على جهاز آخر ثبّت الخطوط من مجلد <i>fonts</i> في التطبيق للحصول على الشكل نفسه.</p>
+  <h2>المسودات</h2>
+  <p>اضغط <b>المسودات</b> لحفظ نسخة باسم من النص كما هو الآن (مثل المسودة الأولى، المسودة الثانية، تنقيح، المسودة النهائية، ثم ألوان الإنتاج: تعديلات زرقاء ووردية وصفراء وخضراء). يُقترح الاسم المعتاد التالي، ويمكنك كتابة أي اسم. الصفحة تعرض دائماً نسختك الحالية. في نافذة المسودات يمكنك <b>عرض</b> مسودة قديمة دون تغيير عملك، أو <b>مقارنتها</b> بالنسخة الحالية أو بمسودة أخرى (الأسطر المضافة بالأخضر والمحذوفة بالأحمر)، أو <b>استعادتها</b> (تُحفظ نسختك الحالية كمسودة أولاً)، أو <b>حذفها</b>. تُحفظ المسودات داخل ملف .screenplay عند الضغط على حفظ، وفي هذا المتصفح، ولا تُطبع ولا تُصدَّر.</p>
+  <h2>الورق وأرقام المشاهد والمتابعة</h2>
+  <p>اختر حجم الورق من قائمة <b>A4 / Letter</b> في شريط الأدوات، وتتبعه الصفحات على الشاشة وعددها وملف PDF وملف Word. في سفاري اختر أيضاً <b>حجم الورق</b> نفسه في نافذة الطباعة. اضغط <b>أرقام المشاهد</b> لترقيم كل عنوان مشهد في الهامشين كما في نسخ الإنتاج، واتركه مُلغى في نسخ العرض. تتحدث الأرقام تلقائياً عند إضافة المشاهد أو حذفها أو نقلها. اضغط <b>متابعة</b> لتشغيل أو إيقاف الإضافة التلقائية لـ <b>(متابعة)</b> بعد اسم الشخصية حين تعود للكلام في المشهد نفسه بعد سطر وصف (والاسم الإنجليزي يأخذ <b>(CONT'D)</b>). تكون مفعّلة في النصوص الجديدة وتظهر في PDF وكل ملفات التصدير. تُحفظ هذه الإعدادات مع النص.</p>
+  <h2>صفحة العنوان</h2>
+  <p>صفحة العنوان فوق الصفحة الأولى. انقر عليها واكتب العنوان واسم الكاتب، وإن أردت «مقتبس عن…» ومعلومات التواصل (أسفل اليمين) والمسودة والتاريخ (أسفل اليسار). العنوان هو نفسه الموجود في خانة العنوان في شريط الأدوات. صفحة العنوان لا تُرقَّم ولا تُحسب ضمن عدد الصفحات، وتُضاف إلى ملفات PDF وWord والنص. اضغط <b>صفحة العنوان</b> في شريط الأدوات لإخفائها وعدم تصديرها.</p>
+  <h2>لوحة المشاهد</h2>
+  <p>اضغط <b>المشاهد</b> في شريط الأدوات (أو <kbd>Ctrl</kbd>+<kbd>F</kbd>، وعلى الماك <kbd>Cmd</kbd>+<kbd>F</kbd>) لفتح اللوحة الجانبية. تعرض كل عناوين المشاهد مع رقم الصفحة، وكل الشخصيات مع عدد حواراتها. انقر على مشهد للانتقال إليه، وانقر على شخصية للانتقال إلى حوارها التالي، وانقر مرة أخرى للحوار الذي بعده. اكتب في مربع البحث للعثور على كلمة: <kbd>Enter</kbd> للنتيجة التالية، و<kbd>Shift</kbd>+<kbd>Enter</kbd> للسابقة، و<kbd>Esc</kbd> للعودة إلى النص. اللوحة لا تغيّر النص ولا تُطبع.</p>
+  <h2>ألوان الصفحات</h2>
+  <p>انقر في أي مكان داخل الصفحة، ثم اختر لوناً من قائمة <b>الصفحة</b> في شريط الأدوات. يتغير لون تلك الصفحة فقط. الألوان هي: أحمر فاتح، أزرق فاتح، أخضر فاتح، أصفر فاتح، وتظهر أيضاً في ملف PDF. اختر «أبيض» لإزالة اللون. ملاحظة: اللون مرتبط برقم الصفحة، فإذا انتقل النص إلى صفحة أخرى يبقى اللون مع الصفحة.</p>`
+};
+
+const SAMPLE = {
+  en: [
+    ['scene', 'INT. UNIVERSITY STUDIO – NIGHT'],
+    ['action', 'Empty seats. A single projector hums.\nSARA (20s) sits alone, notebook open.'],
+    ['character', 'SARA'],
+    ['paren', '(to herself)'],
+    ['dialogue', 'One more scene. Just one.'],
+    ['action', 'The projector flickers and dies.'],
+    ['transition', 'CUT TO:']
+  ],
+  ar: [
+    ['scene', 'داخلي. استوديو الجامعة – ليل'],
+    ['action', 'مقاعد فارغة. جهاز عرض وحيد يطنّ.'],
+    ['character', 'سارة'],
+    ['paren', '(لنفسها)'],
+    ['dialogue', 'مشهد واحد بس. واحد وبس.'],
+    ['transition', 'قطع إلى:']
+  ]
+};
+
+/* ===================== DOCUMENT ===================== */
+const ed = document.getElementById('editor');
+const paper = document.getElementById('paper');
+const state = { lang: 'en', arFont: 'naskh', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [] };
+const tx = () => T[state.lang];
+
+function blocks() { return Array.from(ed.children); }
+function typeOf(el) { return (el && el.dataset.type) || 'action'; }
+function getText(el) {
+  // innerText would add line breaks for <br>; we only keep real typed text
+  return el.textContent.replace(/\u200b/g, '');
+}
+function setText(el, text) {
+  el.textContent = text;
+  if (!text) el.appendChild(document.createElement('br'));   // keeps an empty line clickable
+  applyDir(el, text);
+}
+function setType(el, type) {
+  el.className = 'b ' + type;
+  el.dataset.type = type;
+  el.dataset.ph = tx().types[type];
+  applyDir(el, getText(el));
+}
+/** Direction of a line from its first letter: 'rtl' for Arabic, 'ltr' for Latin, '' when it has no letters yet. */
+const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const STRONG_CHAR = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+function textDir(text) {
+  const m = STRONG_CHAR.exec(text || '');
+  return m ? (RTL_CHAR.test(m[0]) ? 'rtl' : 'ltr') : '';
+}
+/** An Arabic line in an English script (or the other way round) gets its own font and direction.
+    Works for script lines, title page boxes and printed copies (lang = the script's language). */
+function applyDir(el, text, lang) {
+  const scriptDir = (lang || state.lang) === 'ar' ? 'rtl' : 'ltr';
+  const d = textDir(text);
+  const other = d && d !== scriptDir;
+  el.classList.toggle('ar-line', !!other && d === 'rtl');
+  el.classList.toggle('en-line', !!other && d === 'ltr');
+  if (other) el.dir = d; else el.removeAttribute('dir');
+}
+function makeBlock(type, text) {
+  const d = document.createElement('div');
+  setType(d, type);
+  setText(d, text || '');
+  return d;
+}
+
+/** The whole script as plain data. Future features (save to file, export, navigator) build on this. */
+function getDoc() {
+  return {
+    format: 'screenplay-editor', version: 1,
+    lang: state.lang, arFont: state.arFont, arSize: state.arSize, title: state.title, pageColors: state.pageColors,
+    titlePage: Object.assign({}, state.titlePage),
+    paper: state.paper, sceneNumbers: state.sceneNumbers, contd: state.contd,
+    drafts: state.drafts,          // saved drafts travel with the script (never exported)
+    blocks: blocks().map(b => ({ type: typeOf(b), text: getText(b) }))
+  };
+}
+/** Replace the editor contents with a script object from getDoc(). */
+function loadDoc(doc) {
+  state.lang = doc.lang === 'ar' ? 'ar' : 'en';
+  state.arFont = AR_FONTS[doc.arFont] ? doc.arFont : 'naskh';
+  state.arSize = AR_SIZES.includes(+doc.arSize) ? +doc.arSize : 12;
+  state.title = doc.title || '';
+  state.titlePage = readTitlePage(doc.titlePage, state.lang);
+  state.paper = PAPER[doc.paper] ? doc.paper : 'a4';
+  state.sceneNumbers = doc.sceneNumbers === true;
+  state.contd = doc.contd !== false;
+  state.drafts = readDrafts(doc.drafts);
+  applyPaper();
+  state.pageColors = {};
+  Object.entries(doc.pageColors || {}).forEach(([n, c]) => { if (PAGE_COLORS[c] && c !== 'white') state.pageColors[n] = c; });
+  ed.innerHTML = '';
+  const list = (doc.blocks && doc.blocks.length) ? doc.blocks : [{ type: 'scene', text: '' }];
+  list.forEach(b => ed.appendChild(makeBlock(TYPES.includes(b.type) ? b.type : 'action', b.text)));
+  applyLanguage();
+  undoReset();
+  refresh();
+}
+
+/** Repair the editor after the browser edits it (e.g. deleting across lines). */
+function normalize() {
+  let dirty = false;
+  const pos = getCaretPos();
+  Array.from(ed.childNodes).forEach(n => {
+    if (n.nodeType === 3) {                       // loose text → its own Action line
+      if (n.textContent.trim()) ed.replaceChild(makeBlock('action', n.textContent), n); else n.remove();
+      dirty = true; return;
+    }
+    if (n.nodeType !== 1) { n.remove(); dirty = true; return; }
+    if (n.tagName !== 'DIV' || !n.dataset.type) {
+      const guess = TYPES.find(t => n.classList && n.classList.contains(t)) || 'action';
+      ed.replaceChild(makeBlock(guess, n.textContent), n); dirty = true; return;
+    }
+    const kids = Array.from(n.childNodes);
+    const onlyText = kids.every(k => k.nodeType === 3);
+    const text = getText(n);
+    if (!onlyText && !(kids.length === 1 && kids[0].nodeName === 'BR' && !text)) {
+      setText(n, text); dirty = true;            // strip stray formatting the browser added
+    } else if (!kids.length) {
+      setText(n, ''); dirty = true;
+    }
+    if (n.getAttribute('style')) { n.removeAttribute('style'); }
+  });
+  if (!ed.children.length) { ed.appendChild(makeBlock('scene', '')); dirty = true; }
+  if (dirty && pos) setCaretPos(pos);
+}
+
+/* ===================== CARET ===================== */
+function currentBlock() {
+  const s = getSelection();
+  if (!s.rangeCount) return null;
+  let n = s.anchorNode;
+  if (n === ed) return ed.children[Math.min(s.anchorOffset, ed.children.length - 1)] || null;
+  while (n && n.parentNode !== ed) n = n.parentNode;
+  return n && n.parentNode === ed ? n : null;
+}
+function caretOffset(el) {
+  const s = getSelection();
+  if (!s.rangeCount) return 0;
+  const r = s.getRangeAt(0);
+  const pre = document.createRange();
+  pre.selectNodeContents(el);
+  try { pre.setEnd(r.startContainer, r.startOffset); } catch { return 0; }
+  return pre.toString().length;
+}
+function setCaret(el, off) {
+  const s = getSelection();
+  const r = document.createRange();
+  let rem = off;
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (rem <= n.length) { r.setStart(n, rem); r.collapse(true); s.removeAllRanges(); s.addRange(r); return; }
+    rem -= n.length;
+  }
+  r.setStart(el, 0);
+  if (getText(el)) { r.selectNodeContents(el); r.collapse(false); }
+  else r.collapse(true);
+  s.removeAllRanges(); s.addRange(r);
+}
+function isCollapsed() { const s = getSelection(); return !s.rangeCount || s.isCollapsed; }
+function getCaretPos() {
+  const b = currentBlock();
+  if (!b) return null;
+  return { i: blocks().indexOf(b), o: caretOffset(b) };
+}
+function setCaretPos(p) {
+  const bs = blocks();
+  const b = bs[Math.max(0, Math.min(p.i, bs.length - 1))];
+  if (b) setCaret(b, Math.min(p.o, getText(b).length));
+}
+function reveal(el) {
+  const r = el.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > innerHeight - 50) el.scrollIntoView({ block: 'nearest' });
+}
+
+/* ===================== EDITING ===================== */
+function detectType(text) {
+  const t = text.trim();
+  if (SCENE_RE.test(t)) return 'scene';
+  if (TRANS_RE.test(t)) return 'transition';
+  return null;
+}
+
+function changeType(type, b) {
+  b = b || currentBlock();
+  if (!b) return;
+  snapshotNow();
+  let text = getText(b);
+  let off = caretOffset(b);
+  if (typeOf(b) === 'paren' && type !== 'paren' && text.trim() === '()') { text = ''; off = 0; }
+  setType(b, type);
+  if (type === 'paren' && !text.trim()) { text = '()'; off = 1; }
+  setText(b, text);
+  setCaret(b, Math.min(off, text.length));
+  changed(true);
+}
+
+function handleEnter() {
+  snapshotNow();
+  if (!isCollapsed()) { document.execCommand('delete'); normalize(); }
+  const b = currentBlock();
+  if (!b) return;
+  let t = typeOf(b);
+  const text = getText(b);
+  let off = caretOffset(b);
+
+  if (t === 'action') {                                  // INT./EXT. → Scene Heading, "CUT TO:" → Transition
+    const d = detectType(text);
+    if (d) { setType(b, d); t = d; }
+  }
+  if (t === 'paren' && text.slice(off).trim() === ')') off = text.length;
+
+  if (!text.trim() && t !== 'action') {                  // Enter on an empty element → turn it into Action
+    setType(b, 'action'); setText(b, ''); setCaret(b, 0); changed(true); return;
+  }
+  if (off === 0 && text.length) {                        // Enter at the start → push the line down
+    b.before(makeBlock(t, ''));
+    setCaret(b, 0); reveal(b); changed(true); return;
+  }
+  const before = text.slice(0, off), after = text.slice(off);
+  setText(b, before);
+  const nb = makeBlock(ENTER_NEXT[t], after);
+  b.after(nb);
+  setCaret(nb, 0);
+  reveal(nb);
+  changed(true);
+}
+
+function handleTab(shift) {
+  const b = currentBlock();
+  if (!b) return;
+  const t = typeOf(b), text = getText(b), off = caretOffset(b);
+  if (!shift && text.trim() && off >= text.length && (t === 'character' || t === 'dialogue')) {
+    snapshotNow();                                        // add a Parenthetical under the line
+    const nb = makeBlock('paren', '()');
+    b.after(nb); setCaret(nb, 1); reveal(nb); changed(true); return;
+  }
+  changeType(shift ? SHIFT_TAB[t] : TAB_NEXT[t], b);
+}
+
+function handleBackspace() {
+  if (!isCollapsed()) return false;
+  const b = currentBlock();
+  if (!b) return false;
+  const off = caretOffset(b), text = getText(b), prev = b.previousElementSibling;
+  if (typeOf(b) === 'paren' && text === '()' && off === 1) {   // empty parenthetical → back to dialogue
+    changeType('dialogue', b); return true;
+  }
+  if (off !== 0) return false;
+  snapshotNow();
+  if (!prev) {
+    if (typeOf(b) !== 'action' && !text) { changeType('action', b); return true; }
+    return true;
+  }
+  const pt = getText(prev);
+  setText(prev, pt + text);
+  b.remove();
+  setCaret(prev, pt.length);
+  changed(true);
+  return true;
+}
+
+function handleDelete() {
+  if (!isCollapsed()) return false;
+  const b = currentBlock();
+  if (!b) return false;
+  const text = getText(b), next = b.nextElementSibling;
+  if (caretOffset(b) < text.length || !next) return false;
+  snapshotNow();
+  setText(b, text + getText(next));
+  next.remove();
+  setCaret(b, text.length);
+  changed(true);
+  return true;
+}
+
+ed.addEventListener('keydown', e => {
+  if (e.isComposing) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const k = e.key.toLowerCase();
+  if (mod && !e.altKey && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && !e.altKey && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && !e.altKey && ['b', 'i', 'u'].includes(k)) { e.preventDefault(); return; }  // plain text only for now
+  if (e.altKey && !mod && /^Digit[1-6]$/.test(e.code)) {
+    e.preventDefault(); changeType(TYPES[+e.code.slice(5) - 1]); return;
+  }
+  if (isToolbarKey(e)) { e.preventDefault(); toToolbar(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); handleEnter(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); handleTab(e.shiftKey); return; }
+  if (e.key === 'Backspace') { if (handleBackspace()) e.preventDefault(); return; }
+  if (e.key === 'Delete') { if (handleDelete()) e.preventDefault(); }
+});
+
+ed.addEventListener('beforeinput', e => {
+  if (e.inputType === 'historyUndo') { e.preventDefault(); undo(); }
+  else if (e.inputType === 'historyRedo') { e.preventDefault(); redo(); }
+  else if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { e.preventDefault(); handleEnter(); }
+  else if (e.inputType.startsWith('format')) e.preventDefault();
+});
+
+ed.addEventListener('input', () => {
+  normalize();
+  const b = currentBlock();
+  if (b) applyDir(b, getText(b));
+  if (b && typeOf(b) === 'dialogue' && getText(b) === '(') {   // "(" on an empty dialogue line → Parenthetical
+    setType(b, 'paren'); setText(b, '()'); setCaret(b, 1);
+  }
+  changed(false);
+});
+
+/* ===================== PASTE ===================== */
+function isCaps(t) { return t === t.toUpperCase() && /[A-Z]/.test(t); }
+
+/** Guess the element of each pasted line, the way a screenplay is usually laid out. */
+function classifyLines(lines) {
+  const out = [];
+  let prev = null;          // element of the previous line, null after a blank line
+  let parenOpen = false;    // inside a parenthetical that wraps onto several lines
+  lines.forEach((raw, i) => {
+    const t = raw.trim();
+    if (!t) { prev = null; parenOpen = false; return; }
+    const lead = raw.length - raw.trimStart().length;    // spaces before the text (from a .txt export)
+    const nextBlank = !(lines[i + 1] || '').trim();
+    let type = detectType(t);
+    if (!type && parenOpen) type = 'paren';
+    if (!type) {
+      if (/^\(/.test(t) && prev && ['character', 'dialogue', 'paren'].includes(prev)) type = 'paren';
+      else if (prev && ['character', 'paren', 'dialogue'].includes(prev)) type = 'dialogue';
+      else if (!prev && lead >= 35 && /:$/.test(t)) type = 'transition';
+      else if (!prev && !nextBlank && ((lead >= 18 && lead < 35) || (isCaps(t) && t.length < 40))) type = 'character';
+      else type = 'action';
+    }
+    parenOpen = type === 'paren' && !/\)$/.test(t);
+    const last = out[out.length - 1];
+    if (type === prev && last && (type === 'action' || type === 'dialogue' || (type === 'paren' && !/\)$/.test(last.text)))) {
+      last.text += ' ' + t;                                 // a wrapped line continues the same element
+    } else out.push({ type, text: t });
+    prev = type;
+  });
+  return out;
+}
+
+ed.addEventListener('paste', e => {
+  e.preventDefault();
+  const text = (e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+  if (!text) return;
+  snapshotNow();
+  if (!isCollapsed()) { document.execCommand('delete'); normalize(); }
+  const b = currentBlock();
+  if (!b) return;
+  const cur = getText(b), off = caretOffset(b);
+  const head = cur.slice(0, off), tail = cur.slice(off);
+  if (!text.includes('\n')) {
+    setText(b, head + text + tail); setCaret(b, head.length + text.length); changed(true); return;
+  }
+  const items = classifyLines(text.split('\n'));
+  if (!items.length) return;
+  const first = items.shift();
+  if (!head.trim()) setType(b, first.type);
+  setText(b, head + first.text);
+  let last = b;
+  items.forEach(it => { const nb = makeBlock(it.type, it.text); last.after(nb); last = nb; });
+  const endLen = getText(last).length;
+  setText(last, getText(last) + tail);
+  setCaret(last, endLen);
+  reveal(last);
+  changed(true);
+});
+
+/* ===================== UNDO ===================== */
+const hist = { stack: [], idx: -1, timer: null };
+function snapshotNow() {
+  clearTimeout(hist.timer); hist.timer = null;
+  const json = JSON.stringify(getDoc().blocks);
+  const caret = getCaretPos();
+  const top = hist.stack[hist.idx];
+  if (top && top.json === json) { top.caret = caret; return; }
+  hist.stack.splice(hist.idx + 1);
+  hist.stack.push({ json, caret });
+  if (hist.stack.length > 300) hist.stack.shift();
+  hist.idx = hist.stack.length - 1;
+}
+function snapshotSoon() { clearTimeout(hist.timer); hist.timer = setTimeout(snapshotNow, 500); }
+function undoReset() { hist.stack = []; hist.idx = -1; snapshotNow(); }
+function restore(entry) {
+  ed.innerHTML = '';
+  JSON.parse(entry.json).forEach(b => ed.appendChild(makeBlock(b.type, b.text)));
+  if (entry.caret) setCaretPos(entry.caret);
+  changed(false, true);
+}
+function undo() { if (hist.timer) snapshotNow(); if (hist.idx > 0) restore(hist.stack[--hist.idx]); }
+function redo() { if (hist.idx < hist.stack.length - 1) restore(hist.stack[++hist.idx]); }
+
+/* ===================== PAGINATION ===================== */
+let pageOfBlock = [];
+let pageCount = 1;
+
+/** Work out where each page ends and push lines onto the next page. */
+function paginate() {
+  const lh = parseFloat(getComputedStyle(ed).lineHeight) || 16;
+  const bs = blocks();
+  const hs = bs.map(b => b.offsetHeight);
+  const ts = bs.map(typeOf);
+  const space = t => NO_SPACE_BEFORE[t] ? 0 : lh;
+  const breaks = new Array(bs.length).fill(0);
+  pageOfBlock = new Array(bs.length);
+  let y = 0, page = 1;
+  for (let i = 0; i < bs.length; i++) {
+    const sp = y === 0 ? 0 : space(ts[i]);
+    let need = sp + hs[i];
+    // keep a Scene Heading, Character or Parenthetical together with what follows it
+    if ((ts[i] === 'scene' || ts[i] === 'character' || ts[i] === 'paren') && i + 1 < bs.length) {
+      need += space(ts[i + 1]) + Math.min(hs[i + 1], 2 * lh);
+    }
+    if (y > 0 && y + need > PAGE.body) {
+      breaks[i] = (PAGE.body - y) + PAGE.bottom + PAGE.gap + PAGE.top;
+      page++; y = hs[i];
+    } else {
+      y += sp + hs[i];
+    }
+    while (y > PAGE.body) { y -= PAGE.body; page++; }   // a single very long paragraph
+    pageOfBlock[i] = page;
+  }
+  bs.forEach((b, i) => {
+    const want = breaks[i] ? breaks[i] + 'px' : '';
+    if (b.style.marginTop !== want) b.style.marginTop = want;
+  });
+  pageCount = page;
+  drawSheets(page);
+}
+
+function drawSheets(n) {
+  const holder = document.getElementById('sheets');
+  while (holder.children.length < n) {
+    const s = document.createElement('div');
+    s.className = 'sheet';
+    s.innerHTML = '<span class="pnum"></span>';
+    holder.appendChild(s);
+  }
+  while (holder.children.length > n) holder.lastChild.remove();
+  Array.from(holder.children).forEach((s, i) => {
+    s.style.top = (i * (PAGE.height + PAGE.gap)) + 'px';
+    s.firstChild.textContent = i === 0 ? '' : (i + 1) + '.';    // page 1 carries no number
+    s.style.backgroundColor = pageColorOf(i + 1);
+  });
+  ed.style.minHeight = (n * (PAGE.height + PAGE.gap) - PAGE.gap) + 'px';
+}
+
+/* ===================== STORAGE ===================== */
+const STORE_KEY = 'screenplay-editor.current';
+let saveTimer = null;
+function saveSoon() {
+  document.getElementById('savedInfo').textContent = tx().saving;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 700);
+}
+function saveNow() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(getDoc()));
+    document.getElementById('savedInfo').textContent = tx().saved;
+  } catch {
+    document.getElementById('savedInfo').textContent = tx().storageFull;
+  }
+}
+function loadSaved() {
+  try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; }
+  catch { return null; }
+}
+
+/* ===================== INTERFACE ===================== */
+const elSelect = document.getElementById('elSelect');
+const titleInput = document.getElementById('title');
+const pageColorSel = document.getElementById('pageColor');
+function currentPage() {
+  const b = currentBlock() || (lastPos && blocks()[lastPos.i]);
+  const i = b ? blocks().indexOf(b) : 0;
+  return pageOfBlock[i] || 1;
+}
+let pageColorKey = '';
+function fillPageColors() {
+  const L = tx(), n = currentPage(), cur = state.pageColors[n] || 'white';
+  const key = state.lang + n + cur;
+  if (key === pageColorKey) return;          // nothing changed: don't rebuild the menu
+  pageColorKey = key;
+  pageColorSel.innerHTML = PAGE_COLOR_IDS.map(id =>
+    `<option value="${id}" style="background:${PAGE_COLORS[id]};color:#000">${PAGE_COLOR_DOT[id]} ${L.pageColorLabel(n, L.pageColors[id])}</option>`).join('');
+  pageColorSel.value = cur;
+  pageColorSel.style.backgroundColor = PAGE_COLORS[cur];
+  pageColorSel.style.color = '#000';
+}
+let layoutQueued = false;
+
+/** Call after every edit. structural=true records an undo step right away. */
+function changed(structural, fromHistory) {
+  if (!fromHistory) structural ? snapshotNow() : snapshotSoon();
+  refresh();
+  saveSoon();
+}
+function refresh() {
+  if (layoutQueued) return;
+  layoutQueued = true;
+  requestAnimationFrame(() => { layoutQueued = false; markEmpty(); numberScenes(); markContd(); paginate(); updateCurrent(); updatePanel(); });
+}
+function markEmpty() {
+  blocks().forEach(b => b.classList.toggle('is-empty', !getText(b)));
+}
+function updateCurrent() {
+  const b = currentBlock();
+  blocks().forEach(x => x.classList.toggle('is-current', x === b));
+  const t = typeOf(b || ed.lastElementChild);
+  elSelect.value = t;
+  const L = tx();
+  const i = b ? blocks().indexOf(b) : 0;
+  document.getElementById('pageInfo').textContent =
+    L.page(pageOfBlock[i] || 1, pageCount) + ' · ' + L.minutes(pageCount);
+  fillPageColors();
+  markCurrentScene();
+  const text = b ? getText(b) : '';
+  const tabTarget = (text.trim() && (t === 'character' || t === 'dialogue') && b && caretOffset(b) >= text.length)
+    ? (state.lang === 'ar' ? '+ ' : 'add ') + L.types.paren
+    : L.types[TAB_NEXT[t]];
+  const enterTarget = (!text.trim() && t !== 'action') ? L.types.action : L.types[ENTER_NEXT[t]];
+  document.getElementById('hint').innerHTML =
+    `<b>${L.types[t]}</b> &nbsp; <kbd>Enter</kbd> → ${enterTarget} &nbsp; <kbd>Tab</kbd> → ${tabTarget} &nbsp; <kbd>Esc</kbd>/<kbd>Alt+0</kbd> → ${L.hintEsc}`;
+}
+
+function applyLanguage() {
+  const L = tx(), ar = state.lang === 'ar';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  paper.lang = state.lang;
+  paper.dir = ar ? 'rtl' : 'ltr';
+  setVars(document.documentElement, arVars(state.arFont, state.arSize));
+  document.getElementById('langEn').classList.toggle('on', !ar);
+  document.getElementById('langAr').classList.toggle('on', ar);
+  // Arabic font and size: shown in both languages, since English scripts can hold Arabic lines too
+  const arFont = document.getElementById('arFont'), arSize = document.getElementById('arSize');
+  arFont.querySelector('option[value=couriernew]').textContent = L.arFontCourier;
+  arFont.value = state.arFont; arFont.title = L.tipArFont;
+  arSize.value = String(state.arSize); arSize.title = L.tipArSize;
+  document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = L[el.dataset.ui]; });
+  elSelect.innerHTML = TYPES.map((t, i) => `<option value="${t}">${L.types[t]} (Alt+${i + 1})</option>`).join('');
+  titleInput.placeholder = L.titlePh;
+  [['btnOpen', 'tipOpen'], ['btnSave', 'tipSave'], ['btnPdf', 'tipPdf'], ['btnExport', 'tipExport'], ['btnWord', 'tipWord']]
+    .forEach(([id, k]) => { document.getElementById(id).title = L[k]; });
+  titleInput.value = state.title;
+  titlePageLabels();
+  document.title = state.title ? state.title + ' — ' + L.appName : L.appName;
+  // header logo/name and footer links point to the English or Arabic website
+  document.getElementById('brandLink').href = L.siteHome;
+  document.getElementById('copyText').textContent = L.copy(new Date().getFullYear());
+  document.getElementById('siteLinks').innerHTML = L.siteLinks.map(([name, path]) =>
+    `<li><a href="https://www.alardawi.com${path}" target="_blank" rel="noopener">${name}</a></li>`).join('');
+  blocks().forEach(b => { b.dataset.ph = L.types[typeOf(b)]; applyDir(b, getText(b)); });
+  document.getElementById('helpBody').innerHTML = HELP[state.lang];
+  document.getElementById('helpClose').textContent = L.close;
+  pageColorSel.title = L.tipPageColor;
+  document.getElementById('pdfTitle').textContent = L.pdfTitle;
+  document.getElementById('pdfGo').textContent = L.pdfGo;
+  document.getElementById('pdfCancel').textContent = L.cancel;
+  document.getElementById('pdfHideLbl').textContent = L.pdfHide;
+  pageColorKey = '';
+  panelLabels();
+  pageSetupLabels();
+  draftLabels();
+  if (inPreview()) showPreviewWarn();
+}
+
+function setLanguage(lang) {
+  if (state.lang === lang) return;
+  state.lang = lang;
+  // "Written by" follows the language while it is still the default wording
+  if (state.titlePage && state.titlePage.credit === T[lang === 'ar' ? 'en' : 'ar'].creditDefault) state.titlePage.credit = T[lang].creditDefault;
+  applyLanguage();
+  // if the page still holds only the untouched example, swap it for the example in the new language
+  const cur = JSON.stringify(getDoc().blocks.map(b => [b.type, b.text]));
+  const other = lang === 'ar' ? 'en' : 'ar';
+  if (cur === JSON.stringify(SAMPLE[other])) {
+    ed.innerHTML = '';
+    SAMPLE[lang].forEach(([t, x]) => ed.appendChild(makeBlock(t, x)));
+    undoReset();
+  }
+  refresh(); saveSoon();
+  document.fonts && document.fonts.ready.then(refresh);
+}
+
+elSelect.addEventListener('change', () => {
+  const target = (lastPos && blocks()[lastPos.i]) || ed.lastElementChild;
+  ed.focus();
+  if (lastPos) setCaretPos(lastPos);
+  changeType(elSelect.value, currentBlock() || target);
+});
+document.getElementById('langEn').onclick = () => setLanguage('en');
+document.getElementById('langAr').onclick = () => setLanguage('ar');
+document.getElementById('arFont').onchange = e => { state.arFont = e.target.value; applyLanguage(); refresh(); saveSoon(); };
+document.getElementById('arSize').onchange = e => { state.arSize = +e.target.value; applyLanguage(); refresh(); saveSoon(); };
+titleInput.addEventListener('input', () => {
+  state.title = titleInput.value;
+  document.getElementById('tpTitle').value = state.title;
+  applyDir(document.getElementById('tpTitle'), state.title);
+  document.title = state.title ? state.title + ' — ' + tx().appName : tx().appName;
+  saveSoon();
+});
+pageColorSel.onchange = () => {
+  const n = currentPage(), c = pageColorSel.value;
+  if (c === 'white') delete state.pageColors[n]; else state.pageColors[n] = c;
+  drawSheets(pageCount); fillPageColors(); saveSoon();
+  ed.focus(); if (lastPos) setCaretPos(lastPos);
+};
+
+document.getElementById('btnNew').onclick = () => {
+  if (!confirm(tx().confirmNew)) return;
+  loadDoc({ lang: state.lang, arFont: state.arFont, arSize: state.arSize, title: '', blocks: [{ type: 'scene', text: '' }] });
+  ed.focus(); setCaret(ed.firstElementChild, 0); saveNow();
+};
+/* Back to top: same animation as alardawi.com (js/script.js initScrollToTop: 500 ms steps,
+   with the site's "scroll-behavior: smooth" on <html>). The smooth setting is switched on only
+   while this button scrolls, so jumps inside the script (scenes, search) stay instant. */
+document.getElementById('toTop').onclick = e => {
+  e.preventDefault();
+  const root = document.documentElement;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) root.style.scrollBehavior = 'smooth';
+  const start = window.scrollY, duration = 500;
+  let startTime = null;
+  const step = ts => {
+    if (!startTime) startTime = ts;
+    const p = Math.min((ts - startTime) / duration, 1);
+    window.scrollTo(0, start - start * p);
+    if (p < 1) requestAnimationFrame(step);
+    else setTimeout(() => { root.style.scrollBehavior = ''; }, 800);   // let the last smooth step finish
+  };
+  requestAnimationFrame(step);
+};
+const helpDlg = document.getElementById('helpDlg');
+document.getElementById('btnHelp').onclick = () => helpDlg.showModal();
+document.getElementById('helpClose').onclick = () => helpDlg.close();
+
+let lastPos = null;
+document.addEventListener('selectionchange', () => {
+  if (!ed.contains(getSelection().anchorNode)) return;
+  lastPos = getCaretPos();
+  updateCurrent();
+});
+window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+
+
+/* ===================== PAGE SETUP ===================== */
+// Paper size (A4 or US Letter) and scene numbers on/off. Both are saved with the script.
+const paperSel = document.getElementById('paperSel');
+const btnSceneNums = document.getElementById('btnSceneNums');
+const btnContd = document.getElementById('btnContd');
+const pageSizeStyle = document.createElement('style');      // @page size for printing (A4 or letter)
+document.head.appendChild(pageSizeStyle);
+
+/** Apply the paper size to the pages on screen, the page breaks and the print layout. */
+function applyPaper() {
+  const P = PAPER[state.paper], root = document.documentElement.style;
+  root.setProperty('--page-w', P.w + 'px');
+  root.setProperty('--page-h', P.h + 'px');
+  root.setProperty('--outer', P.outer + 'px');
+  root.setProperty('--print-w', P.printW);
+  root.setProperty('--print-h', P.printH);
+  root.setProperty('--safari-h', P.safari + 'px');
+  PAGE.height = P.h;
+  PAGE.body = PAGE.height - PAGE.top - PAGE.bottom;
+  pageSizeStyle.textContent = `@media print { @page { size: ${P.css}; margin: 0; } }`;
+  paperSel.value = state.paper;
+}
+/** Number the scene headings 1, 2, 3… (empty headings are skipped), or remove the numbers. */
+function numberScenes() {
+  let n = 0;
+  blocks().forEach(b => {
+    if (typeOf(b) === 'scene' && state.sceneNumbers && getText(b).trim()) {
+      const num = String(++n);
+      if (b.dataset.num !== num) b.dataset.num = num;
+    } else if (b.dataset.num) delete b.dataset.num;
+  });
+}
+function pageSetupLabels() {
+  const L = tx();
+  paperSel.innerHTML = `<option value="a4">${L.paperA4}</option><option value="letter">${L.paperLetter}</option>`;
+  paperSel.value = state.paper;
+  paperSel.title = L.tipPaper;
+  btnSceneNums.textContent = L.sceneNums;
+  btnSceneNums.title = L.tipSceneNums;
+  btnSceneNums.classList.toggle('on', state.sceneNumbers);
+  btnSceneNums.setAttribute('aria-pressed', state.sceneNumbers ? 'true' : 'false');
+  btnContd.textContent = L.contd;
+  btnContd.title = L.tipContd;
+  btnContd.classList.toggle('on', state.contd);
+  btnContd.setAttribute('aria-pressed', state.contd ? 'true' : 'false');
+}
+paperSel.onchange = () => {
+  state.paper = PAPER[paperSel.value] ? paperSel.value : 'a4';
+  applyPaper(); refresh(); saveSoon();
+};
+btnSceneNums.onclick = () => {
+  state.sceneNumbers = !state.sceneNumbers;
+  pageSetupLabels(); refresh(); saveSoon();
+};
+btnContd.onclick = () => {
+  state.contd = !state.contd;
+  pageSetupLabels(); refresh(); saveSoon();
+};
+
+/* CONT'D: when the same character speaks again in the same scene with only action in between,
+   "(CONT'D)" — or "(متابعة)" for an Arabic name — follows the name. It is added automatically
+   (data-contd + CSS on screen and in the PDF; added to the text in Word, Text, Fountain, Markdown),
+   never typed, so it updates itself. A scene heading or transition starts afresh. */
+const CONTD = { en: " (CONT'D)", ar: ' (متابعة)' };
+const CONTD_TYPED = /\(\s*(CONT['’]?D|CONT\.|CONTINUED|CONTINUING|متابعة|يتابع|مستمر)\s*\)/i;
+function speakerKey(name) {
+  return name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+/** For each block in list ({type, text}), the CONT'D text to add after it ('' for none). */
+function contdMarks(list, on) {
+  const out = list.map(() => '');
+  if (!on) return out;
+  let last = null;
+  list.forEach((b, i) => {
+    const t = (b.text || '').trim();
+    if (!t) return;
+    if (b.type === 'scene' || b.type === 'transition') { last = null; return; }
+    if (b.type !== 'character') return;
+    const key = speakerKey(t);
+    if (key && key === last && !CONTD_TYPED.test(t)) out[i] = /[\u0600-\u06FF]/.test(t) ? CONTD.ar : CONTD.en;
+    last = key;
+  });
+  return out;
+}
+function markContd() {
+  const list = blocks();
+  const marks = contdMarks(list.map(b => ({ type: typeOf(b), text: getText(b) })), state.contd);
+  list.forEach((b, i) => {
+    if (marks[i]) { if (b.dataset.contd !== marks[i]) b.dataset.contd = marks[i]; }
+    else if (b.dataset.contd) delete b.dataset.contd;
+  });
+}
+
+
+/* ===================== DRAFTS ===================== */
+// A draft is a named copy of the whole script (text, title page, settings) with the date and time it was saved.
+// Drafts live in state.drafts, so they are kept in the .screenplay file and the browser autosave, never in exports.
+// The page always shows the current working version.
+const DRAFT_NAMES = {
+  en: ['First Draft', 'Second Draft', 'Third Draft', 'Polish', 'Final Draft',
+       'White Draft (locked)', 'Blue Revisions', 'Pink Revisions', 'Yellow Revisions', 'Green Revisions'],
+  ar: ['المسودة الأولى', 'المسودة الثانية', 'المسودة الثالثة', 'تنقيح', 'المسودة النهائية',
+       'النسخة البيضاء (مقفلة)', 'تعديلات زرقاء', 'تعديلات وردية', 'تعديلات صفراء', 'تعديلات خضراء']
+};
+const draftsDlg = document.getElementById('draftsDlg');
+const viewDlg = document.getElementById('viewDlg');
+const draftNameIn = document.getElementById('draftName');
+let viewing = null;                       // the draft open in the viewer (for its Restore button)
+
+/** Drafts from a saved script, checked so a damaged or edited file cannot break the editor. */
+function readDrafts(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(d => d && typeof d.name === 'string' && d.doc && Array.isArray(d.doc.blocks)).map((d, k) => ({
+    id: String(d.id || 'd' + Date.now() + '-' + k), name: d.name, savedAt: String(d.savedAt || ''),
+    doc: Object.assign({}, d.doc, {
+      blocks: d.doc.blocks.filter(b => b && typeof b.text === 'string')
+        .map(b => ({ type: TYPES.includes(b.type) ? b.type : 'action', text: b.text }))
+    })
+  }));
+}
+/** The current version as a draft copy (everything except the drafts themselves). */
+function currentCopy() {
+  if (hist.timer) snapshotNow();
+  const d = JSON.parse(JSON.stringify(Object.assign({}, getDoc(), { drafts: undefined })));
+  delete d.drafts;
+  return d;
+}
+function fmtDate(iso, withTime) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const loc = state.lang === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-GB';
+  const o = { day: 'numeric', month: 'long', year: 'numeric' };
+  if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
+  return d.toLocaleString(loc, o);
+}
+/** The usual next draft name after the last one saved (First Draft → Second Draft → … → production colours). */
+function nextDraftName() {
+  const list = DRAFT_NAMES[state.lang];
+  for (let k = state.drafts.length - 1; k >= 0; k--) {
+    const n = state.drafts[k].name;
+    const i = Math.max(DRAFT_NAMES.en.indexOf(n), DRAFT_NAMES.ar.indexOf(n));
+    if (i >= 0) return i + 1 < list.length ? list[i + 1] : (state.lang === 'ar' ? 'مسودة ' : 'Draft ') + (state.drafts.length + 1);
+  }
+  return list[0];
+}
+function draftLabels() {
+  const L = tx();
+  const btn = document.getElementById('btnDrafts');
+  btn.textContent = L.drafts(state.drafts.length);
+  btn.title = L.tipDrafts;
+  document.getElementById('draftNames').innerHTML = DRAFT_NAMES[state.lang].map(n => `<option value="${esc(n)}"></option>`).join('');
+  draftsDlg.dir = viewDlg.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  if (draftsDlg.open) renderDraftList();
+}
+function renderDraftList() {
+  const L = tx(), box = document.getElementById('draftList');
+  const rows = state.drafts.slice().reverse();     // newest first
+  box.innerHTML = rows.length ? rows.map(d =>
+    `<div class="dr-row" data-id="${esc(d.id)}"><span class="dr-name" dir="auto">${esc(d.name)}<span class="dr-date">${esc(fmtDate(d.savedAt, true))}</span></span>` +
+    `<button type="button" class="btn" data-act="view">${L.view}</button>` +
+    `<button type="button" class="btn" data-act="compare">${L.compare}</button>` +
+    `<button type="button" class="btn" data-act="restore">${L.restore}</button>` +
+    `<button type="button" class="btn danger" data-act="delete">${L.del}</button></div>`).join('')
+    : `<div class="dr-empty">${L.noDrafts}</div>`;
+  // compare menus: every draft plus the current version
+  const opts = state.drafts.map(d => `<option value="${esc(d.id)}">${esc(d.name)} · ${esc(fmtDate(d.savedAt))}</option>`).join('') +
+               `<option value="current">${L.current}</option>`;
+  const a = document.getElementById('cmpA'), b = document.getElementById('cmpB');
+  a.innerHTML = opts; b.innerHTML = opts;
+  a.value = state.drafts.length ? state.drafts[state.drafts.length - 1].id : 'current';   // latest draft…
+  b.value = 'current';                                                                    // …against the current version
+  document.querySelector('.dr-compare').style.display = state.drafts.length ? '' : 'none';
+}
+function openDrafts() {
+  draftNameIn.value = nextDraftName();
+  document.getElementById('draftToTitle').checked = false;
+  renderDraftList();
+  draftsDlg.showModal();
+  draftNameIn.focus(); draftNameIn.select();
+}
+function saveDraft() {
+  const L = tx(), name = draftNameIn.value.trim();
+  if (!name) { alert(L.needName); draftNameIn.focus(); return; }
+  const now = new Date();
+  if (document.getElementById('draftToTitle').checked) {
+    state.titlePage.draft = name + '\n' + fmtDate(now.toISOString());
+    titlePageLabels();
+  }
+  state.drafts.push({ id: 'd' + now.getTime(), name: name, savedAt: now.toISOString(), doc: currentCopy() });
+  draftLabels(); saveNow();
+  renderDraftList();
+  draftNameIn.value = nextDraftName();
+  document.getElementById('draftToTitle').checked = false;
+}
+const draftById = id => state.drafts.find(d => d.id === id);
+
+/** Show script lines in the read-only viewer, with optional diff marks. */
+function showInViewer(doc, lines, title, subHtml, draft) {
+  const v = document.getElementById('viewer');
+  v.lang = doc.lang === 'ar' ? 'ar' : 'en';
+  v.dir = doc.lang === 'ar' ? 'rtl' : 'ltr';
+  setVars(v, arVars(doc.arFont, +doc.arSize));
+  v.innerHTML = '';
+  lines.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'b ' + l.type + (l.mark ? ' diff-' + l.mark : '') + (l.text ? '' : ' empty-line');
+    d.textContent = l.text;
+    applyDir(d, l.text, doc.lang);
+    v.appendChild(d);
+  });
+  document.getElementById('vwTitle').textContent = title;
+  document.getElementById('vwSub').innerHTML = subHtml;
+  viewing = draft || null;
+  document.getElementById('vwRestore').style.display = draft ? '' : 'none';
+  if (!viewDlg.open) viewDlg.showModal();
+  document.querySelector('.vw-scroll').scrollTop = 0;
+}
+function viewDraft(d) {
+  const L = tx();
+  showInViewer(d.doc, d.doc.blocks, d.name, esc(L.viewSub(fmtDate(d.savedAt, true), d.doc.blocks.length)), d);
+}
+/** Line-by-line differences (longest common subsequence). A changed line shows as deleted + added. */
+function diffLines(a, b) {
+  const key = l => l.type + '\u0000' + l.text;
+  a = a.filter(l => l.text.trim()); b = b.filter(l => l.text.trim());
+  let s = 0;                                       // skip the identical start and end first (fast for long scripts)
+  while (s < a.length && s < b.length && key(a[s]) === key(b[s])) s++;
+  let ea = a.length, eb = b.length;
+  while (ea > s && eb > s && key(a[ea - 1]) === key(b[eb - 1])) { ea--; eb--; }
+  const A = a.slice(s, ea), B = b.slice(s, eb), n = A.length, m = B.length, W = m + 1;
+  const t = new Uint32Array((n + 1) * W);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    t[i * W + j] = key(A[i]) === key(B[j]) ? t[(i + 1) * W + j + 1] + 1 : Math.max(t[(i + 1) * W + j], t[i * W + j + 1]);
+  const out = a.slice(0, s).map(l => ({ type: l.type, text: l.text }));
+  let i = 0, j = 0, added = 0, deleted = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && key(A[i]) === key(B[j])) { out.push({ type: A[i].type, text: A[i].text }); i++; j++; }
+    else if (i < n && (j >= m || t[(i + 1) * W + j] >= t[i * W + j + 1])) { out.push({ type: A[i].type, text: A[i].text, mark: 'del' }); i++; deleted++; }
+    else { out.push({ type: B[j].type, text: B[j].text, mark: 'add' }); j++; added++; }
+  }
+  a.slice(ea).forEach(l => out.push({ type: l.type, text: l.text }));
+  return { lines: out, added: added, deleted: deleted };
+}
+function compareVersions(idA, idB) {
+  const L = tx();
+  const get = id => id === 'current' ? { name: L.current, doc: currentCopy() } : draftById(id);
+  const A = get(idA), B = get(idB);
+  if (!A || !B) return;
+  const r = diffLines(A.doc.blocks, B.doc.blocks);
+  showInViewer(B.doc, r.lines, L.cmpTitle(A.name, B.name), (r.added || r.deleted) ? L.cmpSub(r.added, r.deleted) : esc(L.cmpSame), null);
+}
+function restoreDraft(d) {
+  const L = tx();
+  if (!confirm(L.confirmRestore(d.name))) return;
+  const now = new Date();
+  state.drafts.push({ id: 'd' + now.getTime(), name: L.beforeRestore(d.name), savedAt: now.toISOString(), doc: currentCopy() });
+  const doc = JSON.parse(JSON.stringify(d.doc));
+  doc.drafts = state.drafts;
+  loadDoc(doc);
+  saveNow();
+  if (viewDlg.open) viewDlg.close();
+  if (draftsDlg.open) draftsDlg.close();
+  if (document.fonts) document.fonts.ready.then(refresh);
+}
+function deleteDraft(d) {
+  if (!confirm(tx().confirmDelete(d.name))) return;
+  state.drafts = state.drafts.filter(x => x !== d);
+  draftLabels(); saveNow(); renderDraftList();
+}
+document.getElementById('btnDrafts').onclick = openDrafts;
+document.getElementById('draftSave').onclick = saveDraft;
+draftNameIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveDraft(); } });
+document.getElementById('draftList').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act]');
+  const row = btn && btn.closest('.dr-row');
+  const d = row && draftById(row.dataset.id);
+  if (!d) return;
+  if (btn.dataset.act === 'view') viewDraft(d);
+  else if (btn.dataset.act === 'compare') compareVersions(d.id, 'current');
+  else if (btn.dataset.act === 'restore') restoreDraft(d);
+  else if (btn.dataset.act === 'delete') deleteDraft(d);
+});
+document.getElementById('cmpGo').onclick = () => compareVersions(document.getElementById('cmpA').value, document.getElementById('cmpB').value);
+document.getElementById('draftsClose').onclick = () => draftsDlg.close();
+document.getElementById('vwClose').onclick = () => viewDlg.close();
+document.getElementById('vwRestore').onclick = () => { if (viewing) restoreDraft(viewing); };
+
+/* ===================== SIDE PANEL ===================== */
+// Scene navigator, character list and search. Read-only: it only moves the cursor and never edits the script.
+const sidePanel = document.getElementById('sidePanel');
+const btnPanel = document.getElementById('btnPanel');
+const findInput = document.getElementById('findInput');
+const sceneListEl = document.getElementById('sceneList');
+const charListEl = document.getElementById('charList');
+const PANEL_KEY = 'screenplay-editor.panel';
+const HAS_HIGHLIGHT = !!(window.CSS && CSS.highlights && window.Highlight);   // Safari 17.2+, Chrome 105+
+let panelKey = '', scenes = [], chars = [];
+const find = { query: '', hits: [], cur: -1 };
+
+function panelOpen() { return !sidePanel.hidden; }
+function setPanel(open) {
+  sidePanel.hidden = !open;
+  document.body.classList.toggle('panel-open', open);
+  btnPanel.classList.toggle('on', open);
+  btnPanel.setAttribute('aria-pressed', open ? 'true' : 'false');
+  try { localStorage.setItem(PANEL_KEY, open ? '1' : ''); } catch { /* ignore */ }
+  panelKey = '';
+  if (open) { fitPanel(); updatePanel(); } else clearFind();
+}
+/** Keep the panel between the toolbar and the bottom bar (the toolbar is taller when it wraps). */
+function fitPanel() {
+  const root = document.documentElement.style;
+  root.setProperty('--tb-h', document.querySelector('.toolbar').offsetHeight + 'px');
+  root.setProperty('--hb-h', document.querySelector('.hintbar').offsetHeight + 'px');
+}
+function panelLabels() {
+  const L = tx();
+  btnPanel.title = L.tipPanel;
+  findInput.placeholder = L.findPh;
+  findInput.setAttribute('aria-label', L.findPh);
+  document.getElementById('findPrev').setAttribute('aria-label', L.prev);
+  document.getElementById('findPrev').title = L.prev;
+  document.getElementById('findNext').setAttribute('aria-label', L.next);
+  document.getElementById('findNext').title = L.next;
+  sidePanel.setAttribute('aria-label', L.panel);
+  panelKey = '';
+  if (panelOpen()) { updatePanel(); showFindCount(); }
+}
+/** A character's name without extensions such as (V.O.) or (CONT'D), so all their lines count together. */
+function charName(text) {
+  return text.replace(/\s*\([^)]*\)\s*$/, '').trim().toUpperCase();
+}
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function updatePanel() {
+  if (!panelOpen()) return;
+  const bs = blocks(), L = tx();
+  scenes = []; const byName = {};
+  bs.forEach((b, i) => {
+    const t = typeOf(b);
+    if (t === 'scene') scenes.push({ i: i, text: getText(b).trim(), page: pageOfBlock[i] || 1, num: b.dataset.num || '' });
+    else if (t === 'character') {
+      const n = charName(getText(b));
+      if (n) { (byName[n] = byName[n] || []).push(i); }
+    }
+  });
+  chars = Object.keys(byName).map(n => ({ name: n, lines: byName[n] }))
+    .sort((a, b) => b.lines.length - a.lines.length || a.lines[0] - b.lines[0]);
+  // only rebuild the lists when something they show has changed (keeps hover and scroll steady while typing)
+  const key = state.lang + JSON.stringify(scenes) + JSON.stringify(chars.map(c => [c.name, c.lines.length]));
+  if (key !== panelKey) {
+    panelKey = key;
+    document.getElementById('sceneN').textContent = scenes.length ? '(' + scenes.length + ')' : '';
+    document.getElementById('charN').textContent = chars.length ? '(' + chars.length + ')' : '';
+    sceneListEl.innerHTML = scenes.length ? scenes.map((s, k) =>
+      `<li><button type="button" data-k="${k}"><span class="sp-num">${state.sceneNumbers ? (s.num ? s.num + '.' : '–') : (k + 1) + '.'}</span>` +
+      `<span class="sp-name" dir="auto">${esc(s.text || L.untitled)}</span>` +
+      `<span class="sp-meta">${L.pageShort(s.page)}</span></button></li>`).join('')
+      : `<li class="sp-empty">${L.noScenes}</li>`;
+    charListEl.innerHTML = chars.length ? chars.map((c, k) =>
+      `<li><button type="button" data-k="${k}"><span class="sp-name" dir="auto">${esc(c.name)}</span>` +
+      `<span class="sp-meta">${L.speeches(c.lines.length)}</span></button></li>`).join('')
+      : `<li class="sp-empty">${L.noChars}</li>`;
+  }
+  markCurrentScene();
+  if (find.query) runFind(false);
+}
+/** Highlight the scene the cursor is in. */
+function markCurrentScene() {
+  if (!panelOpen() || !scenes.length) return;
+  const p = lastPos || getCaretPos();
+  const i = p ? p.i : -1;
+  let cur = -1;
+  scenes.forEach((s, k) => { if (s.i <= i) cur = k; });
+  Array.from(sceneListEl.querySelectorAll('button')).forEach((btn, k) => btn.classList.toggle('on', k === cur));
+}
+/** Put the cursor on line i of the script and scroll it into view. */
+function goToBlock(i, off) {
+  const b = blocks()[i];
+  if (!b) return;
+  ed.focus();
+  setCaret(b, off || 0);
+  b.scrollIntoView({ block: 'center' });
+  lastPos = { i: i, o: off || 0 };
+  updateCurrent();
+}
+sceneListEl.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (btn && scenes[+btn.dataset.k]) goToBlock(scenes[+btn.dataset.k].i);
+});
+charListEl.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  const c = btn && chars[+btn.dataset.k];
+  if (!c) return;
+  // next line of this character after the cursor; after the last one, start again from the first
+  const p = lastPos || getCaretPos();
+  const from = p ? p.i : -1;
+  let target = c.lines.find(i => i > from);
+  if (target === undefined) target = c.lines[0];
+  const dlg = blocks()[target + 1];               // land on the dialogue under the name when there is one
+  goToBlock(dlg && (typeOf(dlg) === 'dialogue' || typeOf(dlg) === 'paren') ? target + 1 : target);
+});
+
+/* --- search --- */
+/** A DOM range over characters [start, end) of one script line. */
+function textRange(el, start, end) {
+  const r = document.createRange();
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n, pos = 0, done = 0;
+  while ((n = w.nextNode())) {
+    const len = n.length;
+    if (!(done & 1) && start <= pos + len) { r.setStart(n, start - pos); done |= 1; }
+    if (!(done & 2) && end <= pos + len) { r.setEnd(n, end - pos); done |= 2; break; }
+    pos += len;
+  }
+  return done === 3 ? r : null;
+}
+function runFind(move) {
+  const q = find.query.toLowerCase();
+  const old = find.hits[find.cur];
+  find.hits = [];
+  if (q) {
+    blocks().forEach((b, i) => {
+      const t = getText(b).toLowerCase();
+      let o = t.indexOf(q);
+      while (o !== -1) { find.hits.push({ i: i, o: o }); o = t.indexOf(q, o + q.length); }
+    });
+  }
+  if (!find.hits.length) find.cur = -1;
+  else if (move) {
+    // first match at or after the cursor
+    const p = lastPos || { i: 0, o: 0 };
+    const k = find.hits.findIndex(h => h.i > p.i || (h.i === p.i && h.o >= p.o));
+    find.cur = k === -1 ? 0 : k;
+  } else if (old) {
+    const k = find.hits.findIndex(h => h.i === old.i && h.o === old.o);
+    find.cur = k === -1 ? Math.min(find.cur, find.hits.length - 1) : k;
+  } else find.cur = Math.min(Math.max(find.cur, 0), find.hits.length - 1);
+  paintFind();
+  showFindCount();
+  if (move && find.cur >= 0) showHit();
+}
+function paintFind() {
+  const bs = blocks(), len = find.query.length;
+  ed.querySelectorAll('.find-hit').forEach(b => b.classList.remove('find-hit'));
+  if (HAS_HIGHLIGHT) {
+    const all = [], cur = [];
+    find.hits.forEach((h, k) => {
+      const r = bs[h.i] && textRange(bs[h.i], h.o, h.o + len);
+      if (r) (k === find.cur ? cur : all).push(r);
+    });
+    CSS.highlights.set('find-all', new Highlight(...all));
+    CSS.highlights.set('find-cur', new Highlight(...cur));
+  } else if (find.cur >= 0 && bs[find.hits[find.cur].i]) {
+    bs[find.hits[find.cur].i].classList.add('find-hit');
+  }
+}
+function showFindCount() {
+  document.getElementById('findCount').textContent = find.query ? tx().findCount(find.cur + 1, find.hits.length) : '';
+}
+function showHit() {
+  const h = find.hits[find.cur], b = h && blocks()[h.i];
+  if (!b) return;
+  const r = textRange(b, h.o, h.o + find.query.length);
+  const box = (r && r.getBoundingClientRect()) || b.getBoundingClientRect();
+  if (box.top < 120 || box.bottom > innerHeight - 80) window.scrollBy(0, box.top - innerHeight / 2);
+  lastPos = { i: h.i, o: h.o };
+}
+function stepFind(dir) {
+  if (!find.hits.length) return;
+  find.cur = (find.cur + dir + find.hits.length) % find.hits.length;
+  paintFind(); showFindCount(); showHit();
+}
+function clearFind() {
+  find.query = ''; find.hits = []; find.cur = -1; findInput.value = '';
+  paintFind(); showFindCount();
+}
+findInput.addEventListener('input', () => { find.query = findInput.value; runFind(true); });
+findInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') {
+    e.preventDefault();
+    // back to the script, with the found words selected
+    const h = find.hits[find.cur];
+    ed.focus();
+    if (h) {
+      const r = textRange(blocks()[h.i], h.o, h.o + find.query.length);
+      if (r) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    } else if (lastPos) setCaretPos(lastPos);
+  }
+});
+document.getElementById('findPrev').onclick = () => stepFind(-1);
+document.getElementById('findNext').onclick = () => stepFind(1);
+btnPanel.onclick = () => setPanel(!panelOpen());
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
+    e.preventDefault();
+    if (!panelOpen()) setPanel(true);
+    findInput.focus(); findInput.select();
+  }
+});
+window.addEventListener('resize', () => { if (panelOpen()) fitPanel(); });
+
+
+/* ===================== TITLE PAGE ===================== */
+// Fields: title (shared with the toolbar title), credit ("Written by"), author, based on, contact, draft.
+// Shown above page 1 on screen; not numbered or counted. Included in PDF, Word and Text while it is shown.
+const TP_FIELDS = ['credit', 'author', 'based', 'contact', 'draft'];
+const TP_INPUT = { credit: 'tpCredit', author: 'tpAuthor', based: 'tpBased', contact: 'tpContact', draft: 'tpDraft' };
+const tpWrap = document.getElementById('tpWrap');
+const tpSheet = document.getElementById('tpSheet');
+const btnTitlePage = document.getElementById('btnTitlePage');
+
+/** Title page data from a saved script; older scripts without one get an empty title page. */
+function readTitlePage(tp, lang) {
+  const out = { show: true, credit: T[lang].creditDefault, author: '', based: '', contact: '', draft: '' };
+  if (tp && typeof tp === 'object') {
+    if (tp.show === false) out.show = false;
+    TP_FIELDS.forEach(f => { if (typeof tp[f] === 'string') out[f] = tp[f]; });
+  }
+  return out;
+}
+/** Does the title page have anything worth printing? */
+function titlePageUsed(doc) {
+  const tp = doc.titlePage;
+  return !!(tp && tp.show !== false && ((doc.title || '').trim() || ['author', 'based', 'contact', 'draft'].some(f => (tp[f] || '').trim())));
+}
+function fitArea(el) {
+  el.rows = 1;
+  el.rows = Math.max(1, el.value.split('\n').length);
+}
+function titlePageLabels() {
+  const L = tx(), tp = state.titlePage;
+  if (!tp) return;
+  tpSheet.lang = state.lang; tpSheet.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  tpWrap.hidden = !tp.show;
+  btnTitlePage.classList.toggle('on', tp.show);
+  btnTitlePage.setAttribute('aria-pressed', tp.show ? 'true' : 'false');
+  btnTitlePage.title = L.tipTitlePage;
+  const ph = { tpTitle: L.tpTitlePh, tpCredit: L.tpCreditPh, tpAuthor: L.tpAuthorPh, tpBased: L.tpBasedPh, tpContact: L.tpContactPh, tpDraft: L.tpDraftPh };
+  Object.keys(ph).forEach(id => {
+    const el = document.getElementById(id);
+    el.placeholder = ph[id]; el.setAttribute('aria-label', ph[id]);
+  });
+  const tpTitle = document.getElementById('tpTitle');
+  tpTitle.value = state.title;
+  applyDir(tpTitle, tpTitle.value);
+  TP_FIELDS.forEach(f => {
+    const el = document.getElementById(TP_INPUT[f]);
+    if (el.value !== tp[f]) el.value = tp[f];
+    applyDir(el, el.value);
+    if (el.tagName === 'TEXTAREA') fitArea(el);
+  });
+}
+document.getElementById('tpTitle').addEventListener('input', e => {
+  state.title = e.target.value;
+  applyDir(e.target, e.target.value);
+  titleInput.value = state.title;
+  document.title = state.title ? state.title + ' — ' + tx().appName : tx().appName;
+  saveSoon();
+});
+TP_FIELDS.forEach(f => {
+  const el = document.getElementById(TP_INPUT[f]);
+  el.addEventListener('input', () => {
+    state.titlePage[f] = el.value;
+    applyDir(el, el.value);
+    if (el.tagName === 'TEXTAREA') fitArea(el);
+    saveSoon();
+  });
+});
+// Enter in a one-line box moves to the next box; at the last centred box it goes to the script
+const TP_ORDER = ['tpTitle', 'tpCredit', 'tpAuthor'];
+TP_ORDER.forEach((id, k) => document.getElementById(id).addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  if (id === 'tpAuthor') return;                  // several writers: one per line
+  e.preventDefault();
+  document.getElementById(TP_ORDER[k + 1]).focus();
+}));
+btnTitlePage.onclick = () => {
+  state.titlePage.show = !state.titlePage.show;
+  titlePageLabels(); saveSoon();
+  if (state.titlePage.show) tpWrap.scrollIntoView({ block: 'start' });
+};
+
+/** The title page as one printed page (for the PDF). */
+function printTitlePage(doc) {
+  const tp = doc.titlePage, page = document.createElement('div');
+  page.className = 'ppage tp-print';
+  const p = (cls, text) => { const d = document.createElement('p'); d.className = 'tp-p ' + cls; d.textContent = text; applyDir(d, text, doc.lang); return d; };
+  const center = document.createElement('div');
+  center.className = 'tp-center';
+  const title = (doc.title || '').trim(), author = tp.author.trim();
+  if (title) center.appendChild(p('tp-title', title));
+  if (author || tp.credit.trim()) {
+    const c = p('', tp.credit.trim()); c.style.marginTop = title ? '2em' : '0'; center.appendChild(c);
+    if (author) { const a = p('', author); a.style.marginTop = '1em'; center.appendChild(a); }
+  }
+  if (tp.based.trim()) { const b = p('', tp.based.trim()); b.style.marginTop = '3em'; center.appendChild(b); }
+  page.appendChild(center);
+  if (tp.contact.trim()) page.appendChild(p('tp-contact', tp.contact.trim()));
+  if (tp.draft.trim()) page.appendChild(p('tp-draft', tp.draft.trim()));
+  return page;
+}
+
+/** The title page as plain-text lines (one 55-line page, centred in 60 characters). */
+function titlePageText(doc) {
+  const tp = doc.titlePage, ar = doc.lang === 'ar', W = 60, lines = [];
+  const center = t => wrapText(t, W).forEach(l => lines.push(' '.repeat(Math.max(0, Math.floor((W - l.length) / 2))) + l));
+  const title = (doc.title || '').trim(), author = tp.author.trim();
+  for (let k = 0; k < 20; k++) lines.push('');
+  if (title) center(ar ? title : title.toUpperCase());
+  if (author || tp.credit.trim()) {
+    if (title) lines.push('');
+    center(tp.credit.trim());
+    if (author) { lines.push(''); author.split('\n').forEach(center); }
+  }
+  if (tp.based.trim()) { lines.push('', '', ''); tp.based.trim().split('\n').forEach(center); }
+  const contact = tp.contact.trim() ? tp.contact.trim().split('\n') : [];
+  const draft = tp.draft.trim() ? tp.draft.trim().split('\n') : [];
+  const rows = Math.max(contact.length, draft.length);
+  while (lines.length < 55 - rows) lines.push('');
+  for (let k = 0; k < rows; k++) {
+    const c = (contact[k] || '').trim(), d = (draft[k] || '').trim();
+    lines.push((c + ' '.repeat(Math.max(2, W - c.length - d.length)) + d).replace(/\s+$/, ''));
+  }
+  lines.push('', '', '');
+  return lines;
+}
+
+/** The title page as Word paragraphs, ending with a section break so the script starts on a new page at page 1. */
+function titlePageDocx(doc, sect1) {
+  const tp = doc.titlePage, ar = doc.lang === 'ar';
+  const isRtl = text => textDir(text) ? textDir(text) === 'rtl' : ar;
+  const rPr = (isTitle, rtl) => '<w:rPr>' + (isTitle ? '<w:b/><w:bCs/>' + (rtl ? '' : '<w:caps/>') : '') + (rtl ? '<w:rtl/>' : '') + '</w:rPr>';
+  const runs = (text, caps) => text.split('\n').map((l, i) =>
+    (i ? `<w:r>${rPr(caps, isRtl(l))}<w:br/></w:r>` : '') + (l ? `<w:r>${rPr(caps, isRtl(l))}<w:t xml:space="preserve">${xmlEsc(l)}</w:t></w:r>` : '')).join('');
+  const para = (text, before, extra, caps) => `<w:p><w:pPr>${extra || ''}${isRtl(text) ? '<w:bidi/>' : ''}` +
+    `<w:spacing w:before="${before}" w:after="0"/><w:jc w:val="center"/></w:pPr>${runs(text, caps)}</w:p>`;
+  const out = [];
+  const title = (doc.title || '').trim(), author = tp.author.trim();
+  // rough line height in Word (twips) so the contact block lands near the bottom without spilling onto a second page
+  const lineH = ar ? 440 : 280, nLines = t => t.split('\n').length;
+  let before = 3600, used = 0;                         // about a third of the way down the page
+  const add = (text, caps) => { out.push(para(text, before, '', caps)); used += before + nLines(text) * lineH; };
+  if (title) { add(title, true); before = 480; }
+  if (author || tp.credit.trim()) {
+    add(tp.credit.trim()); before = 240;
+    if (author) add(author);
+    before = 720;
+  }
+  if (tp.based.trim()) add(tp.based.trim());
+  // contact (start side) and draft (end side) side by side in a borderless two-cell table at the bottom
+  const contact = tp.contact.trim(), draft = tp.draft.trim();
+  if (contact || draft) {
+    const rows = Math.max(contact ? nLines(contact) : 0, draft ? nLines(draft) : 0);
+    const room = (PAPER[doc.paper] || PAPER.a4).twH - 2880 - used - rows * lineH - 900;
+    out.push(`<w:p><w:pPr><w:spacing w:before="${Math.max(0, room)}" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>`);
+    // in a right-to-left paragraph Word reads "left" as the start side (as in the script paragraphs)
+    // a line in the other language keeps its side of the page: jc is flipped because bidi flips it back
+    const cell = (text, jc) => {
+      const flip = isRtl(text) !== ar, j = flip ? (jc === 'left' ? 'right' : 'left') : jc;
+      return `<w:tc><w:tcPr><w:tcW w:w="4318" w:type="dxa"/></w:tcPr><w:p><w:pPr>${isRtl(text) ? '<w:bidi/>' : ''}` +
+        `<w:spacing w:before="0" w:after="0"/><w:jc w:val="${j}"/></w:pPr>${runs(text)}</w:p></w:tc>`;
+    };
+    out.push(`<w:tbl><w:tblPr>${ar ? '<w:bidiVisual/>' : ''}<w:tblW w:w="8636" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
+      `<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
+      `<w:tblGrid><w:gridCol w:w="4318"/><w:gridCol w:w="4318"/></w:tblGrid>` +
+      `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(contact, 'left')}${cell(draft, 'right')}</w:tr></w:tbl>`);
+  }
+  out.push(`<w:p><w:pPr>${sect1}</w:pPr></w:p>`);
+  return out.join('');
+}
+
+/* ===================== FILES & EXPORT ===================== */
+function fileBase() {
+  return (state.title || 'screenplay').replace(/[\\/:*?"<>|]+/g, '').trim() || 'screenplay';
+}
+function download(name, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/** Save: the script as a .screenplay file (JSON text), which Open can read back exactly. */
+function saveFile() {
+  if (hist.timer) snapshotNow();
+  download(fileBase() + '.screenplay', JSON.stringify(getDoc(), null, 1), 'application/json');
+}
+
+/** Open: a .screenplay file, or a plain-text script whose elements are guessed. */
+function openFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    const text = String(r.result).replace(/^\uFEFF/, '');
+    let doc = null;
+    try { const d = JSON.parse(text); if (d && Array.isArray(d.blocks)) doc = d; } catch { /* not JSON */ }
+    if (!doc && /\.(fountain|spmd)$/i.test(file.name)) {
+      const f = parseFountain(text);
+      if (!f) { alert(tx().badFile); return; }
+      doc = Object.assign({ arFont: state.arFont, arSize: state.arSize, paper: state.paper }, f);
+      if (!doc.title) doc.title = file.name.replace(/\.[^.]+$/, '');
+      if (!doc.titlePage) delete doc.titlePage;
+    }
+    if (!doc) {
+      const items = classifyLines(text.replace(/\r\n?/g, '\n').split('\n'));
+      if (!items.length) { alert(tx().badFile); return; }
+      doc = { lang: /[\u0600-\u06FF]/.test(text) ? 'ar' : 'en', arFont: state.arFont, arSize: state.arSize,
+              title: file.name.replace(/\.[^.]+$/, ''), blocks: items };
+    }
+    loadDoc(doc);
+    saveNow();
+    if (document.fonts) document.fonts.ready.then(refresh);
+  };
+  r.onerror = () => alert(tx().badFile);
+  r.readAsText(file, 'utf-8');
+}
+
+/** Plain text: standard layout with spaces, 10 characters per inch like Courier. */
+const TXT = {                       // [indent, width] in characters
+  scene: [0, 60], action: [0, 60], character: [22, 38], paren: [16, 24], dialogue: [10, 35], transition: [0, 60]
+};
+function wrapText(text, width) {
+  const out = [];
+  text.split('\n').forEach(par => {
+    let line = '';
+    par.split(/\s+/).filter(Boolean).forEach(w => {
+      while (w.length > width) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, width)); w = w.slice(width); }
+      if (!line) line = w;
+      else if ((line + ' ' + w).length <= width) line += ' ' + w;
+      else { out.push(line); line = w; }
+    });
+    out.push(line);
+  });
+  return out;
+}
+function toPlainText(doc) {
+  const lines = titlePageUsed(doc) ? titlePageText(doc) : [];
+  const start = lines.length;
+  let sceneNo = 0;
+  const contd = contdMarks(doc.blocks, doc.contd !== false);
+  doc.blocks.forEach((b, i) => {
+    let text = b.text.trim() + contd[i];
+    if (!text) return;
+    if (b.type === 'scene' || b.type === 'character' || b.type === 'transition') text = text.toUpperCase();
+    if (b.type === 'scene' && doc.sceneNumbers) text = (++sceneNo) + '  ' + text;     // scene number in front
+    if (lines.length > start && !NO_SPACE_BEFORE[b.type]) lines.push('');
+    const [indent, width] = TXT[b.type] || TXT.action;
+    wrapText(text, width).forEach(l => {
+      lines.push(b.type === 'transition' ? ' '.repeat(Math.max(0, 60 - l.length)) + l : ' '.repeat(indent) + l);
+    });
+  });
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';      // BOM so Arabic opens correctly everywhere
+}
+function exportText() { download(fileBase() + '.txt', toPlainText(getDoc()), 'text/plain;charset=utf-8'); }
+
+/* Fountain (.fountain): plain-text screenplay markup that other screenwriting apps read (fountain.io).
+   Fountain only recognises English scene headings (INT./EXT.) and English capitals, so anything else
+   gets Fountain's "force" marks: . scene heading, @ character, > transition, ! action. */
+const AR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const LATIN_RE = /[A-Za-z]/;
+const FOUNTAIN_SCENE_RE = /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[.\s]/i;
+function fountainTitlePage(doc) {
+  if (!titlePageUsed(doc)) return [];
+  const tp = doc.titlePage, out = [];
+  const key = (k, v) => {
+    const lines = (v || '').trim().split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    if (lines.length === 1) out.push(k + ': ' + lines[0]);
+    else { out.push(k + ':'); lines.forEach(l => out.push('   ' + l)); }
+  };
+  key('Title', doc.title); key('Credit', tp.credit); key('Author', tp.author);
+  key('Source', tp.based); key('Draft date', tp.draft); key('Contact', tp.contact);
+  return out.length ? out.concat('') : [];
+}
+function toFountain(doc) {
+  const out = fountainTitlePage(doc);
+  let sceneNo = 0, prev = null;
+  // an action line that another app might mistake for a heading, a name or a transition gets "!"
+  const actionLine = l => {
+    const t = l.trim();
+    if (!t) return '';
+    const caps = LATIN_RE.test(t) && t === t.toUpperCase();
+    return (FOUNTAIN_SCENE_RE.test(t) || caps || /^[!@#.>=~]|^\[\[/.test(t)) ? '!' + t : t;
+  };
+  const contd = contdMarks(doc.blocks, doc.contd !== false);
+  doc.blocks.forEach((b, i) => {
+    const text = b.text.trim().replace(/([*_])/g, '\\$1') + (b.text.trim() ? contd[i] : '');      // a typed * or _ is not emphasis
+    if (!text) return;
+    const t = b.type;
+    const joined = t === 'paren' || t === 'dialogue';
+    if (!joined || !prev || !['character', 'paren', 'dialogue'].includes(prev)) { if (out.length && out[out.length - 1] !== '') out.push(''); }
+    if (t === 'scene') {
+      const line = text.replace(/\s*\n\s*/g, ' ').toUpperCase();
+      const num = doc.sceneNumbers ? ' #' + (++sceneNo) + '#' : '';
+      out.push((FOUNTAIN_SCENE_RE.test(line) && !AR_RE.test(line) ? line : '.' + line) + num);
+    } else if (t === 'character') {
+      const line = text.replace(/\s*\n\s*/g, ' ').toUpperCase();
+      const name = line.replace(/\s*\([^)]*\)\s*$/, '');
+      out.push(LATIN_RE.test(name) && !AR_RE.test(name) ? line : '@' + line);
+    } else if (t === 'paren') {
+      const line = text.replace(/\s*\n\s*/g, ' ');
+      out.push(/^\(.*\)$/.test(line) ? line : '(' + line.replace(/^\(|\)$/g, '') + ')');
+    } else if (t === 'dialogue') {
+      text.split('\n').forEach(l => out.push(l.trim() || '  '));     // two spaces keep a blank line inside the speech
+    } else if (t === 'transition') {
+      const line = text.replace(/\s*\n\s*/g, ' ').toUpperCase();
+      out.push(LATIN_RE.test(line) && !AR_RE.test(line) && /TO:$/.test(line) ? line : '> ' + line);
+    } else {
+      text.split('\n').forEach(l => out.push(actionLine(l)));
+    }
+    prev = t;
+  });
+  return out.join('\n') + '\n';
+}
+
+/** Read a .fountain file back into screenplay elements. */
+function parseFountain(src) {
+  let text = src.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')               // boneyard (hidden text)
+    .replace(/\[\[[\s\S]*?\]\]/g, '');              // notes
+  const plain = s => {                              // drop *italic*, **bold**, _underline_ marks (\* and \_ stay)
+    let t = s.replace(/\\\*/g, '\u0001').replace(/\\_/g, '\u0002'), prev;
+    do { prev = t; t = t.replace(/(\*{1,3}|_)(\S(?:[^\n]*?\S)?)\1/g, '$2'); } while (t !== prev);
+    return t.replace(/\u0001/g, '*').replace(/\u0002/g, '_').trim();
+  };
+  let lines = text.split('\n');
+  // title page: "Key: value" lines at the very top, up to the first blank line
+  const tp = { show: true, credit: '', author: '', based: '', contact: '', draft: '' };
+  let title = '', hasTp = false;
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const TP_KEYS = /^(title|credit|author|authors|source|draft date|date|contact|copyright|notes|revision)\s*:/i;
+  if (TP_KEYS.test(lines[i] || '')) {
+    let key = null;
+    const map = { title: 'title', credit: 'credit', author: 'author', authors: 'author', source: 'based',
+                  'draft date': 'draft', contact: 'contact' };
+    const put = (k, v) => {
+      const f = map[k]; if (!f || !v) return;
+      if (f === 'title') title = title ? title + ' ' + v : v;
+      else tp[f] = tp[f] ? tp[f] + '\n' + v : v;
+      hasTp = true;
+    };
+    for (; i < lines.length && lines[i].trim(); i++) {
+      const m = lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
+      if (m && !/^\s/.test(lines[i])) { key = m[1].trim().toLowerCase(); put(key, plain(m[2])); }
+      else if (key) put(key, plain(lines[i]));
+    }
+  }
+  lines = lines.slice(i);
+  const blocks = [];
+  let sceneNums = false, contdFound = false;
+  const add = (type, t) => { if (t) blocks.push({ type, text: t }); };
+  const isCaps = s => LATIN_RE.test(s) && s === s.toUpperCase();
+  // split the rest into paragraphs at blank lines (a line of two spaces is not blank: it belongs to the speech)
+  const paras = [];
+  let cur = [];
+  lines.forEach(l => {
+    if (l.trim() === '' && l !== '  ') { if (cur.length) paras.push(cur); cur = []; }
+    else cur.push(l);
+  });
+  if (cur.length) paras.push(cur);
+  paras.forEach(p => {
+    const first = p[0].trim();
+    if (/^={3,}$/.test(first) || /^#/.test(first) || /^=(?!=)/.test(first)) {          // page break, section, synopsis
+      p = p.filter(l => !/^\s*(={3,}|#|=)/.test(l)); if (!p.length) return;
+    }
+    const f = p[0].trim();
+    if (/^!/.test(f)) { add('action', p.map(l => plain(l.replace(/^\s*!/, ''))).join('\n')); return; }
+    if (p.length === 1 && (/^\.[^.]/.test(f) || FOUNTAIN_SCENE_RE.test(f))) {
+      let h = f.replace(/^\./, '');
+      const n = h.match(/\s*#([^#]+)#\s*$/);
+      if (n) { sceneNums = true; h = h.slice(0, n.index); }
+      add('scene', plain(h)); return;
+    }
+    if (p.length === 1 && /^>.*<$/.test(f)) { add('action', plain(f.slice(1, -1))); return; }   // centred text
+    if (p.length === 1 && (/^>/.test(f) || (isCaps(f) && /TO:$/.test(f)))) { add('transition', plain(f.replace(/^>\s*/, ''))); return; }
+    const name = f.replace(/\s*\^$/, '');                 // ^ = dual dialogue; kept as normal dialogue here
+    if (p.length > 1 && (/^@/.test(name) || isCaps(name.replace(/\s*\([^)]*\)\s*$/, '')))) {
+      let who = plain(name.replace(/^@/, ''));
+      if (CONTD_TYPED.test(who)) { contdFound = true; who = who.replace(CONTD_TYPED, ' ').replace(/\s+/g, ' ').trim(); }
+      add('character', who);
+      let speech = [];
+      const flush = () => { if (speech.length) add('dialogue', speech.join('\n').trim()); speech = []; };
+      p.slice(1).forEach(l => {
+        const t = l.trim();
+        if (/^\(.*\)$/.test(t)) { flush(); add('paren', plain(t)); }
+        else speech.push(t === '' ? '' : plain(t.replace(/^~/, '')));
+      });
+      flush();
+      return;
+    }
+    add('action', p.map(l => plain(l.replace(/^\s*~/, ''))).join('\n'));
+  });
+  if (!blocks.length) return null;
+  const body = blocks.map(b => b.text).join(' ');
+  const arCount = (body.match(new RegExp(AR_RE.source, 'g')) || []).length;
+  const enCount = (body.match(/[A-Za-z]/g) || []).length;
+  const lang = arCount > enCount ? 'ar' : 'en';
+  if (hasTp && !tp.credit) tp.credit = T[lang].creditDefault;
+  // CONT'D is added by the app: on if the file used it, off if the file had places for it but left it out
+  const contd = contdFound || !contdMarks(blocks, true).some(Boolean);
+  return { lang, title, titlePage: hasTp ? tp : null, sceneNumbers: sceneNums, contd, blocks };
+}
+function exportFountain() { download(fileBase() + '.fountain', toFountain(getDoc()), 'text/plain;charset=utf-8'); }
+
+/** Markdown (.md): a readable copy for notes and development documents (not a paginated script). */
+function mdEscape(s) {
+  return s.replace(/([\\`*_[\]<>|])/g, '\\$1').replace(/^(\s*)([#+-]|\d+\.)(\s)/, '$1\\$2$3');
+}
+function toMarkdown(doc) {
+  const out = [], tp = doc.titlePage || {}, useTp = titlePageUsed(doc);
+  const title = (doc.title || '').trim();
+  const lines = s => s.trim().split('\n').map(l => mdEscape(l.trim())).filter(Boolean).join('  \n');
+  if (title) out.push('# ' + mdEscape(title.replace(/\s*\n\s*/g, ' ')), '');
+  if (useTp) {
+    const by = [(tp.credit || '').trim(), (tp.author || '').trim().replace(/\s*\n\s*/g, ', ')].filter(Boolean).join(' ');
+    const meta = [by, (tp.draft || '').trim().replace(/\s*\n\s*/g, ', ')].filter(Boolean).map(mdEscape).join(' · ');
+    if (meta) out.push(meta, '');
+    if ((tp.based || '').trim()) out.push(lines(tp.based), '');
+    if ((tp.contact || '').trim()) out.push(lines(tp.contact), '');
+  }
+  if (out.length) out.push('---', '');
+  let sceneNo = 0, inSpeech = false;
+  const contd = contdMarks(doc.blocks, doc.contd !== false);
+  doc.blocks.forEach((b, i) => {
+    const text = b.text.trim() + (b.text.trim() ? contd[i] : '');
+    if (!text) return;
+    const t = b.type;
+    const speech = t === 'character' || ((t === 'paren' || t === 'dialogue') && inSpeech);
+    if (t === 'character' || !speech) { if (inSpeech) out.push(''); inSpeech = false; }
+    if (t === 'scene') out.push('## ' + (++sceneNo) + '. ' + mdEscape(text.replace(/\s*\n\s*/g, ' ').toUpperCase()), '');
+    else if (t === 'character') { out.push('> **' + mdEscape(text.toUpperCase().replace(/\s*\n\s*/g, ' ')) + '**  '); inSpeech = true; }
+    else if (t === 'paren') {
+      const p = '*(' + mdEscape(text.replace(/^\(|\)$/g, '').replace(/\s*\n\s*/g, ' ')) + ')*';
+      if (speech) out.push('> ' + p + '  '); else out.push(p, '');
+    } else if (t === 'dialogue') {
+      if (speech) text.split('\n').forEach(l => out.push('> ' + mdEscape(l.trim()) + '  '));
+      else out.push('> ' + lines(text).replace(/\n/g, '\n> '), '');
+    } else if (t === 'transition') out.push('**' + mdEscape(text.toUpperCase().replace(/\s*\n\s*/g, ' ')) + '**', '');
+    else out.push(lines(text), '');
+  });
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n') + '\n';
+}
+function exportMarkdown() { download(fileBase() + '.md', toMarkdown(getDoc()), 'text/markdown;charset=utf-8'); }
+
+/** PDF: copy each page into separate sheets (A4 or US Letter) for printing, then open the print window. */
+const IS_SAFARI = /^((?!chrome|chromium|crios|edg|android|fxios).)*safari/i.test(navigator.userAgent);
+function buildPrint() {
+  // uses the page breaks already worked out on screen (the screen layout is hidden while printing)
+  const host = document.getElementById('printArea');
+  host.innerHTML = '';
+  host.lang = paper.lang; host.dir = paper.dir;
+  host.classList.toggle('safari', IS_SAFARI);     // Safari needs its own page sizes (see styles.css)
+  const doc = getDoc();
+  if (titlePageUsed(doc)) host.appendChild(printTitlePage(doc));
+  let body = null, cur = 0;
+  blocks().forEach((b, i) => {
+    const p = pageOfBlock[i] || 1;
+    if (p !== cur) {
+      cur = p;
+      const page = document.createElement('div');
+      page.className = 'ppage';
+      page.style.backgroundColor = pageColorOf(p);
+      page.innerHTML = '<div class="pnum">' + (p > 1 ? p + '.' : '') + '</div><div class="pbody"></div>';
+      host.appendChild(page);
+      body = page.lastChild;
+    }
+    const c = b.cloneNode(true);
+    c.classList.remove('is-current', 'is-empty');
+    c.style.marginTop = '';
+    body.appendChild(c);
+  });
+}
+let titleBeforePrint = null;
+window.addEventListener('beforeprint', () => {
+  if (!document.getElementById('printArea').children.length) buildPrint();   // Ctrl+P / browser menu
+  titleBeforePrint = document.title;
+  document.title = fileBase();                 // becomes the suggested PDF file name
+});
+window.addEventListener('afterprint', () => {
+  document.getElementById('printArea').innerHTML = '';
+  if (titleBeforePrint) document.title = titleBeforePrint;
+});
+function printNow() {
+  const go = () => { markEmpty(); paginate(); buildPrint(); window.print(); };
+  if (document.fonts) document.fonts.ready.then(go); else go();
+}
+/* Save as PDF: first a short window with the steps, then the browser's print window */
+const PDF_TIP_KEY = 'screenplay-editor.hidePdfSteps';
+const pdfDlg = document.getElementById('pdfDlg');
+function exportPdf() {
+  // Safari ignores the paper size set by the page (@page size) and keeps the last one used in its print window,
+  // so in Safari the paper-size steps are always shown (for A4 too: a print window left on Letter spills A4 pages)
+  const L = tx(), paperName = state.paper === 'letter' ? L.paperLetter : L.paperA4;
+  if (!IS_SAFARI && localStorage.getItem(PDF_TIP_KEY)) { printNow(); return; }
+  document.getElementById('pdfSteps').innerHTML = IS_SAFARI ? L.safariPaper(paperName) : L.pdfSteps + L.pdfPaper(paperName);
+  document.getElementById('pdfHide').parentNode.style.display = IS_SAFARI ? 'none' : '';
+  pdfDlg.showModal();
+}
+document.getElementById('pdfGo').onclick = () => {
+  if (document.getElementById('pdfHide').checked) { try { localStorage.setItem(PDF_TIP_KEY, '1'); } catch { /* ignore */ } }
+  pdfDlg.close();
+  setTimeout(printNow, 50);
+};
+document.getElementById('pdfCancel').onclick = () => pdfDlg.close();
+
+/* ===================== WORD (.docx) ===================== */
+// Builds a real Word file in the browser: a .docx is a zip of XML files.
+// Formatting follows the screen: A4 or US Letter, industry margins, element indents, page numbers from page 2.
+const TW = 1440;                                   // Word measures in twips: 1440 per inch
+const DOCX_PARA = {                                // [indent at start, indent at end] in inches
+  scene: [0, 0], action: [0, 0], character: [2.2, 0], paren: [1.6, 2], dialogue: [1, 1.5], transition: [0, 0]
+};
+const xmlEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+                     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+function docxXml(doc) {
+  const ar = doc.lang === 'ar';
+  const arFont = (AR_FONTS[doc.arFont] || AR_FONTS.naskh).word;
+  const arSize = AR_SIZES.includes(+doc.arSize) ? +doc.arSize : 12;
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const P = PAPER[doc.paper] || PAPER.a4;
+  const textW = P.twW - Math.round(1.5 * TW) - P.twOuter;   // width of the text line in twips (6in)
+  const paras = [];
+  let first = true, sceneNo = 0;
+  const contd = contdMarks(doc.blocks, doc.contd !== false);
+  doc.blocks.forEach((b, i) => {
+    const text = b.text.replace(/\s+$/, '') + (b.text.trim() ? contd[i] : '');
+    const type = DOCX_PARA[b.type] ? b.type : 'action';
+    const [s, e] = DOCX_PARA[type];
+    const before = (first || NO_SPACE_BEFORE[type]) ? 0 : (ar ? 360 : 240);
+    first = false;
+    const caps = type === 'scene' || type === 'character' || type === 'transition';
+    const rtl = textDir(text) ? textDir(text) === 'rtl' : ar;      // each line follows its own language
+    const keep = (type === 'scene' || type === 'character' || type === 'paren') ? '<w:keepNext/>' : '';
+    // in a right-to-left paragraph Word reads "left" as the start side, so the same values work for both languages
+    // scene numbers: the number hangs 0.75in into the binding margin, the same number sits just past the text on the outer side
+    const num = (type === 'scene' && doc.sceneNumbers && text.trim()) ? String(++sceneNo) : '';
+    const tabs = num ? `<w:tabs><w:tab w:val="left" w:pos="0"/><w:tab w:val="right" w:pos="${textW + 720}"/></w:tabs>` : '';
+    const pPr = '<w:pPr>' + keep + tabs + (rtl ? '<w:bidi/>' : '') +
+      `<w:spacing w:before="${before}" w:after="0" w:line="240" w:lineRule="auto"/>` +
+      `<w:ind w:left="${Math.round(s * TW)}" w:right="${Math.round(e * TW)}"${num ? ' w:hanging="1080"' : ''}/>` +
+      `<w:jc w:val="${type === 'transition' ? 'right' : 'left'}"/>` +
+      (type === 'scene' ? '<w:rPr><w:b/><w:bCs/></w:rPr>' : '') + '</w:pPr>';
+    const rPr = '<w:rPr>' + (type === 'scene' ? '<w:b/><w:bCs/>' : '') + (caps ? '<w:caps/>' : '') + (rtl ? '<w:rtl/>' : '') + '</w:rPr>';
+    const runs = text.split('\n').map((line, i) =>
+      (i ? `<w:r>${rPr}<w:br/></w:r>` : '') + (line ? `<w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(line)}</w:t></w:r>` : '')).join('');
+    const numRun = num ? `<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>${num}</w:t></w:r>` : '';
+    const tabRun = '<w:r><w:tab/></w:r>';
+    paras.push(`<w:p>${pPr}${num ? numRun + tabRun : ''}${runs}${num ? tabRun + numRun : ''}</w:p>`);
+  });
+  const bind = Math.round(1.5 * TW), outer = P.twOuter;  // 1.5in binding side, outer side keeps a 6in text line
+  const pg = `<w:pgSz w:w="${P.twW}" w:h="${P.twH}"/>` +
+    `<w:pgMar w:top="1440" w:right="${ar ? bind : outer}" w:bottom="1440" w:left="${ar ? outer : bind}" w:header="720" w:footer="720" w:gutter="0"/>`;
+  // with a title page, the script is a second section that starts again at page 1
+  const tpXml = titlePageUsed(doc) ? titlePageDocx(doc, `<w:sectPr>${pg}${ar ? '<w:bidi/>' : ''}</w:sectPr>`) : '';
+  const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>` + pg +
+    (tpXml ? '<w:pgNumType w:start="1"/>' : '') + `<w:titlePg/>${ar ? '<w:bidi/>' : ''}</w:sectPr>`;
+  const document_ = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${W}><w:body>${tpXml}${paras.join('')}${sect}</w:body></w:document>`;
+  // page number at the top outer corner, "2." style, not on page 1 (titlePg)
+  const header = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:hdr ${W}><w:p><w:pPr><w:jc w:val="${ar ? 'left' : 'right'}"/></w:pPr>` +
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>` +
+    `<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>` +
+    `<w:r><w:t>.</w:t></w:r></w:p></w:hdr>`;
+  const sizeCs = arSize * 2;                           // Arabic text size in half-points (also inside English scripts)
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles ${W}><w:docDefaults>` +
+    `<w:rPrDefault><w:rPr><w:rFonts w:ascii="Courier" w:hAnsi="Courier" w:eastAsia="Courier" w:cs="${arFont}"/>` +
+    `<w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="${sizeCs}"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>` +
+    `<w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault>` +
+    `</w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+  const fontTable = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:fonts ${W}>` +
+    `<w:font w:name="Courier"><w:altName w:val="Courier New"/><w:family w:val="modern"/><w:pitch w:val="fixed"/></w:font>` +
+    `<w:font w:name="${arFont}"><w:altName w:val="Traditional Arabic"/><w:charset w:val="B2"/><w:family w:val="roman"/></w:font></w:fonts>`;
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
+    `<dc:title>${xmlEsc(doc.title || '')}</dc:title><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>`;
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  return {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+      `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+      `<Override PartName="/word/document.xml" ContentType="${CT}document.main+xml"/>` +
+      `<Override PartName="/word/styles.xml" ContentType="${CT}styles+xml"/>` +
+      `<Override PartName="/word/fontTable.xml" ContentType="${CT}fontTable+xml"/>` +
+      `<Override PartName="/word/header1.xml" ContentType="${CT}header+xml"/>` +
+      `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      `<Relationship Id="rId1" Type="${REL}officeDocument" Target="word/document.xml"/>` +
+      `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      `<Relationship Id="rId1" Type="${REL}styles" Target="styles.xml"/><Relationship Id="rId2" Type="${REL}header" Target="header1.xml"/>` +
+      `<Relationship Id="rId3" Type="${REL}fontTable" Target="fontTable.xml"/></Relationships>`,
+    'word/document.xml': document_, 'word/styles.xml': styles, 'word/fontTable.xml': fontTable,
+    'word/header1.xml': header, 'docProps/core.xml': core
+  };
+}
+
+/** A minimal zip writer (files stored without compression), enough for a .docx. */
+const CRC_TABLE = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+        dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  Object.entries(files).forEach(([name, text]) => {
+    const nameB = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dosTime, 2], [12, dosDate, 2], [14, crc, 4],
+     [18, data.length, 4], [22, data.length, 4], [26, nameB.length, 2], [28, 0, 2]]
+      .forEach(([o, v, n]) => n === 4 ? head.setUint32(o, v, true) : head.setUint16(o, v, true));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dosTime, 2], [14, dosDate, 2], [16, crc, 4],
+     [20, data.length, 4], [24, data.length, 4], [28, nameB.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+      .forEach(([o, v, n]) => n === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
+    parts.push(head, nameB, data); central.push(cen, nameB);
+    offset += 30 + nameB.length + data.length;
+  });
+  const cenSize = central.reduce((s, x) => s + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  const count = Object.keys(files).length;
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, count, 2], [10, count, 2], [12, cenSize, 4], [16, offset, 4], [20, 0, 2]]
+    .forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function exportWord() {
+  if (hist.timer) snapshotNow();
+  const blob = makeZip(docxXml(getDoc()));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileBase() + '.docx';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+const fileInput = document.getElementById('fileInput');
+document.getElementById('btnSave').onclick = saveFile;
+document.getElementById('btnOpen').onclick = () => fileInput.click();
+fileInput.onchange = () => {
+  const f = fileInput.files[0];
+  fileInput.value = '';
+  if (f && confirm(tx().confirmOpen)) openFile(f);
+};
+document.getElementById('btnPdf').onclick = exportPdf;
+// Export menu: plain text, Fountain, Markdown (arrow keys move, Esc closes)
+const btnExport = document.getElementById('btnExport'), exportMenu = document.getElementById('exportMenu');
+const EXPORTS = { txt: exportText, fountain: exportFountain, md: exportMarkdown };
+function setExportMenu(open, focusFirst) {
+  exportMenu.hidden = !open;
+  btnExport.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focusFirst) exportMenu.querySelector('button').focus();
+}
+btnExport.onclick = () => setExportMenu(exportMenu.hidden, true);
+exportMenu.addEventListener('click', e => {
+  const item = e.target.closest('[data-fmt]');
+  if (!item) return;
+  setExportMenu(false);
+  if (inPreview()) showPreviewWarn();
+  EXPORTS[item.dataset.fmt]();
+});
+exportMenu.addEventListener('keydown', e => {
+  const items = [...exportMenu.querySelectorAll('button')], k = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setExportMenu(false); btnExport.focus(); }
+  else if (e.key === 'Tab') setExportMenu(false);
+});
+document.addEventListener('mousedown', e => { if (!exportMenu.hidden && !e.target.closest('#exportWrap')) setExportMenu(false); });
+document.getElementById('btnWord').onclick = exportWord;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveFile(); }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'o') { e.preventDefault(); fileInput.click(); }
+});
+
+/** Inside a preview frame (e.g. a chat app's file viewer), downloads and printing are usually blocked. */
+function inPreview() {
+  try { return window.self !== window.top; } catch { return true; }
+}
+function showPreviewWarn() {
+  const w = document.getElementById('previewWarn');
+  w.textContent = tx().previewWarn;
+  w.classList.add('show');
+}
+['btnSave', 'btnPdf', 'btnWord', 'btnOpen'].forEach(id =>
+  document.getElementById(id).addEventListener('click', () => { if (inPreview()) showPreviewWarn(); }));
+
+/* Keyboard exit: Tab is used for elements inside the script, so Esc leaves it.
+   Esc in the script or the title page → the toolbar (Element menu); Esc in the toolbar → back to the same place. */
+// Alt+0 (Option+0 on a Mac) does the same as Esc, for full-screen Safari where macOS uses Esc to leave full screen
+function isToolbarKey(e) {
+  return e.key === 'Escape' || (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Digit0');
+}
+let escBack = null;      // { el, range } where Esc was pressed
+function toToolbar() {
+  const a = document.activeElement, sel = getSelection();
+  escBack = { el: a, range: (a === ed && sel.rangeCount) ? sel.getRangeAt(0).cloneRange() : null };
+  elSelect.focus();
+}
+function fromToolbar() {
+  const back = escBack;
+  if (back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]')) { back.el.focus(); return; }
+  ed.focus();
+  if (back && back.range && ed.contains(back.range.startContainer)) {
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(back.range);
+  }
+}
+document.getElementById('tpSheet').addEventListener('keydown', e => {
+  if (isToolbarKey(e) && !e.isComposing && e.target.matches('input, textarea')) { e.preventDefault(); toToolbar(); }
+});
+document.querySelector('header.toolbar').addEventListener('keydown', e => {
+  if (isToolbarKey(e) && !e.isComposing && !e.defaultPrevented) { e.preventDefault(); fromToolbar(); }
+});
+
+/* ===================== START ===================== */
+const saved = loadSaved();
+try { if (localStorage.getItem(PANEL_KEY)) setPanel(true); } catch { /* ignore */ }
+/* Opening language from the link: ?lang=ar (Arabic website pages) or ?lang=en (English pages).
+   Used for a first visit, when the page still holds only the untouched example,
+   or when the page is empty (no script text, no title page, no drafts).
+   A script the person has written is never switched. */
+let urlLang = null;
+try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') urlLang = q; } catch { /* ignore */ }
+const startLang = urlLang || 'en';
+loadDoc(saved || { lang: startLang, title: '', blocks: SAMPLE[startLang].map(([type, text]) => ({ type, text })) });
+if (saved && urlLang && urlLang !== state.lang) {
+  const d = getDoc();
+  const isExample = JSON.stringify(d.blocks.map(b => [b.type, b.text])) === JSON.stringify(SAMPLE[state.lang]);
+  const isEmpty = d.blocks.every(b => !(b.text || '').trim()) && !titlePageUsed(d) && !(d.drafts && d.drafts.length);
+  if (isExample || isEmpty) setLanguage(urlLang);
+}
+if (document.fonts) document.fonts.ready.then(refresh);
+ed.focus();
+setCaret(ed.lastElementChild, getText(ed.lastElementChild).length);
+
+// For future features and testing in the browser console.
+window.Screenplay = { getDoc, loadDoc, paginate, classifyLines, toPlainText, buildPrint, docxXml, setPanel };
+})();

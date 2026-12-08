@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screenplay Editor – Dr. Merfat Alardawi</title>
+<meta name="description" content="A free screenplay editor for writing and formatting scripts for film, television and other screen media in English or Arabic, with export to PDF, Word and Fountain. By Dr. Merfat Alardawi, King Abdulaziz University.">
+<link rel="canonical" href="https://www.alardawi.com/screenplay-editor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Screenplay Editor – Dr. Merfat Alardawi">
+<meta property="og:description" content="Write and format scripts for film, television and other screen media in English or Arabic, with export to PDF, Word and Fountain.">
+<meta property="og:url" content="https://www.alardawi.com/screenplay-editor/">
+<meta name="twitter:card" content="summary">
+<!--
+  SCREENPLAY EDITOR — version 1.33 (Alt/Option+0 also moves between script and toolbar; Safari PDF steps always check the paper size; files load fresh after updates; Tab from the toolbar never lands in the script; automatic CONT'D; Esc moves between script and toolbar; title-page boxes placed by page direction; Export menu: text, Fountain, Markdown; opens .fountain; local fonts in assets folder, works offline; alardawi.com look; drafts; A4 or US Letter; scene numbers; title page; mixed Arabic/English lines; side panel with scenes, characters and search; save/open, PDF, Word and text export; page colors)
+  Three files that must stay together in one folder:
+    index.html  the page (open this one in any browser; no installation)
+    styles.css  the look: colors, page layout, element indents
+    app.js      the behaviour: typing, Enter/Tab, saving and export
+    logo.webp, favicon.png  the alardawi.com logo shown in the header and footer
+  fonts/        local fonts (Inter, Source Serif 4, Courier Prime, Noto Naskh Arabic, Amiri): works without internet
+  fontawesome/  the alardawi.com icon subset (footer icons)
+
+  Code map of app.js (search for the ===== markers):
+    CONFIG        page size, margins, element rules (Enter / Tab)
+    LANGUAGE      English and Arabic interface text
+    DOCUMENT      reading and writing the script (getDoc / loadDoc)
+    CARET         cursor position helpers
+    EDITING       Enter, Tab, Backspace, element changes
+    PASTE         pasting plain text, auto-detecting elements
+    UNDO          undo / redo history
+    PAGINATION    page breaks, page count
+    STORAGE       autosave in this browser
+    INTERFACE     toolbar, hint bar, help
+    SIDE PANEL    scene navigator, character list, search
+    PAGE SETUP    paper size (A4 / US Letter) and scene numbers
+    DRAFTS        named drafts: save, view, compare, restore, delete
+    TITLE PAGE    the title page on screen and in PDF, Word and Text
+    FILES & EXPORT  Save / Open (.screenplay), PDF (print) and plain text
+  Planned additions: Fountain / Markdown export.
+-->
+<link rel="icon" href="assets/favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- Font Awesome (icons) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css"></noscript>
+<link rel="stylesheet" href="screenplay-editor.css?v=1.36">
+</head>
+<body>
+
+<header class="toolbar">
+  <a class="brand" href="https://www.alardawi.com/" target="_blank" rel="noopener" id="brandLink">
+    <img src="assets/site-logo/logo.webp" alt="" width="48" height="43">
+    <span class="brand-text">
+      <span class="brand-name" data-ui="owner">Dr. Merfat Alardawi</span>
+      <span class="brand-app" data-ui="appName">Screenplay Editor</span>
+    </span>
+  </a>
+  <span class="sep"></span>
+  <input type="text" id="title" autocomplete="off">
+  <span class="sep"></span>
+  <label for="elSelect" data-ui="element">Element</label>
+  <select id="elSelect"></select>
+  <span class="sep"></span>
+  <span class="lang-toggle" role="group" aria-label="Script language">
+    <button type="button" id="langEn">English</button>
+    <button type="button" id="langAr">العربية</button>
+  </span>
+  <select id="arFont" title="Arabic font">
+    <option value="naskh">Noto Naskh Arabic</option>
+    <option value="amiri">Amiri</option>
+    <option value="couriernew">Courier New (typewriter)</option>
+  </select>
+  <select id="arSize" title="Arabic text size" dir="ltr">
+    <option value="12">12 pt</option>
+    <option value="13">13 pt</option>
+    <option value="14">14 pt</option>
+    <option value="15">15 pt</option>
+    <option value="16">16 pt</option>
+  </select>
+  <select id="pageColor"></select>
+  <select id="paperSel"></select>
+  <button type="button" id="btnSceneNums" aria-pressed="false">Scene numbers</button>
+  <button type="button" id="btnContd" aria-pressed="true">CONT'D</button>
+  <span class="sep"></span>
+  <button type="button" id="btnNew" data-ui="new">New</button>
+  <button type="button" id="btnOpen" data-ui="open">Open…</button>
+  <button type="button" id="btnSave" data-ui="save">Save</button>
+  <span class="sep"></span>
+  <button type="button" id="btnPdf" data-ui="pdf">PDF</button>
+  <button type="button" id="btnWord" data-ui="word">Word</button>
+  <div class="menu-wrap" id="exportWrap">
+    <button type="button" id="btnExport" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu"><span data-ui="export">Export</span> ▾</button>
+    <div class="menu" id="exportMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-fmt="txt"><b data-ui="fmtTxt">Plain text</b> <bdi dir="ltr">.txt</bdi><small data-ui="fmtTxtNote">Simple reading copy</small></button>
+      <button type="button" role="menuitem" data-fmt="fountain"><b>Fountain</b> <bdi dir="ltr">.fountain</bdi><small data-ui="fmtFountainNote">For other screenwriting apps</small></button>
+      <button type="button" role="menuitem" data-fmt="md"><b>Markdown</b> <bdi dir="ltr">.md</bdi><small data-ui="fmtMdNote">For notes and development documents</small></button>
+    </div>
+  </div>
+  <span class="sep"></span>
+  <button type="button" id="btnDrafts">Drafts</button>
+  <button type="button" id="btnTitlePage" data-ui="titlePage" aria-pressed="true">Title page</button>
+  <button type="button" id="btnPanel" data-ui="panel" aria-pressed="false" aria-controls="sidePanel">Scenes</button>
+  <button type="button" id="btnHelp" data-ui="help">Help</button>
+  <input type="file" id="fileInput" accept=".screenplay,.json,.txt,.fountain,text/plain,application/json" hidden>
+</header>
+
+<div class="preview-warn" id="previewWarn"></div>
+<!-- Side panel: search, scene navigator, character list. Only for finding your way; never printed or exported. -->
+<aside class="side-panel" id="sidePanel" hidden>
+  <div class="sp-search">
+    <input type="search" id="findInput" autocomplete="off" spellcheck="false">
+    <button type="button" id="findPrev" aria-label="Previous">&#9650;</button>
+    <button type="button" id="findNext" aria-label="Next">&#9660;</button>
+    <span class="sp-count" id="findCount" aria-live="polite"></span>
+  </div>
+  <div class="sp-body">
+    <h3 class="sp-head"><span data-ui="scenesHd">Scenes</span> <span class="sp-n" id="sceneN"></span></h3>
+    <ol class="sp-list" id="sceneList"></ol>
+    <h3 class="sp-head"><span data-ui="charsHd">Characters</span> <span class="sp-n" id="charN"></span></h3>
+    <ul class="sp-list" id="charList"></ul>
+  </div>
+</aside>
+<main>
+  <!-- Title page: its own page before page 1; not numbered and not counted in the page total -->
+  <section class="tp-wrap" id="tpWrap">
+    <p class="tp-caption" data-ui="tpCaption"></p>
+    <div class="tp-sheet" id="tpSheet" lang="en" dir="ltr">
+      <div class="tp-center">
+        <input type="text" id="tpTitle" class="tp-title" autocomplete="off">
+        <input type="text" id="tpCredit" autocomplete="off">
+        <textarea id="tpAuthor" rows="1"></textarea>
+        <textarea id="tpBased" rows="1" class="tp-based"></textarea>
+      </div>
+      <textarea id="tpContact" class="tp-contact" rows="3"></textarea>
+      <textarea id="tpDraft" class="tp-draft" rows="2"></textarea>
+    </div>
+  </section>
+  <div id="paper" lang="en" dir="ltr">
+    <div id="sheets"></div>
+    <div id="editor" contenteditable="true" spellcheck="true" tabindex="-1"></div>
+  </div>
+</main>
+
+<!-- Website footer (as on alardawi.com): below the last page, scrolls with the script; never printed -->
+<footer class="site-footer" id="top-of-footer">
+  <div class="sf-main-wrap">
+  <div class="sf-main">
+    <div class="sf-col sf-about">
+      <p class="sf-name" data-ui="owner"></p>
+      <p data-ui="ownerTitle"></p>
+      <p data-ui="ownerFaculty"></p>
+      <p data-ui="ownerUni"></p>
+    </div>
+    <nav class="sf-col sf-links" aria-label="alardawi.com">
+      <p class="sf-heading" data-ui="explore"></p>
+      <ul id="siteLinks"></ul>
+    </nav>
+    <div class="sf-col sf-profiles">
+      <p class="sf-heading" data-ui="profiles"></p>
+      <div class="sf-icons">
+        <a href="mailto:malaradawe@kau.edu.sa" aria-label="Email" title="Email"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+        <a href="https://scholar.google.com/citations?hl=en&amp;user=jS0bkyEAAAAJ" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar"><i class="fa-brands fa-google-scholar" aria-hidden="true"></i></a>
+        <a href="https://www.researchgate.net/profile/Merfat-Alardawi" target="_blank" rel="noopener" aria-label="ResearchGate" title="ResearchGate"><i class="fa-brands fa-researchgate" aria-hidden="true"></i></a>
+        <a href="https://orcid.org/0000-0003-3787-7327" target="_blank" rel="noopener" aria-label="ORCID" title="ORCID"><i class="fa-brands fa-orcid" aria-hidden="true"></i></a>
+        <a href="https://www.linkedin.com/in/dr-merfat-alardawi-8678b5111" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+        <a href="https://x.com/Mimi45237233" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="sf-bottom">
+    <div class="sf-meta">
+      <div class="sf-visitors">
+        <svg class="sf-visitors__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" />
+          <circle cx="10" cy="7" r="4" stroke="currentColor" stroke-width="2" />
+          <path d="M20 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" stroke-width="2" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span data-ui="visitors">Site Visitors</span>
+        <span class="sf-visitors__count">
+          <span class="sf-visitors__bracket">[</span>
+          <span class="sf-visitors__value" id="visitorCount" aria-hidden="true">&mdash;</span>
+          <span class="sf-visitors__bracket">]</span>
+        </span>
+        <span class="sr-only" id="visitorCountLive" aria-live="polite"></span>
+      </div>
+      <span class="sf-separator" aria-hidden="true">|</span>
+      <p class="sf-copy"><img src="assets/favicon.png" alt="" width="20" height="18"> <span id="copyText"></span></p>
+    </div>
+    <a href="#" class="sf-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<footer class="hintbar">
+  <div class="hint-row">
+    <span id="hint"></span>
+    <span><span class="pageinfo" id="pageInfo"></span> &nbsp; <span class="saved" id="savedInfo"></span></span>
+  </div>
+</footer>
+
+<div id="printArea"></div>
+
+<dialog id="pdfDlg">
+  <h2 id="pdfTitle"></h2>
+  <div id="pdfSteps"></div>
+  <label><input type="checkbox" id="pdfHide"> <span id="pdfHideLbl"></span></label>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="pdfCancel"></button>
+    <button type="button" class="btn primary" id="pdfGo"></button>
+  </div>
+</dialog>
+<!-- Drafts: named copies of the script kept inside the .screenplay file (and the browser autosave). Never exported. -->
+<dialog id="draftsDlg" class="wide">
+  <h2 data-ui="draftsTitle"></h2>
+  <p class="dr-intro" data-ui="draftsIntro"></p>
+  <div class="dr-save">
+    <label for="draftName" data-ui="draftNameLbl"></label>
+    <input type="text" id="draftName" list="draftNames" autocomplete="off">
+    <datalist id="draftNames"></datalist>
+    <button type="button" class="btn primary" id="draftSave" data-ui="draftSave"></button>
+  </div>
+  <label class="dr-check"><input type="checkbox" id="draftToTitle"> <span data-ui="draftToTitle"></span></label>
+  <h3 data-ui="draftsListHd"></h3>
+  <div class="dr-list" id="draftList"></div>
+  <div class="dr-compare">
+    <span data-ui="compareLbl"></span>
+    <select id="cmpA"></select> <span>&harr;</span> <select id="cmpB"></select>
+    <button type="button" class="btn" id="cmpGo" data-ui="compareGo"></button>
+  </div>
+  <div class="dlg-actions"><button type="button" class="btn" id="draftsClose" data-ui="close"></button></div>
+</dialog>
+<!-- Read-only view of a draft, or a comparison of two versions -->
+<dialog id="viewDlg" class="viewer-dlg">
+  <div class="vw-head">
+    <div><h2 id="vwTitle"></h2><p class="vw-sub" id="vwSub"></p></div>
+    <div class="vw-actions">
+      <button type="button" class="btn" id="vwRestore" data-ui="restore"></button>
+      <button type="button" class="btn primary" id="vwClose" data-ui="close"></button>
+    </div>
+  </div>
+  <div class="vw-scroll"><div class="viewer" id="viewer"></div></div>
+</dialog>
+<dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
+
+<script src="app.js?v=1.37"></script>
+<script src="visitor-counter.js?v=1.36" defer></script>
+</body>
+</html>

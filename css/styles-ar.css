@@ -896,7 +896,7 @@ background: color-mix(in srgb, var(--main-color) 35%, transparent);
   color: var(--text-white-color);
 }
 
-.wip-status.forthcoming {background: #059669;}
+.wip-status.forthcoming {background: #047857;}
 .wip-status.in-preparation {background: #475569;}
 
 .wip-text-group {

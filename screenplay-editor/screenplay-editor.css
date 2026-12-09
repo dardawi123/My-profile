@@ -74,7 +74,7 @@ html[lang=ar] { --ui-font: "Noto Naskh Arabic", "Inter", system-ui, sans-serif; 
 .toolbar .brand img { width: 48px; height: auto; display: block; }
 .toolbar .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .toolbar .brand-name { font-family: var(--display-font); font-weight: 700; font-size: 17px; white-space: nowrap; }
-.toolbar .brand-app { font-size: 12px; font-weight: 500; opacity: .85; white-space: nowrap; }
+.toolbar .brand-app { font-size: 12px; font-weight: 500; white-space: nowrap; }   /* solid white: faded text failed the contrast check */
 html[lang=ar] .toolbar .brand-name { font-weight: 700; }
 .toolbar input[type=text] {
   font: inherit; font-size: 14px; padding: 6px 9px; border: 1px solid transparent; border-radius: 5px; width: 210px;

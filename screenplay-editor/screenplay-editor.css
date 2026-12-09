@@ -168,7 +168,7 @@ main { padding: 28px 12px 56px; overflow-x: auto; }
   display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 6px 18px;
 }
 .hintbar b { color: var(--accent-ink); }
-.hintbar kbd { background: rgba(245,245,245,.15); color: var(--accent-ink); border-color: rgba(245,245,245,.45); }
+.hintbar kbd { background: rgba(0,0,0,.18); color: var(--accent-ink); border-color: rgba(245,245,245,.45); }
 kbd {
   font-family: var(--ui-font); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px;
   border-radius: 4px; padding: 0 5px; background: var(--field); color: var(--ink);

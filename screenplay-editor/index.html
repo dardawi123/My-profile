@@ -39,6 +39,12 @@
     FILES & EXPORT  Save / Open (.screenplay), PDF (print) and plain text
   Planned additions: Fountain / Markdown export.
 -->
+<!-- Keep the page hidden for the split second while app.js builds the toolbar, pages and footer,
+     so nothing jumps into place (PageSpeed "layout shift"). app.js shows the page when it is ready;
+     the timer is a safety net that shows it after 3 seconds even if something goes wrong. -->
+<style>html.sp-loading body { visibility: hidden; }</style>
+<script>document.documentElement.classList.add('sp-loading'); setTimeout(function () { document.documentElement.classList.remove('sp-loading'); }, 3000);</script>
+<noscript><style>html.sp-loading body { visibility: visible; }</style></noscript>
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <!-- Font Awesome (icons) -->
@@ -47,6 +53,7 @@
 <link rel="stylesheet" href="screenplay-editor.css?v=1.36">
 </head>
 <body>
+<h1 class="sr-only">Screenplay Editor – Dr. Merfat Alardawi</h1>
 
 <header class="toolbar">
   <a class="brand" href="https://www.alardawi.com/" target="_blank" rel="noopener" id="brandLink">
@@ -244,7 +251,7 @@
 </dialog>
 <dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
 
-<script src="app.js?v=1.37"></script>
+<script src="app.js?v=1.38"></script>
 <script src="visitor-counter.js?v=1.36" defer></script>
 </body>
 </html>

@@ -829,7 +829,7 @@ function applyLanguage() {
   arSize.value = String(state.arSize); arSize.title = L.tipArSize;
   document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = L[el.dataset.ui]; });
   elSelect.innerHTML = TYPES.map((t, i) => `<option value="${t}">${L.types[t]} (Alt+${i + 1})</option>`).join('');
-  titleInput.placeholder = L.titlePh;
+  titleInput.placeholder = L.titlePh; titleInput.setAttribute('aria-label', L.titlePh);
   [['btnOpen', 'tipOpen'], ['btnSave', 'tipSave'], ['btnPdf', 'tipPdf'], ['btnExport', 'tipExport'], ['btnWord', 'tipWord']]
     .forEach(([id, k]) => { document.getElementById(id).title = L[k]; });
   titleInput.value = state.title;
@@ -2173,6 +2173,10 @@ if (saved && urlLang && urlLang !== state.lang) {
 if (document.fonts) document.fonts.ready.then(refresh);
 ed.focus();
 setCaret(ed.lastElementChild, getText(ed.lastElementChild).length);
+
+// Page is built: show it (see the 'sp-loading' note in index.html). One frame later so the
+// first thing the browser paints is the finished page, with nothing jumping into place.
+requestAnimationFrame(() => document.documentElement.classList.remove('sp-loading'));
 
 // For future features and testing in the browser console.
 window.Screenplay = { getDoc, loadDoc, paginate, classifyLines, toPlainText, buildPrint, docxXml, setPanel };

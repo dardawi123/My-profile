@@ -369,11 +369,16 @@ html[lang=en] #sceneList .sp-name, html[lang=en] #charList .sp-name { text-trans
 /* centred block about a third of the way down, inside the same margins as the script pages */
 .tp-center { position: absolute; top: calc(var(--page-h) * .313); inset-inline-start: 144px; inset-inline-end: var(--outer); text-align: center; }
 .tp-center input, .tp-center textarea { text-align: center; }
+.tp-sheet .tp-center { display: flex; flex-direction: column; }   /* no margin collapsing, so the -4px margins below add up exactly */
 .tp-sheet .tp-title { text-transform: uppercase; font-weight: 700; }
 .tp-sheet[lang=ar] .tp-title { text-transform: none; }
 #tpCredit { margin-top: 2em; }      /* one empty line under the title */
-#tpAuthor { margin-top: 1em; }      /* writer's name under "Written by" */
-.tp-sheet .tp-based { margin-top: 3em; }
+/* Title-page boxes: 4px of extra click/tap area above and below each box (PageSpeed "target size",
+   min. 24px), given back with -4px margins so the title page layout does not move at all. */
+.tp-sheet input, .tp-sheet textarea { padding-block: 4px; margin-block: -4px; }
+#tpCredit { margin-top: calc(2em - 4px); }
+#tpAuthor { margin-top: calc(1em - 4px); }      /* writer's name under "Written by" */
+.tp-sheet .tp-based { margin-top: calc(3em - 4px); }
 /* contact details at the bottom on the page's start side; draft and date at the bottom on its end side.
    Placed by the PAGE's direction (left/right), not the box's own: an English draft line on an Arabic page
    has dir=ltr, and inset-inline-* would then flip it onto the contact box. */

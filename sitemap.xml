@@ -451,6 +451,12 @@
     <lastmod>2026-12-02</lastmod>
   </url>
 
+  <!-- SCREENPLAY EDITOR (one page for English and Arabic) -->
+  <url>
+    <loc>https://www.alardawi.com/screenplay-editor/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+
   <!-- CV (PDF) -->
   <url>
     <loc>https://www.alardawi.com/assets/cv/Dr-Merfat-Alardawi-CV-en.pdf</loc>
@@ -459,9 +465,5 @@
   <url>
     <loc>https://www.alardawi.com/assets/cv/Dr-Merfat-Alardawi-CV-ar.pdf</loc>
     <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://www.alardawi.com/screenplay-editor/</loc>
-    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>

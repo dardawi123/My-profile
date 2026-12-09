@@ -82,7 +82,7 @@ const T = {
     tipOpen: 'Open a script file (.screenplay, .fountain or .txt) from your computer',
     tipSave: 'Save this script as a file on your computer (.screenplay)',
     tipPdf: 'Export a PDF: in the print window choose “Save as PDF”',
-    tipArFont: 'Font for Arabic text (also Arabic lines in English scripts)', tipArSize: 'Size of Arabic text (12 pt to start)',
+    tipEnFont: 'English scripts use the standard screenplay font: Courier 12 pt', tipArFont: 'Font for Arabic text (also Arabic lines in English scripts)', tipArSize: 'Size of Arabic text (12 pt to start)',
     tipExport: 'Export as plain text, Fountain or Markdown',
     confirmOpen: 'Open this file? The script on screen will be replaced. (Click Cancel and Save first if you want to keep it.)',
     badFile: 'Sorry, this file could not be opened.',
@@ -160,7 +160,7 @@ const T = {
     tipOpen: 'فتح ملف نص (.screenplay أو .fountain أو .txt) من جهازك',
     tipSave: 'حفظ النص كملف على جهازك (.screenplay)',
     tipPdf: 'تصدير PDF: في نافذة الطباعة اختر «حفظ بتنسيق PDF»',
-    tipArFont: 'خط النص العربي (وكذلك الأسطر العربية في النصوص الإنجليزية)', tipArSize: 'حجم النص العربي (12 نقطة للبداية)',
+    tipEnFont: 'النصوص الإنجليزية تستخدم خط السيناريو المعتمد: Courier بحجم 12 نقطة', tipArFont: 'خط النص العربي (وكذلك الأسطر العربية في النصوص الإنجليزية)', tipArSize: 'حجم النص العربي (12 نقطة للبداية)',
     tipExport: 'تصدير كنص عادي أو Fountain أو Markdown',
     confirmOpen: 'فتح هذا الملف؟ سيُستبدل النص المعروض. (اضغط إلغاء ثم حفظ إن أردت الاحتفاظ به.)',
     badFile: 'عذراً، تعذّر فتح هذا الملف.',
@@ -255,7 +255,7 @@ const HELP = {
   <p>اكتب فقط، والمحرر ينسّق كل سطر. يوضح الشريط السفلي العنصر الحالي وما ستفعله المفاتيح.</p>
   <table>
    <tr><td><kbd>Enter</kbd></td><td>يبدأ السطر التالي بالعنصر المعتاد: عنوان المشهد ← وصف الحدث، الشخصية ← الحوار، الحوار ← وصف الحدث، الانتقال ← عنوان المشهد.</td></tr>
-   <tr><td><kbd>Tab</kbd></td><td>يغيّر نوع السطر الحالي: وصف الحدث ← الشخصية ← الانتقال ← عنوان المشهد. في الحوار ينقل إلى ملاحظة الأداء. وفي نهاية سطر الشخصية أو الحوار يضيف ملاحظة أداء تحته.</td></tr>
+   <tr><td><kbd>Tab</kbd></td><td>يغيّر نوع السطر الحالي: وصف الحدث ← الشخصية ← الانتقال ← عنوان المشهد ← وصف الحدث. في الحوار ينقل إلى ملاحظة الأداء. وفي نهاية سطر الشخصية أو الحوار يضيف ملاحظة أداء تحته.</td></tr>
    <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>يغيّر السطر في الاتجاه المعاكس.</td></tr>
    <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd></td><td>عنوان المشهد، وصف الحدث، الشخصية، ملاحظة أداء، الحوار، الانتقال. ويمكن أيضاً استخدام قائمة العنصر.</td></tr>
    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>تراجع (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> للإعادة). على الماك استخدم <kbd>Cmd</kbd>.</td></tr>
@@ -822,11 +822,16 @@ function applyLanguage() {
   setVars(document.documentElement, arVars(state.arFont, state.arSize));
   document.getElementById('langEn').classList.toggle('on', !ar);
   document.getElementById('langAr').classList.toggle('on', ar);
-  // Arabic font and size: shown in both languages, since English scripts can hold Arabic lines too
+  // Font and size: Arabic scripts choose them with the two menus; English scripts always use the
+  // standard Courier 12 pt, so the toolbar shows fixed labels instead of the menus.
   const arFont = document.getElementById('arFont'), arSize = document.getElementById('arSize');
+  const enFont = document.getElementById('enFont'), enSize = document.getElementById('enSize');
   arFont.querySelector('option[value=couriernew]').textContent = L.arFontCourier;
   arFont.value = state.arFont; arFont.title = L.tipArFont;
   arSize.value = String(state.arSize); arSize.title = L.tipArSize;
+  arFont.hidden = arSize.hidden = !ar;
+  enFont.hidden = enSize.hidden = ar;
+  enFont.title = enSize.title = L.tipEnFont;
   document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = L[el.dataset.ui]; });
   elSelect.innerHTML = TYPES.map((t, i) => `<option value="${t}">${L.types[t]} (Alt+${i + 1})</option>`).join('');
   titleInput.placeholder = L.titlePh; titleInput.setAttribute('aria-label', L.titlePh);
@@ -922,7 +927,17 @@ document.getElementById('toTop').onclick = e => {
   requestAnimationFrame(step);
 };
 const helpDlg = document.getElementById('helpDlg');
-document.getElementById('btnHelp').onclick = () => helpDlg.showModal();
+// Help always opens at the beginning. showModal() puts the keyboard focus on the first button,
+// which is the Close button at the very bottom, so the browser would scroll down to it. Instead the
+// focus goes to the window itself without scrolling, and the scroll position is set back to the top
+// (again one frame later, because Safari sometimes scrolls after opening).
+helpDlg.tabIndex = -1;
+document.getElementById('btnHelp').onclick = () => {
+  helpDlg.showModal();
+  helpDlg.focus({ preventScroll: true });
+  helpDlg.scrollTop = 0;
+  requestAnimationFrame(() => { helpDlg.scrollTop = 0; });
+};
 document.getElementById('helpClose').onclick = () => helpDlg.close();
 
 let lastPos = null;

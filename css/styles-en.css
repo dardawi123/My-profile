@@ -1371,6 +1371,51 @@ body.dark .tools-more:hover {
   color: var(--link-color);
 }
 
+/* Screenwriting section (home page, December 2026) — reuses the Research Tools card */
+.screenwriting-section {
+  padding-top: 0;
+}
+
+.tools-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--heading-color);
+}
+
+/* Features: two columns on wide screens, one column on phones */
+.tools-features {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 2.5rem;
+  row-gap: 0.25rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.15rem);
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.tools-features li {
+  position: relative;
+  padding-inline-start: 1.1em;
+}
+
+.tools-features li::before {
+  content: "•";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--heading-color);
+}
+
+@media (max-width: 600px) {
+  .tools-features {
+    grid-template-columns: 1fr;
+  }
+}
+
 /*------------------------------ Project section design CSS ---------------------------- */
 .main {
   display: grid;

@@ -2178,7 +2178,8 @@ try { if (localStorage.getItem(PANEL_KEY)) setPanel(true); } catch { /* ignore *
 let urlLang = null;
 try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') urlLang = q; } catch { /* ignore */ }
 const startLang = urlLang || 'en';
-loadDoc(saved || { lang: startLang, title: '', blocks: SAMPLE[startLang].map(([type, text]) => ({ type, text })) });
+// v1.43: a first visit (or a private window, which has nothing saved) opens on a blank page, same as New
+loadDoc(saved || { lang: startLang, title: '', blocks: [{ type: 'scene', text: '' }] });
 if (saved && urlLang && urlLang !== state.lang) {
   const d = getDoc();
   const isExample = JSON.stringify(d.blocks.map(b => [b.type, b.text])) === JSON.stringify(SAMPLE[state.lang]);

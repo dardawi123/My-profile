@@ -495,6 +495,14 @@ dialog.viewer-dlg[open] { display: flex; flex-direction: column; }
 .toolbar .menu bdi { color: #666; }
 .toolbar .menu small { display: block; margin-top: 2px; font-size: 12.5px; color: #555; }
 @media print { .toolbar .menu { display: none !important; } }
+/* v1.44 Page color menu: each color as a square in its exact tint (thin grey border so White and the soft tints show on white) */
+#pageColor { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#pageColor[aria-expanded=true] { background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+.toolbar .swatch { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 3px; border: 1px solid #8a8a8a; box-sizing: border-box; }
+.toolbar .color-menu { min-width: 170px; }
+.toolbar .color-menu button { display: flex; align-items: center; gap: 10px; }
+.toolbar .color-menu button[aria-checked=true] { font-weight: 600; }
+.toolbar .color-menu button[aria-checked=true]::after { content: '✓'; margin-inline-start: auto; color: #1F6F6B; }
 
 /* CONT'D after a character name (set by app.js as data-contd); shown on screen and in the PDF */
 .b.character[data-contd]:not(.is-empty)::after { content: attr(data-contd); }

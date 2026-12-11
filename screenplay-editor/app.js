@@ -48,14 +48,13 @@ function arVars(font, size) {
 }
 function setVars(el, vars) { Object.keys(vars).forEach(k => el.style.setProperty(k, vars[k])); }
 
-// Page colors: one color per page (light red, blue, green, yellow). Older saved colors not in this list show as white.
+// Page colors: one color per page (v1.44: White, Pink, Sky, Yellow, Green). Older saved colors not in this list show as white.
 // Soft tints so the black text stays easy to read. They show on screen and in the PDF / printout.
+// The ids 'red' and 'blue' are kept (now shown as Pink and Sky) so scripts saved before v1.44 still open with their colors.
 const PAGE_COLORS = {
-  white: '#ffffff', red: '#fadcdc', blue: '#dce8fa', green: '#dcf1d8', yellow: '#fbf4c0'
+  white: '#ffffff', red: '#fadcdc', blue: '#dceef7', yellow: '#fbf5cc', green: '#dcf1d8'
 };
 const PAGE_COLOR_IDS = Object.keys(PAGE_COLORS);
-// colored squares shown in front of each color name (emoji, so they show in every browser, Safari included)
-const PAGE_COLOR_DOT = { white: '⬜', red: '🟥', blue: '🟦', green: '🟩', yellow: '🟨' };
 const pageColorOf = n => PAGE_COLORS[state.pageColors[n]] || '#ffffff';
 
 /* ===================== LANGUAGE ===================== */
@@ -96,7 +95,7 @@ const T = {
                 ['Teaching', '/pages/profile-en/teaching-en.html'], ['Research Tools', '/pages/profile-en/research-tools-en.html'],
                 ['Training', '/pages/profile-en/training-en.html'], ['Download CV (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-en.pdf']],
     pageColor: 'Page color', tipPageColor: 'Color of the page you are typing on (also in the PDF)',
-    pageColors: { white: 'White', red: 'Light red', blue: 'Light blue', green: 'Light green', yellow: 'Light yellow' },
+    pageColors: { white: 'White', red: 'Pink', blue: 'Sky', yellow: 'Yellow', green: 'Green' },
     pageColorLabel: (n, c) => `Page ${n}: ${c}`,
     cancel: 'Cancel',
     panel: 'Scenes', tipPanel: 'Show or hide the side panel: scenes, characters and search (Ctrl+F / Cmd+F)',
@@ -174,7 +173,7 @@ const T = {
                 ['الخبرة التدريسية', '/pages/profile-ar/teaching-ar.html'], ['أدوات البحث العلمي', '/pages/profile-ar/research-tools-ar.html'],
                 ['التدريب', '/pages/profile-ar/training-ar.html'], ['تحميل السيرة الذاتية (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-ar.pdf']],
     pageColor: 'لون الصفحة', tipPageColor: 'لون الصفحة التي تكتب فيها (يظهر أيضاً في PDF)',
-    pageColors: { white: 'أبيض', red: 'أحمر فاتح', blue: 'أزرق فاتح', green: 'أخضر فاتح', yellow: 'أصفر فاتح' },
+    pageColors: { white: 'أبيض', red: 'وردي', blue: 'سماوي', yellow: 'أصفر', green: 'أخضر' },
     pageColorLabel: (n, c) => `صفحة ${n}: ${c}`,
     cancel: 'إلغاء',
     panel: 'المشاهد', tipPanel: 'إظهار أو إخفاء اللوحة الجانبية: المشاهد والشخصيات والبحث (Ctrl+F / Cmd+F)',
@@ -250,7 +249,7 @@ const HELP = {
   <h2>Scenes panel</h2>
   <p>Click <b>Scenes</b> in the toolbar (or press <kbd>Ctrl</kbd>+<kbd>F</kbd>, on a Mac <kbd>Cmd</kbd>+<kbd>F</kbd>) to open the side panel. It lists every scene heading with its page, and every character with how many lines they speak. Click a scene to jump to it. Click a character to jump to their next line; click again for the one after. Type in the search box to find words: <kbd>Enter</kbd> goes to the next match, <kbd>Shift</kbd>+<kbd>Enter</kbd> to the previous one, and <kbd>Esc</kbd> takes you back to the script. The panel never changes your script and is not printed.</p>
   <h2>Page colors</h2>
-  <p>Click anywhere on a page, then pick a color from the <b>Page</b> menu in the toolbar. Only that page changes color. The colors are light red, light blue, light green and light yellow, and they also appear in the PDF. Choose White to remove a color. Note: the color belongs to the page number, so if text moves to another page the color stays with the page.</p>`,
+  <p>Click anywhere on a page, then pick a color from the <b>Page</b> menu in the toolbar. Only that page changes color. The colors are pink, sky, yellow and green (soft tints, shown as small squares in the menu), and they also appear in the PDF. Choose White to remove a color. Note: the color belongs to the page number, so if text moves to another page the color stays with the page.</p>`,
   ar: `<h2>طريقة الاستخدام</h2>
   <p>اكتب فقط، والمحرر ينسّق كل سطر. يوضح الشريط السفلي العنصر الحالي وما ستفعله المفاتيح.</p>
   <table>
@@ -282,7 +281,7 @@ const HELP = {
   <h2>لوحة المشاهد</h2>
   <p>اضغط <b>المشاهد</b> في شريط الأدوات (أو <kbd>Ctrl</kbd>+<kbd>F</kbd>، وعلى الماك <kbd>Cmd</kbd>+<kbd>F</kbd>) لفتح اللوحة الجانبية. تعرض كل عناوين المشاهد مع رقم الصفحة، وكل الشخصيات مع عدد حواراتها. انقر على مشهد للانتقال إليه، وانقر على شخصية للانتقال إلى حوارها التالي، وانقر مرة أخرى للحوار الذي بعده. اكتب في مربع البحث للعثور على كلمة: <kbd>Enter</kbd> للنتيجة التالية، و<kbd>Shift</kbd>+<kbd>Enter</kbd> للسابقة، و<kbd>Esc</kbd> للعودة إلى النص. اللوحة لا تغيّر النص ولا تُطبع.</p>
   <h2>ألوان الصفحات</h2>
-  <p>انقر في أي مكان داخل الصفحة، ثم اختر لوناً من قائمة <b>الصفحة</b> في شريط الأدوات. يتغير لون تلك الصفحة فقط. الألوان هي: أحمر فاتح، أزرق فاتح، أخضر فاتح، أصفر فاتح، وتظهر أيضاً في ملف PDF. اختر «أبيض» لإزالة اللون. ملاحظة: اللون مرتبط برقم الصفحة، فإذا انتقل النص إلى صفحة أخرى يبقى اللون مع الصفحة.</p>`
+  <p>انقر في أي مكان داخل الصفحة، ثم اختر لوناً من قائمة <b>الصفحة</b> في شريط الأدوات. يتغير لون تلك الصفحة فقط. الألوان هي: وردي، سماوي، أصفر، أخضر (درجات فاتحة تظهر كمربعات صغيرة في القائمة)، وتظهر أيضاً في ملف PDF. اختر «أبيض» لإزالة اللون. ملاحظة: اللون مرتبط برقم الصفحة، فإذا انتقل النص إلى صفحة أخرى يبقى اللون مع الصفحة.</p>`
 };
 
 const SAMPLE = {
@@ -759,7 +758,8 @@ function loadSaved() {
 /* ===================== INTERFACE ===================== */
 const elSelect = document.getElementById('elSelect');
 const titleInput = document.getElementById('title');
-const pageColorSel = document.getElementById('pageColor');
+// v1.44: the Page color menu is a small custom menu (like Export) so each color shows as a square in its exact tint, Safari included
+const pageColorBtn = document.getElementById('pageColor'), pageColorMenu = document.getElementById('pageColorMenu');
 function currentPage() {
   const b = currentBlock() || (lastPos && blocks()[lastPos.i]);
   const i = b ? blocks().indexOf(b) : 0;
@@ -767,15 +767,15 @@ function currentPage() {
 }
 let pageColorKey = '';
 function fillPageColors() {
+  if (!pageColorMenu.hidden) return;         // menu open: leave it alone while the person picks
   const L = tx(), n = currentPage(), cur = state.pageColors[n] || 'white';
   const key = state.lang + n + cur;
   if (key === pageColorKey) return;          // nothing changed: don't rebuild the menu
   pageColorKey = key;
-  pageColorSel.innerHTML = PAGE_COLOR_IDS.map(id =>
-    `<option value="${id}" style="background:${PAGE_COLORS[id]};color:#000">${PAGE_COLOR_DOT[id]} ${L.pageColorLabel(n, L.pageColors[id])}</option>`).join('');
-  pageColorSel.value = cur;
-  pageColorSel.style.backgroundColor = PAGE_COLORS[cur];
-  pageColorSel.style.color = '#000';
+  const sw = id => `<span class="swatch" style="background:${PAGE_COLORS[id]}" aria-hidden="true"></span>`;
+  pageColorBtn.innerHTML = `${sw(cur)}<span>${L.pageColorLabel(n, L.pageColors[cur])}</span> ▾`;
+  pageColorMenu.innerHTML = PAGE_COLOR_IDS.map(id =>
+    `<button type="button" role="menuitemradio" aria-checked="${id === cur}" data-color="${id}">${sw(id)}<span>${L.pageColors[id]}</span></button>`).join('');
 }
 let layoutQueued = false;
 
@@ -848,7 +848,8 @@ function applyLanguage() {
   blocks().forEach(b => { b.dataset.ph = L.types[typeOf(b)]; applyDir(b, getText(b)); });
   document.getElementById('helpBody').innerHTML = HELP[state.lang];
   document.getElementById('helpClose').textContent = L.close;
-  pageColorSel.title = L.tipPageColor;
+  pageColorBtn.title = L.tipPageColor;
+  pageColorMenu.setAttribute('aria-label', L.pageColor);
   document.getElementById('pdfTitle').textContent = L.pdfTitle;
   document.getElementById('pdfGo').textContent = L.pdfGo;
   document.getElementById('pdfCancel').textContent = L.cancel;
@@ -895,12 +896,36 @@ titleInput.addEventListener('input', () => {
   document.title = state.title ? state.title + ' — ' + tx().appName : tx().appName;
   saveSoon();
 });
-pageColorSel.onchange = () => {
-  const n = currentPage(), c = pageColorSel.value;
+// Page color menu: click or Enter opens it; arrow keys move, Enter picks, Esc closes (same as the Export menu)
+let pageColorFor = 1;                       // the page the menu was opened for
+function setPageColorMenu(open, focusCur) {
+  if (open) { pageColorKey = ''; fillPageColors(); pageColorFor = currentPage(); }
+  pageColorMenu.hidden = !open;
+  pageColorBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focusCur) (pageColorMenu.querySelector('[aria-checked=true]') || pageColorMenu.querySelector('button')).focus();
+}
+pageColorBtn.onmousedown = e => e.preventDefault();   // keep the cursor in the script, so we know which page it is on
+pageColorBtn.onclick = () => setPageColorMenu(pageColorMenu.hidden, true);
+pageColorMenu.addEventListener('mousedown', e => e.preventDefault());
+pageColorMenu.addEventListener('click', e => {
+  const item = e.target.closest('[data-color]');
+  if (!item) return;
+  const n = pageColorFor, c = item.dataset.color;
   if (c === 'white') delete state.pageColors[n]; else state.pageColors[n] = c;
-  drawSheets(pageCount); fillPageColors(); saveSoon();
+  setPageColorMenu(false);
+  drawSheets(pageCount); pageColorKey = ''; fillPageColors(); saveSoon();
   ed.focus(); if (lastPos) setCaretPos(lastPos);
-};
+});
+pageColorMenu.addEventListener('keydown', e => {
+  const items = [...pageColorMenu.querySelectorAll('button')], k = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setPageColorMenu(false); pageColorBtn.focus(); }
+  else if (e.key === 'Tab') setPageColorMenu(false);
+});
+document.addEventListener('mousedown', e => { if (!pageColorMenu.hidden && !e.target.closest('#pageColorWrap')) setPageColorMenu(false); });
 
 document.getElementById('btnNew').onclick = () => {
   if (!confirm(tx().confirmNew)) return;

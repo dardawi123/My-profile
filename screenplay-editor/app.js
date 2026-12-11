@@ -2217,7 +2217,11 @@ setCaret(ed.lastElementChild, getText(ed.lastElementChild).length);
 
 // Page is built: show it (see the 'sp-loading' note in index.html). One frame later so the
 // first thing the browser paints is the finished page, with nothing jumping into place.
-requestAnimationFrame(() => document.documentElement.classList.remove('sp-loading'));
+// v1.45: in Arabic, wait until the Arabic toolbar font is ready, so the toolbar does not change
+// size (and push the page down) after the page appears. The 3-second limit in index.html still applies.
+const showPage = () => requestAnimationFrame(() => document.documentElement.classList.remove('sp-loading'));
+if (document.fonts && document.documentElement.lang === 'ar') document.fonts.load('400 13px "Noto Naskh Arabic"', 'عربي A1').then(showPage, showPage);
+else showPage();
 
 // For future features and testing in the browser console.
 window.Screenplay = { getDoc, loadDoc, paginate, classifyLines, toPlainText, buildPrint, docxXml, setPanel };

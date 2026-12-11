@@ -1,5 +1,6 @@
 /* Screenplay Editor — behaviour (used by index.html)
-   v1.46: "AI assistant" menu (Ask / Rewrite / Paste suggestion), tested first as a separate test copy. */
+   v1.46: "AI assistant" menu (Ask / Rewrite / Paste suggestion), tested first as a separate test copy.
+   v1.47: Structure view (timeline + beat board), tested first as a separate test copy. */
 (function () {
 'use strict';
 
@@ -308,7 +309,8 @@ const SAMPLE = {
 /* ===================== DOCUMENT ===================== */
 const ed = document.getElementById('editor');
 const paper = document.getElementById('paper');
-const state = { lang: 'en', arFont: 'naskh', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [] };
+const state = { lang: 'en', arFont: 'naskh', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [],
+                structure: null };   // v1.47: Structure view data (beat assignments), see STRUCTURE VIEW
 const tx = () => T[state.lang];
 
 function blocks() { return Array.from(ed.children); }
@@ -323,6 +325,7 @@ function setText(el, text) {
   applyDir(el, text);
 }
 function setType(el, type) {
+  if (type === 'scene' && !el.dataset.sid) el.dataset.sid = newSid();   // v1.47: every scene heading has a hidden, lasting id
   el.className = 'b ' + type;
   el.dataset.type = type;
   el.dataset.ph = tx().types[type];
@@ -345,8 +348,12 @@ function applyDir(el, text, lang) {
   el.classList.toggle('en-line', !!other && d === 'ltr');
   if (other) el.dir = d; else el.removeAttribute('dir');
 }
-function makeBlock(type, text) {
+/** v1.47: a new hidden scene id (never shown or printed; used by the Structure view to remember beat assignments). */
+function newSid() { return 's' + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 7); }
+const okSid = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(id) ? id : '';
+function makeBlock(type, text, sid) {
   const d = document.createElement('div');
+  if (okSid(sid)) d.dataset.sid = sid;
   setType(d, type);
   setText(d, text || '');
   return d;
@@ -360,8 +367,17 @@ function getDoc() {
     titlePage: Object.assign({}, state.titlePage),
     paper: state.paper, sceneNumbers: state.sceneNumbers, contd: state.contd,
     drafts: state.drafts,          // saved drafts travel with the script (never exported)
-    blocks: blocks().map(b => ({ type: typeOf(b), text: getText(b) }))
+    structure: svDocData(),        // v1.47: beat assignments for the Structure view (never exported)
+    blocks: docBlocks()
   };
+}
+/** The script lines as data. Scene headings also carry their hidden id (v1.47), so Undo, drafts and files keep it. */
+function docBlocks() {
+  return blocks().map(b => {
+    const o = { type: typeOf(b), text: getText(b) };
+    if (o.type === 'scene' && b.dataset.sid) o.id = b.dataset.sid;
+    return o;
+  });
 }
 /** Replace the editor contents with a script object from getDoc(). */
 function loadDoc(doc) {
@@ -379,7 +395,9 @@ function loadDoc(doc) {
   Object.entries(doc.pageColors || {}).forEach(([n, c]) => { if (PAGE_COLORS[c] && c !== 'white') state.pageColors[n] = c; });
   ed.innerHTML = '';
   const list = (doc.blocks && doc.blocks.length) ? doc.blocks : [{ type: 'scene', text: '' }];
-  list.forEach(b => ed.appendChild(makeBlock(TYPES.includes(b.type) ? b.type : 'action', b.text)));
+  list.forEach(b => ed.appendChild(makeBlock(TYPES.includes(b.type) ? b.type : 'action', b.text, b.id)));
+  state.structure = readStructure(doc.structure);
+  svReset();
   applyLanguage();
   undoReset();
   refresh();
@@ -486,7 +504,7 @@ function changeType(type, b) {
 
 function handleEnter() {
   snapshotNow();
-  if (!isCollapsed()) { document.execCommand('delete'); normalize(); }
+  if (!isCollapsed()) { const m = svSelSpan(); document.execCommand('delete'); svAfterDelete(m); normalize(); }
   const b = currentBlock();
   if (!b) return;
   let t = typeOf(b);
@@ -634,7 +652,7 @@ ed.addEventListener('paste', e => {
   const text = (e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
   if (!text) return;
   snapshotNow();
-  if (!isCollapsed()) { document.execCommand('delete'); normalize(); }
+  if (!isCollapsed()) { const m = svSelSpan(); document.execCommand('delete'); svAfterDelete(m); normalize(); }
   const b = currentBlock();
   if (!b) return;
   const cur = getText(b), off = caretOffset(b);
@@ -660,7 +678,7 @@ ed.addEventListener('paste', e => {
 const hist = { stack: [], idx: -1, timer: null };
 function snapshotNow() {
   clearTimeout(hist.timer); hist.timer = null;
-  const json = JSON.stringify(getDoc().blocks);
+  const json = JSON.stringify(docBlocks());
   const caret = getCaretPos();
   const top = hist.stack[hist.idx];
   if (top && top.json === json) { top.caret = caret; return; }
@@ -673,7 +691,7 @@ function snapshotSoon() { clearTimeout(hist.timer); hist.timer = setTimeout(snap
 function undoReset() { hist.stack = []; hist.idx = -1; snapshotNow(); }
 function restore(entry) {
   ed.innerHTML = '';
-  JSON.parse(entry.json).forEach(b => ed.appendChild(makeBlock(b.type, b.text)));
+  JSON.parse(entry.json).forEach(b => ed.appendChild(makeBlock(b.type, b.text, b.id)));
   if (entry.caret) setCaretPos(entry.caret);
   changed(false, true);
 }
@@ -683,6 +701,8 @@ function redo() { if (hist.idx < hist.stack.length - 1) restore(hist.stack[++his
 /* ===================== PAGINATION ===================== */
 let pageOfBlock = [];
 let pageCount = 1;
+// v1.47: where each line starts, in pages from the top of page 1 (e.g. 2.5 = halfway down page 3), and the script's length
+let posOfBlock = [], scriptLen = 0;
 
 /** Work out where each page ends and push lines onto the next page. */
 function paginate() {
@@ -693,6 +713,7 @@ function paginate() {
   const space = t => NO_SPACE_BEFORE[t] ? 0 : lh;
   const breaks = new Array(bs.length).fill(0);
   pageOfBlock = new Array(bs.length);
+  posOfBlock = new Array(bs.length);
   let y = 0, page = 1;
   for (let i = 0; i < bs.length; i++) {
     const sp = y === 0 ? 0 : space(ts[i]);
@@ -704,7 +725,9 @@ function paginate() {
     if (y > 0 && y + need > PAGE.body) {
       breaks[i] = (PAGE.body - y) + PAGE.bottom + PAGE.gap + PAGE.top;
       page++; y = hs[i];
+      posOfBlock[i] = page - 1;
     } else {
+      posOfBlock[i] = page - 1 + (y + sp) / PAGE.body;
       y += sp + hs[i];
     }
     while (y > PAGE.body) { y -= PAGE.body; page++; }   // a single very long paragraph
@@ -715,6 +738,7 @@ function paginate() {
     if (b.style.marginTop !== want) b.style.marginTop = want;
   });
   pageCount = page;
+  scriptLen = Math.max(page - 1 + y / PAGE.body, 0);
   drawSheets(page);
 }
 
@@ -789,7 +813,7 @@ function changed(structural, fromHistory) {
 function refresh() {
   if (layoutQueued) return;
   layoutQueued = true;
-  requestAnimationFrame(() => { layoutQueued = false; markEmpty(); numberScenes(); markContd(); paginate(); updateCurrent(); updatePanel(); });
+  requestAnimationFrame(() => { layoutQueued = false; markEmpty(); numberScenes(); markContd(); paginate(); updateCurrent(); updatePanel(); svSync(); });
 }
 function markEmpty() {
   blocks().forEach(b => b.classList.toggle('is-empty', !getText(b)));
@@ -860,6 +884,7 @@ function applyLanguage() {
   pageSetupLabels();
   draftLabels();
   aiLabels();
+  svLabels();
   if (inPreview()) showPreviewWarn();
 }
 
@@ -1093,7 +1118,8 @@ function readDrafts(list) {
     id: String(d.id || 'd' + Date.now() + '-' + k), name: d.name, savedAt: String(d.savedAt || ''),
     doc: Object.assign({}, d.doc, {
       blocks: d.doc.blocks.filter(b => b && typeof b.text === 'string')
-        .map(b => ({ type: TYPES.includes(b.type) ? b.type : 'action', text: b.text }))
+        .map(b => okSid(b.id) ? { type: TYPES.includes(b.type) ? b.type : 'action', text: b.text, id: b.id }
+                              : { type: TYPES.includes(b.type) ? b.type : 'action', text: b.text })
     })
   }));
 }
@@ -1357,6 +1383,7 @@ function markCurrentScene() {
 function goToBlock(i, off) {
   const b = blocks()[i];
   if (!b) return;
+  if (svIsOpen()) svClose(true);           // v1.47: a jump from the Structure view (or the side panel) goes back to the script
   ed.focus();
   setCaret(b, off || 0);
   b.scrollIntoView({ block: 'center' });
@@ -1955,11 +1982,13 @@ function buildPrint() {
 }
 let titleBeforePrint = null;
 window.addEventListener('beforeprint', () => {
+  if (svIsOpen()) { svBeforePrint(); titleBeforePrint = document.title; document.title = fileBase() + ' - ' + svTx().btn; return; }   // v1.47
   if (!document.getElementById('printArea').children.length) buildPrint();   // Ctrl+P / browser menu
   titleBeforePrint = document.title;
   document.title = fileBase();                 // becomes the suggested PDF file name
 });
 window.addEventListener('afterprint', () => {
+  svAfterPrint();
   document.getElementById('printArea').innerHTML = '';
   if (titleBeforePrint) document.title = titleBeforePrint;
 });
@@ -1971,6 +2000,7 @@ function printNow() {
 const PDF_TIP_KEY = 'screenplay-editor.hidePdfSteps';
 const pdfDlg = document.getElementById('pdfDlg');
 function exportPdf() {
+  if (svIsOpen()) { svPrint(); return; }      // v1.47: in the Structure view, PDF prints the view
   // Safari ignores the paper size set by the page (@page size) and keeps the last one used in its print window,
   // so in Safari the paper-size steps are always shown (for A4 too: a print window left on Letter spills A4 pages)
   const L = tx(), paperName = state.paper === 'letter' ? L.paperLetter : L.paperA4;
@@ -2182,6 +2212,7 @@ function toToolbar() {
 }
 function fromToolbar() {
   const back = escBack;
+  if (svIsOpen() && !(back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]'))) { svFocus(); return; }
   if (back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]')) { back.el.focus(); return; }
   ed.focus();
   if (back && back.range && ed.contains(back.range.startContainer)) {
@@ -2635,7 +2666,10 @@ function aiAccept() {
   if (!found.same && !confirm(A.changedSince)) return;
   snapshotNow();                                         // the state before: one Undo returns here
   const first = found.els[0];
-  const made = ai.parsed.blocks.map(b => makeBlock(b.type, b.text));
+  // v1.47: rewritten scene headings keep the hidden ids of the ones they replace, in order (beat assignments stay)
+  const oldSids = found.els.filter(e => typeOf(e) === 'scene' && e.dataset.sid).map(e => e.dataset.sid);
+  let sk = 0;
+  const made = ai.parsed.blocks.map(b => makeBlock(b.type, b.text, b.type === 'scene' ? oldSids[sk++] : ''));
   made.forEach(nb => first.before(nb));
   found.els.forEach(e => e.remove());
   ai.pending = null; ai.parsed = null;
@@ -2702,6 +2736,509 @@ aiPanel.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); aiClose(); }
 });
 window.addEventListener('resize', () => { if (!aiPanel.hidden) fitPanel(); });
+
+/* ===================== STRUCTURE VIEW ===================== */
+// v1.47 (Structure_View_Feature.md): shows the script's scenes on a structural model, drawn by the editor itself
+// (no AI, no internet, no outside drawing code).
+//  - Timeline: Syd Field's Paradigm (acts 25% · 50% · 25%, plot points, pinches, midpoint), one mark per scene.
+//  - Beat board: the Master Prompt's 12 beats (default), its 10-beat short-film model, or Save the Cat (optional lens).
+//    The writer assigns scenes to beats by hand (drag, or the "Assign to beat" menu). Nothing is assigned automatically.
+// It never edits the script. Assignments are separate data (state.structure), linked to scene headings by their hidden
+// ids; they are saved in autosave, drafts and the .screenplay file and never exported. Positions come from the pages on
+// screen, so they are approximate.
+const SV_MODELS = {        // [English, Arabic]; Arabic names approved by Dr. Alardawi (11 Dec 2026)
+  '12': [['Opening image', 'الصورة الافتتاحية'], ['Theme', 'طرح الثيمة'], ['Setup', 'التمهيد'],
+         ['Inciting incident', 'الحدث المحفّز'], ['Debate', 'التردّد'], ['Entry into Act II', 'الدخول إلى الفصل الثاني'],
+         ['Developing conflict', 'تطوّر الصراع'], ['Midpoint / major turning point', 'نقطة المنتصف / نقطة التحوّل الكبرى'],
+         ['Escalation', 'التصعيد'], ['Low point', 'لحظة الانكسار'], ['Climax and resolution', 'الذروة والحل'],
+         ['Ending / final image', 'النهاية / الصورة الختامية']],
+  '10': [['Opening Image', 'الصورة الافتتاحية'], ['Setup', 'التمهيد'], ['Statement of Theme', 'طرح الثيمة'],
+         ['Inciting Incident', 'الحدث المحفّز'], ['Debate', 'التردّد'], ['Midpoint', 'نقطة المنتصف'],
+         ['Low Point', 'لحظة الانكسار'], ['Climax', 'الذروة'], ['Finale / Resolution', 'الخاتمة / الحل'],
+         ['Final Image', 'الصورة الختامية']],
+  stc:  [['Opening Image', 'الصورة الافتتاحية'], ['Theme Stated', 'التصريح بالثيمة'], ['Set-Up', 'الإعداد'],
+         ['Catalyst', 'المحفّز'], ['Debate', 'التردّد'], ['Break into Two', 'الانطلاق إلى الفصل الثاني'],
+         ['B Story', 'القصة الفرعية ب'], ['Fun and Games', 'وعد الفرضية'], ['Midpoint', 'نقطة المنتصف'],
+         ['Bad Guys Close In', 'اشتداد الخناق'], ['All Is Lost', 'ضاع كل شيء'], ['Dark Night of the Soul', 'ليلة الروح المظلمة'],
+         ['Break into Three', 'الانطلاق إلى الفصل الثالث'], ['Finale', 'الختام'], ['Final Image', 'الصورة الختامية']]
+};
+const SV_MODEL_IDS = ['12', '10', 'stc'];
+const SV_ACTS = [{ w: 25, n: ['Act I — Setup', 'الفصل الأول — البداية'] },
+                 { w: 50, n: ['Act II — Confrontation', 'الفصل الثاني — المواجهة'] },
+                 { w: 25, n: ['Act III — Resolution', 'الفصل الثالث — الحل'] }];
+// Guide marks: plot points, midpoint (Supplementary Reference §2.6); pinch positions ≈37% / ≈62% from the feature spec
+const SV_GUIDES = [{ at: 0.25, n: ['Plot Point I', 'نقطة الحبكة الأولى'] }, { at: 0.37, n: ['Pinch I', 'نقطة الضغط الأولى'] },
+                   { at: 0.50, n: ['Midpoint', 'نقطة المنتصف'] }, { at: 0.62, n: ['Pinch II', 'نقطة الضغط الثانية'] },
+                   { at: 0.75, n: ['Plot Point II', 'نقطة الحبكة الثانية'] }];
+const SV_T = {
+  en: {
+    btn: 'Structure', tip: 'Structure view: see the scenes on a timeline or a beat board (the script never changes)',
+    title: 'Structure', back: 'Back to script', timeline: 'Timeline', board: 'Beat board', model: 'Model',
+    models: { '12': '12 beats (default)', '10': '10 beats (short film)', stc: 'Save the Cat (15 beats) — optional lens' },
+    print: 'Print this view', tipPrint: 'Print this view, or save it as a PDF in the print window',
+    tlNote: (p, min) => `${p} page${p === 1 ? '' : 's'} · ${min} (approximate). Scene positions are estimates from the pages on screen. For short films, the proportions matter, not the page numbers.`,
+    bdNote: 'Drag a scene onto a beat, or use “Assign to beat”. A scene can belong to more than one beat, and a beat can hold several scenes. The script itself never changes.',
+    noScenes: 'No scene headings yet. Add scene headings to the script to see them here.',
+    guidesHd: 'Guide marks (Syd Field’s Paradigm)', guidesNote: 'Guidelines, not rules. Is the nearest scene really a turning point?',
+    nearest: 'Nearest scene', scenesHd: 'Scenes on the timeline', colScene: 'Scene', colPage: 'Page', colPos: 'Position', colAct: 'Act',
+    acts: ['I', 'II', 'III'], scenes: 'Scenes', assign: 'Assign to beat', empty: 'No scene yet', beatsTag: 'Beats',
+    sceneTip: (n, t, p, pct) => `Scene ${n}: ${t} — page ${p}, ${pct}%`,
+    remove: (n, b) => `Remove scene ${n} from “${b}”`,
+    added: (n, b) => `Scene ${n} added to “${b}”.`, removed: (n, b) => `Scene ${n} removed from “${b}”.`,
+    printHead: (t, d) => `${t} — ${d}`, untitled: 'Untitled script', dragTip: 'Drag onto a beat, or use Assign to beat'
+  },
+  ar: {
+    btn: 'البنية', tip: 'عرض البنية: المشاهد على خط زمني أو لوحة نقاط درامية (النص لا يتغير أبداً)',
+    title: 'البنية', back: 'العودة إلى النص', timeline: 'الخط الزمني', board: 'لوحة النقاط الدرامية', model: 'النموذج',
+    models: { '12': '12 نقطة (الافتراضي)', '10': '10 نقاط (فيلم قصير)', stc: 'نموذج بليك سنايدر «أنقذ القطة» (15 نقطة) — عدسة اختيارية' },
+    print: 'طباعة هذا العرض', tipPrint: 'طباعة هذا العرض، أو حفظه PDF من نافذة الطباعة',
+    tlNote: (p, min) => `${p === 1 ? 'صفحة واحدة' : (p === 2 ? 'صفحتان' : p + ' صفحات')} · ${min} (تقديري). مواضع المشاهد تقديرية من الصفحات على الشاشة. في الأفلام القصيرة تهمّ النِّسَب لا أرقام الصفحات.`,
+    bdNote: 'اسحب المشهد إلى نقطة درامية، أو استخدم «تعيين إلى نقطة». يمكن أن ينتمي المشهد إلى أكثر من نقطة، وأن تضم النقطة عدة مشاهد. النص نفسه لا يتغير أبداً.',
+    noScenes: 'لا توجد عناوين مشاهد بعد. أضف عناوين المشاهد في النص لتظهر هنا.',
+    guidesHd: 'العلامات الإرشادية (نموذج سيد فيلد)', guidesNote: 'إرشادات تقريبية، لا قواعد. هل أقرب مشهد هو فعلاً نقطة تحوّل؟',
+    nearest: 'أقرب مشهد', scenesHd: 'المشاهد على الخط الزمني', colScene: 'المشهد', colPage: 'الصفحة', colPos: 'الموضع', colAct: 'الفصل',
+    acts: ['الأول', 'الثاني', 'الثالث'], scenes: 'المشاهد', assign: 'تعيين إلى نقطة', empty: 'لا مشهد بعد', beatsTag: 'النقاط',
+    sceneTip: (n, t, p, pct) => `المشهد ${n}: ${t} — صفحة ${p}، ${pct}%`,
+    remove: (n, b) => `إزالة المشهد ${n} من «${b}»`,
+    added: (n, b) => `أُضيف المشهد ${n} إلى «${b}».`, removed: (n, b) => `أُزيل المشهد ${n} من «${b}».`,
+    printHead: (t, d) => `${t} — ${d}`, untitled: 'نص بلا عنوان', dragTip: 'اسحبه إلى نقطة درامية، أو استخدم تعيين إلى نقطة'
+  }
+};
+const svTx = () => SV_T[state.lang];
+/** A beat or label name: English only in English; Arabic with the English in brackets in Arabic, e.g. «المحفّز (Catalyst)». */
+function svName(n) { return state.lang === 'ar' ? `${esc(n[1])} <bdi dir="ltr">(${esc(n[0])})</bdi>` : esc(n[0]); }
+function svPlain(n) { return state.lang === 'ar' ? `${n[1]} (${n[0]})` : n[0]; }
+
+/** Structure data from a saved script, checked so a damaged or edited file cannot break the editor. Old files: empty. */
+function readStructure(s) {
+  const out = { mode: 'timeline', model: '12', assign: { '12': {}, '10': {}, stc: {} } };
+  if (!s || typeof s !== 'object') return out;
+  if (s.mode === 'board') out.mode = 'board';
+  if (SV_MODEL_IDS.includes(s.model)) out.model = s.model;
+  SV_MODEL_IDS.forEach(m => {
+    const a = s.assign && s.assign[m];
+    if (!a || typeof a !== 'object') return;
+    Object.keys(a).forEach(k => {
+      const n = +k;
+      if (!(Number.isInteger(n) && n >= 1 && n <= SV_MODELS[m].length) || !Array.isArray(a[k])) return;
+      const ids = [...new Set(a[k].map(okSid).filter(Boolean))];
+      if (ids.length) out.assign[m][n] = ids;
+    });
+  });
+  return out;
+}
+/** What is saved: assignments of scenes that still exist (a deleted scene's assignments are dropped). */
+function svDocData() {
+  const S = state.structure || readStructure(null);
+  const live = new Set(blocks().filter(b => typeOf(b) === 'scene' && b.dataset.sid).map(b => b.dataset.sid));
+  const assign = {};
+  SV_MODEL_IDS.forEach(m => {
+    const a = {};
+    Object.keys(S.assign[m]).forEach(k => { const ids = S.assign[m][k].filter(id => live.has(id)); if (ids.length) a[k] = ids; });
+    assign[m] = a;
+  });
+  return { mode: S.mode, model: S.model, assign };
+}
+
+/* --- keeping scene ids steady while the script is edited --- */
+// The editor has no "move scene" command: a scene is moved by cutting and pasting, which makes a new heading line.
+// While the page is open, the last text of every scene id is remembered. When a new heading appears whose text matches
+// a scene that has disappeared, it takes back that scene's id (and so its beat assignments).
+let sidText = Object.create(null);
+function svReset() { sidText = Object.create(null); svKey = ''; }
+// When the browser deletes a selection over several lines, it keeps the FIRST line's element and moves the rest of the
+// last line into it. If the selection began at the very start of a line, that element really holds the last line now,
+// so it takes the last line's scene id (otherwise a scene's beats would pass to the next scene).
+function svSelSpan() {
+  const s = getSelection();
+  if (!s.rangeCount || s.isCollapsed) return null;
+  const r = s.getRangeAt(0);
+  const blk = n => { while (n && n.parentNode !== ed) n = n.parentNode; return n && n.parentNode === ed ? n : null; };
+  const a = r.startContainer === ed ? ed.children[r.startOffset] : blk(r.startContainer);
+  const z = r.endContainer === ed ? ed.children[r.endOffset - 1] : blk(r.endContainer);
+  if (!a || !z || a === z) return null;
+  let atStart = true;
+  try { const pre = document.createRange(); pre.selectNodeContents(a); pre.setEnd(r.startContainer, r.startOffset); atStart = !pre.toString().length; } catch { /* keep true */ }
+  return { a, z, atStart, zSid: typeOf(z) === 'scene' ? (z.dataset.sid || '') : '' };
+}
+function svAfterDelete(m) {
+  if (!m || m.a.parentNode !== ed || m.z.parentNode === ed || !m.atStart) return;
+  if (m.zSid) m.a.dataset.sid = m.zSid;
+  else if (typeOf(m.a) === 'scene') m.a.dataset.sid = newSid();
+}
+let svPend = null;
+ed.addEventListener('beforeinput', e => {
+  svPend = (e.inputType.startsWith('delete') || e.inputType.startsWith('insertText') || e.inputType === 'insertReplacementText') ? svSelSpan() : null;
+});
+ed.addEventListener('input', () => { if (svPend) { svAfterDelete(svPend); svPend = null; } });
+function svSync() {
+  const seen = new Set(), live = [];
+  let fixed = false;
+  blocks().forEach(b => {
+    if (typeOf(b) !== 'scene') return;
+    let id = b.dataset.sid;
+    if (!id || seen.has(id)) { id = b.dataset.sid = newSid(); fixed = true; }    // missing or doubled id
+    seen.add(id);
+    live.push({ b, id, text: getText(b).trim() });
+  });
+  live.forEach(sc => {
+    const old = sidText[sc.id];
+    if (!sc.text || old === sc.text) return;
+    if (old !== undefined && old !== '') return;              // a known heading being edited keeps its id
+    const orphan = Object.keys(sidText).find(o => !seen.has(o) && sidText[o] === sc.text);
+    if (!orphan) return;
+    seen.delete(sc.id); seen.add(orphan);
+    sc.b.dataset.sid = sc.id = orphan; fixed = true;
+  });
+  live.forEach(sc => { sidText[sc.id] = sc.text; });
+  if (fixed) svFixUndoTop();
+  if (svIsOpen()) svRender();
+}
+/** After an id was repaired, the last Undo step holds the same text with the old id: update it, so Undo has no empty step. */
+function svFixUndoTop() {
+  if (hist.timer) return;
+  const top = hist.stack[hist.idx];
+  if (!top) return;
+  const now = JSON.stringify(docBlocks());
+  const plain = j => JSON.stringify(JSON.parse(j).map(b => [b.type, b.text]));
+  if (plain(top.json) === plain(now)) top.json = now;
+}
+
+/* --- the view --- */
+const svEl = document.getElementById('structView');
+const btnStructure = document.getElementById('btnStructure');
+const svMenu = document.createElement('div');          // the "Assign to beat" menu, shared by all scene cards
+svMenu.className = 'sv-menu'; svMenu.id = 'svMenu'; svMenu.setAttribute('role', 'menu'); svMenu.hidden = true;
+svEl.appendChild(svMenu);
+let svKey = '', svBack = null, svMenuFor = '';
+function svIsOpen() { return !svEl.hidden; }
+function svFocus() { document.getElementById('svTitle').focus({ preventScroll: true }); }
+
+function svOpen() {
+  if (svIsOpen()) return;
+  svBack = { y: window.scrollY, pos: lastPos };
+  svEl.hidden = false;
+  document.body.classList.add('sv-open');
+  btnStructure.classList.add('on'); btnStructure.setAttribute('aria-pressed', 'true');
+  paginate();                                    // fresh positions (the pages stay in place, out of sight)
+  svRender(true);
+  window.scrollTo(0, 0);
+  svFocus();
+}
+/** Back to the script. jumping=true: the caller puts the cursor on a scene itself. */
+function svClose(jumping) {
+  if (!svIsOpen()) return;
+  svCloseMenu(false);
+  svEl.hidden = true;
+  document.body.classList.remove('sv-open');
+  btnStructure.classList.remove('on'); btnStructure.setAttribute('aria-pressed', 'false');
+  refresh();
+  if (jumping) return;
+  const back = svBack;
+  ed.focus({ preventScroll: true });
+  if (back && back.pos) { setCaretPos(back.pos); lastPos = back.pos; }
+  window.scrollTo(0, back ? back.y : 0);
+}
+btnStructure.onclick = () => svIsOpen() ? svClose() : svOpen();
+
+/** The scenes in script order, with number, page and position (0 to 1) in the script. */
+function svScenes() {
+  const out = [], len = scriptLen > 0 ? scriptLen : 1;
+  let k = 0;
+  blocks().forEach((b, i) => {
+    if (typeOf(b) !== 'scene') return;
+    k++;
+    const pos = Math.min(Math.max((posOfBlock[i] || 0) / len, 0), 1);
+    out.push({ i, id: b.dataset.sid, text: getText(b).trim(), num: state.sceneNumbers ? (b.dataset.num || String(k)) : String(k),
+               page: pageOfBlock[i] || 1, pos, pct: Math.round(pos * 100) });
+  });
+  return out;
+}
+function svSceneHtml(s) {
+  const t = s.text || tx().untitled;
+  return `<span class="sv-num">${esc(s.num)}.</span><span class="sv-st${textDir(t) === 'rtl' ? ' ar' : ''}" dir="auto">${esc(t)}</span>` +
+         `<span class="sv-pg">${tx().pageShort(s.page)}</span>`;
+}
+/** A percentage kept left to right inside Arabic text (≈25%, not %25≈). */
+const svPct = (n, approx) => `<bdi dir="ltr">${approx ? '≈' : ''}${n}%</bdi>`;
+function svActOf(pos) { return pos < 0.25 ? 0 : pos < 0.75 ? 1 : 2; }
+
+function svTimelineHtml(sc) {
+  const L = svTx(), W = Math.max(document.getElementById('svTimeline').clientWidth, 680);
+  const lab = (g, k) => `<div class="tl-lab" style="inset-inline-start:${g.at * 100}%">${svName(g.n)} <small>${svPct(Math.round(g.at * 100), true)}</small></div>`;
+  const top = SV_GUIDES.filter((g, k) => k % 2 === 0).map(lab).join('');
+  const low = SV_GUIDES.filter((g, k) => k % 2 === 1).map(lab).join('');
+  const lines = SV_GUIDES.map(g => `<div class="tl-gl" style="inset-inline-start:${g.at * 100}%"></div>`).join('');
+  const acts = SV_ACTS.map((a, k) => `<div class="tl-act a${k + 1}" style="flex:${a.w} 1 0"><span>${svName(a.n)}</span></div>`).join('');
+  const rows = [];                                  // scene numbers in up to 3 rows so they do not overlap
+  const marks = sc.map(s => {
+    const x = s.pos * W;
+    let r = rows.findIndex(last => x - last >= 22);
+    if (r === -1 && rows.length < 3) r = rows.length;
+    if (r !== -1) rows[r] = x;
+    const tip = L.sceneTip(s.num, s.text || tx().untitled, s.page, s.pct);
+    return `<button type="button" class="tl-mark" style="inset-inline-start:${s.pos * 100}%" data-go="${s.id}" aria-label="${esc(tip)}" data-tip="${esc(tip)}">` +
+           (r === -1 ? '' : `<span class="tl-n r${r}">${esc(s.num)}</span>`) + `</button>`;
+  }).join('');
+  const nearest = g => sc.reduce((best, s) => !best || Math.abs(s.pos - g.at) < Math.abs(best.pos - g.at) ? s : best, null);
+  const guides = SV_GUIDES.map(g => {
+    const s = nearest(g);
+    return `<li><b>${svName(g.n)}</b> <span class="sv-muted">${svPct(Math.round(g.at * 100), true)}</span>` +
+      `<div class="tl-near"><span class="sv-muted">${L.nearest}:</span> <button type="button" class="sv-go" data-go="${s.id}">${svSceneHtml(s)}</button>` +
+      ` <span class="sv-muted">${svPct(s.pct)}</span></div></li>`;
+  }).join('');
+  const table = sc.map(s => `<tr><td><button type="button" class="sv-go" data-go="${s.id}">${svSceneHtml(s)}</button></td>` +
+    `<td>${s.page}</td><td>${svPct(s.pct)}</td><td>${L.acts[svActOf(s.pos)]}</td></tr>`).join('');
+  return `<div class="tl-scroll"><div class="tl">
+      <div class="tl-labels top">${top}</div>
+      <div class="tl-band"><div class="tl-acts">${acts}</div><div class="tl-lane">${marks}</div>${lines}</div>
+      <div class="tl-labels low">${low}</div>
+    </div></div>
+    <h3 class="sv-h3">${L.guidesHd}</h3>
+    <p class="sv-muted sv-q">${L.guidesNote}</p>
+    <ol class="tl-guides">${guides}</ol>
+    <h3 class="sv-h3">${L.scenesHd} <span class="sv-muted">(${sc.length})</span></h3>
+    <table class="tl-table"><thead><tr><th>${L.colScene}</th><th>${L.colPage}</th><th>${L.colPos}</th><th>${L.colAct}</th></tr></thead>
+    <tbody>${table}</tbody></table>`;
+}
+
+function svBoardHtml(sc) {
+  const L = svTx(), m = state.structure.model, beats = SV_MODELS[m], A = state.structure.assign[m];
+  const byId = new Map(sc.map(s => [s.id, s]));
+  const strip = sc.map(s => {
+    const tags = beats.map((b, k) => k + 1).filter(n => (A[n] || []).includes(s.id));
+    return `<li class="bd-scene" draggable="true" data-sid="${s.id}" title="${esc(L.dragTip)}">
+      <button type="button" class="sv-go" data-go="${s.id}">${svSceneHtml(s)}</button>
+      <div class="bd-foot"><span class="bd-tags">${tags.length ? `${L.beatsTag}: ${tags.join(state.lang === 'ar' ? '، ' : ', ')}` : ''}</span>
+      <button type="button" class="bd-assign" data-assign="${s.id}" aria-haspopup="menu" aria-expanded="false" aria-controls="svMenu">${L.assign} ▾</button></div></li>`;
+  }).join('');
+  const cards = beats.map((b, k) => {
+    const n = k + 1, ids = (A[n] || []).filter(id => byId.has(id)).sort((x, y) => byId.get(x).i - byId.get(y).i);
+    const chips = ids.map(id => { const s = byId.get(id);
+      return `<li class="bd-chip" draggable="true" data-sid="${id}"><button type="button" class="sv-go" data-go="${id}">${svSceneHtml(s)}</button>` +
+        `<button type="button" class="bd-x" data-un="${id}" data-n="${n}" aria-label="${esc(L.remove(s.num, svPlain(b)))}" title="${esc(L.remove(s.num, svPlain(b)))}">&times;</button></li>`; }).join('');
+    return `<li class="bd-beat${ids.length ? '' : ' is-empty'}" data-beat="${n}">
+      <div class="bd-bh"><span class="bd-bn">${n}</span><span class="bd-name">${svName(b)}</span></div>
+      ${ids.length ? `<ul class="bd-in">${chips}</ul>` : `<p class="bd-empty">${L.empty}</p>`}</li>`;
+  }).join('');
+  return `<div class="bd"><section class="bd-scenes"><h3 class="sv-h3">${L.scenes} <span class="sv-muted">(${sc.length})</span></h3>
+    <ol class="bd-list">${strip}</ol></section>
+    <ol class="bd-beats">${cards}</ol></div>`;
+}
+
+/** Draw the view again when something it shows has changed (force: always). */
+function svRender(force) {
+  if (!svIsOpen()) return;
+  const S = state.structure, L = svTx(), sc = svScenes();
+  const empty = !sc.length || blocks().every(b => !getText(b).trim());
+  const key = JSON.stringify([state.lang, S.mode, S.model, S.assign[S.model], pageCount, empty,
+    sc.map(s => [s.id, s.text, s.num, s.page, s.pct])]);
+  if (!force && key === svKey) return;
+  svKey = key;
+  const board = S.mode === 'board';
+  document.getElementById('svModeTl').setAttribute('aria-pressed', board ? 'false' : 'true');
+  document.getElementById('svModeBd').setAttribute('aria-pressed', board ? 'true' : 'false');
+  document.getElementById('svModelWrap').hidden = !board;
+  document.getElementById('svModel').value = S.model;
+  const note = document.getElementById('svNote');
+  note.textContent = board ? L.bdNote : L.tlNote(pageCount, tx().minutes(pageCount));
+  note.classList.toggle('is-board', board);           // the drag tip is not printed
+  const tl = document.getElementById('svTimeline'), bd = document.getElementById('svBoard');
+  tl.hidden = board; bd.hidden = !board;
+  const host = board ? bd : tl;
+  // keep the keyboard focus on the same control after redrawing
+  const a = document.activeElement, keep = a && host.contains(a) ?
+    ['data-go', 'data-assign', 'data-un'].map(k => a.getAttribute(k) ? `[${k}="${a.getAttribute(k)}"]` + (k === 'data-un' ? `[data-n="${a.dataset.n}"]` : '') : '').find(Boolean) : '';
+  const within = keep && a.closest('[data-beat]') ? `[data-beat="${a.closest('[data-beat]').dataset.beat}"] ` : (keep && a.closest('.bd-scenes') ? '.bd-scenes ' : '');
+  host.innerHTML = empty ? `<p class="sv-empty">${L.noScenes}</p>` : (board ? svBoardHtml(sc) : svTimelineHtml(sc));
+  (board ? tl : bd).innerHTML = '';
+  if (keep) { const el = host.querySelector(within + keep) || host.querySelector(keep); if (el) el.focus({ preventScroll: true }); }
+  if (!svMenu.hidden && svMenuFor) svFillMenu();
+}
+
+function svLabels() {
+  const L = svTx();
+  btnStructure.textContent = L.btn; btnStructure.title = L.tip;
+  document.getElementById('svTitle').textContent = L.title;
+  document.getElementById('svBack').textContent = (state.lang === 'ar' ? '→ ' : '← ') + L.back;
+  document.getElementById('svModeTl').textContent = L.timeline;
+  document.getElementById('svModeBd').textContent = L.board;
+  document.getElementById('svSwitch').setAttribute('aria-label', L.title);
+  document.getElementById('svModelLbl').textContent = L.model;
+  document.getElementById('svModel').innerHTML = SV_MODEL_IDS.map(m => `<option value="${m}">${esc(L.models[m])}</option>`).join('');
+  if (state.structure) document.getElementById('svModel').value = state.structure.model;
+  document.getElementById('svPrint').textContent = L.print;
+  document.getElementById('svPrint').title = L.tipPrint;
+  svMenu.setAttribute('aria-label', L.assign);
+  svKey = '';
+  if (svIsOpen()) svRender(true);
+}
+
+/* --- assigning scenes to beats --- */
+function svSceneNum(id) { const s = svScenes().find(x => x.id === id); return s ? s.num : ''; }
+function svAnnounce(t) { const el = document.getElementById('svLive'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
+function svAssign(id, n, model) {
+  const m = model || state.structure.model, A = state.structure.assign[m];
+  if (!SV_MODELS[m][n - 1] || !okSid(id)) return;
+  const list = A[n] || (A[n] = []);
+  if (list.includes(id)) return;
+  list.push(id);
+  saveSoon(); svRender(true);
+  svAnnounce(svTx().added(svSceneNum(id), svPlain(SV_MODELS[m][n - 1])));
+}
+function svUnassign(id, n, model) {
+  const m = model || state.structure.model, A = state.structure.assign[m];
+  if (!A[n] || !A[n].includes(id)) return;
+  A[n] = A[n].filter(x => x !== id);
+  if (!A[n].length) delete A[n];
+  saveSoon(); svRender(true);
+  svAnnounce(svTx().removed(svSceneNum(id), svPlain(SV_MODELS[m][n - 1])));
+}
+function svGo(id) {
+  const i = blocks().findIndex(b => typeOf(b) === 'scene' && b.dataset.sid === id);
+  if (i !== -1) goToBlock(i);
+}
+
+/* "Assign to beat" menu: one tick box per beat. Arrow keys move, Enter or Space ticks, Esc closes. */
+function svFillMenu() {
+  const m = state.structure.model, A = state.structure.assign[m];
+  svMenu.innerHTML = SV_MODELS[m].map((b, k) => {
+    const on = (A[k + 1] || []).includes(svMenuFor);
+    return `<button type="button" role="menuitemcheckbox" aria-checked="${on}" data-n="${k + 1}"><span class="sv-tick" aria-hidden="true">${on ? '✓' : ''}</span><span class="bd-bn">${k + 1}</span> <span>${svName(b)}</span></button>`;
+  }).join('');
+}
+function svOpenMenu(id, trigger) {
+  svMenuFor = id;
+  svFillMenu();
+  svMenu.hidden = false;
+  const r = trigger.getBoundingClientRect(), box = svEl.getBoundingClientRect();
+  svMenu.style.top = (r.bottom - box.top + 4) + 'px';
+  if (state.lang === 'ar') { svMenu.style.right = Math.max(box.right - r.right, 0) + 'px'; svMenu.style.left = 'auto'; }
+  else { svMenu.style.left = Math.max(Math.min(r.left - box.left, box.width - 330), 0) + 'px'; svMenu.style.right = 'auto'; }
+  trigger.setAttribute('aria-expanded', 'true');
+  svMenu.querySelector('button').focus();
+}
+function svCloseMenu(focusBack) {
+  if (svMenu.hidden) return;
+  svMenu.hidden = true;
+  const id = svMenuFor; svMenuFor = '';
+  const t = svEl.querySelector(`.bd-scenes [data-assign="${id}"]`);
+  if (t) { t.setAttribute('aria-expanded', 'false'); if (focusBack) t.focus(); }
+}
+svMenu.addEventListener('click', e => {
+  const item = e.target.closest('[data-n]');
+  if (!item || !svMenuFor) return;
+  const n = +item.dataset.n, on = item.getAttribute('aria-checked') === 'true';
+  if (on) svUnassign(svMenuFor, n); else svAssign(svMenuFor, n);
+  svFillMenu();
+  const again = svMenu.querySelector(`[data-n="${n}"]`); if (again) again.focus();
+});
+svMenu.addEventListener('keydown', e => {
+  const items = [...svMenu.querySelectorAll('button')], k = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); svCloseMenu(true); }
+  else if (e.key === 'Tab') { e.preventDefault(); svCloseMenu(true); }
+});
+document.addEventListener('mousedown', e => {
+  if (!svMenu.hidden && !svMenu.contains(e.target) && !e.target.closest('[data-assign]')) svCloseMenu(false);
+});
+
+svEl.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t || svMenu.contains(t)) return;
+  if (t.dataset.go) { svGo(t.dataset.go); return; }
+  if (t.dataset.assign) {
+    const same = !svMenu.hidden && svMenuFor === t.dataset.assign;
+    svCloseMenu(false);
+    if (!same) svOpenMenu(t.dataset.assign, t);
+    return;
+  }
+  if (t.dataset.un) { svUnassign(t.dataset.un, +t.dataset.n); return; }
+});
+svEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && svMenu.hidden) { e.preventDefault(); svClose(); }
+});
+document.getElementById('svBack').onclick = () => svClose();
+document.getElementById('svModeTl').onclick = () => { state.structure.mode = 'timeline'; saveSoon(); svRender(true); };
+document.getElementById('svModeBd').onclick = () => { state.structure.mode = 'board'; saveSoon(); svRender(true); };
+document.getElementById('svModel').onchange = e => {
+  if (SV_MODEL_IDS.includes(e.target.value)) { state.structure.model = e.target.value; svCloseMenu(false); saveSoon(); svRender(true); }
+};
+window.addEventListener('resize', () => { if (svIsOpen() && state.structure.mode === 'timeline') { svKey = ''; svRender(); } });
+
+/* drag and drop: a scene card (or a scene already in a beat) onto a beat card */
+const SV_DRAG = 'text/plain';
+svEl.addEventListener('dragstart', e => {
+  const card = e.target.closest && e.target.closest('[data-sid][draggable]');
+  if (!card) return;
+  e.dataTransfer.setData(SV_DRAG, 'sv-scene:' + card.dataset.sid);   // Safari needs data set to start a drag
+  e.dataTransfer.effectAllowed = 'copy';
+  card.classList.add('dragging');
+});
+svEl.addEventListener('dragend', e => { const c = e.target.closest && e.target.closest('[data-sid]'); if (c) c.classList.remove('dragging');
+  svEl.querySelectorAll('.bd-beat.over').forEach(x => x.classList.remove('over')); });
+svEl.addEventListener('dragover', e => {
+  const beat = e.target.closest && e.target.closest('.bd-beat');
+  if (!beat) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  svEl.querySelectorAll('.bd-beat.over').forEach(x => { if (x !== beat) x.classList.remove('over'); });
+  beat.classList.add('over');
+});
+svEl.addEventListener('dragleave', e => {
+  const beat = e.target.closest && e.target.closest('.bd-beat');
+  if (beat && !beat.contains(e.relatedTarget)) beat.classList.remove('over');
+});
+svEl.addEventListener('drop', e => {
+  const beat = e.target.closest && e.target.closest('.bd-beat');
+  if (!beat) return;
+  e.preventDefault();
+  beat.classList.remove('over');
+  const d = e.dataTransfer.getData(SV_DRAG) || '';
+  if (d.startsWith('sv-scene:')) svAssign(d.slice(9), +beat.dataset.beat);
+});
+
+/* --- printing the view (Print this view, the PDF button or Cmd/Ctrl+P while the view is open) --- */
+let svPageCss = null;
+function svBeforePrint() {
+  const L = svTx(), S = state.structure;
+  const d = fmtDate(new Date().toISOString(), false);
+  // each part isolated, so English words in brackets stay in place in Arabic (Safari test, 12 Dec)
+  const what = S.mode === 'board' ? `<bdi>${esc(L.board)}</bdi> · <bdi>${esc(L.models[S.model])}</bdi>`
+    : `<bdi>${esc(L.timeline)}</bdi> · <bdi>${svName(['Syd Field’s Paradigm', 'نموذج سيد فيلد'])}</bdi>`;
+  document.getElementById('svPrintHead').innerHTML =
+    `<h1>${esc(state.title || L.untitled)}</h1><p>${esc(L.title)}: ${what} · <bdi>${esc(d)}</bdi></p>`;
+  if (svPageCss === null) svPageCss = pageSizeStyle.textContent;
+  pageSizeStyle.textContent = '@media print { @page { size: auto; margin: 14mm; } }';
+}
+function svAfterPrint() {
+  if (svPageCss !== null) { pageSizeStyle.textContent = svPageCss; svPageCss = null; }
+}
+function svPrint() {
+  svCloseMenu(false);
+  const go = () => { svBeforePrint(); window.print(); };
+  if (document.fonts) document.fonts.ready.then(go); else go();
+}
+document.getElementById('svPrint').onclick = svPrint;
+
+HELP.en += `<h2>Structure view</h2>
+  <p>Click <b>Structure</b> in the toolbar to see your scenes on a structural model. The view never changes the script: it only reads the scene headings and where they fall on the pages. Click <b>Back to script</b> (or press <kbd>Esc</kbd>) to return; click any scene to jump to it in the script.</p>
+  <table>
+   <tr><td><b>Timeline</b></td><td>Syd Field’s Paradigm: the script as a bar in three acts (25% · 50% · 25%), with a mark for each scene where it starts. Guide marks show Plot Point I (≈25%), Pinch I (≈37%), Midpoint (50%), Pinch II (≈62%) and Plot Point II (≈75%), with the nearest scene to each. They are guidelines, not rules. Positions are approximate; for short films, the proportions matter, not the page numbers.</td></tr>
+   <tr><td><b>Beat board</b></td><td>One card per beat: the 12-beat sheet (default), the 10-beat model for short films, or Save the Cat (an optional lens). Drag a scene onto a beat, or use <b>Assign to beat</b> on the scene. A scene can be in several beats; click × to take it out. Nothing is assigned automatically: you decide which scene is which beat. Each model keeps its own assignments.</td></tr>
+   <tr><td><b>Print this view</b></td><td>Prints the timeline or the beat board with the title and date; choose <b>Save as PDF</b> in the print window to keep it for a class.</td></tr>
+  </table>
+  <p>Beat assignments are saved with the script (this browser, drafts and the <i>.screenplay</i> file). They are never included in the PDF, Word or text exports of the script. The board is a writing and teaching aid; it does not replace the Stage 4 beat sheet.</p>`;
+HELP.ar += `<h2>عرض البنية</h2>
+  <p>اضغط <b>البنية</b> في شريط الأدوات لترى مشاهدك على نموذج بنائي. هذا العرض لا يغيّر النص أبداً: يقرأ فقط عناوين المشاهد ومواضعها في الصفحات. اضغط <b>العودة إلى النص</b> (أو <kbd>Esc</kbd>) للرجوع، وانقر أي مشهد للانتقال إليه في النص.</p>
+  <table>
+   <tr><td><b>الخط الزمني</b></td><td>نموذج سيد فيلد: النص كشريط من ثلاثة فصول (25% · 50% · 25%) وعلامة لكل مشهد حيث يبدأ. تُظهر العلامات الإرشادية نقطة الحبكة الأولى (≈25%) ونقطة الضغط الأولى (≈37%) ونقطة المنتصف (50%) ونقطة الضغط الثانية (≈62%) ونقطة الحبكة الثانية (≈75%)، مع أقرب مشهد لكل منها. هي إرشادات تقريبية لا قواعد. المواضع تقديرية، وفي الأفلام القصيرة تهمّ النِّسَب لا أرقام الصفحات.</td></tr>
+   <tr><td><b>لوحة النقاط الدرامية</b></td><td>بطاقة لكل نقطة درامية: ورقة النقاط الاثنتي عشرة (الافتراضية)، أو نموذج النقاط العشر للأفلام القصيرة، أو نموذج «أنقذ القطة» (عدسة اختيارية). اسحب المشهد إلى النقطة، أو استخدم <b>تعيين إلى نقطة</b> في بطاقة المشهد. يمكن أن يكون المشهد في عدة نقاط؛ اضغط × لإزالته. لا يُعيَّن شيء تلقائياً: أنت من يقرر أي مشهد لأي نقطة. لكل نموذج تعييناته الخاصة.</td></tr>
+   <tr><td><b>طباعة هذا العرض</b></td><td>يطبع الخط الزمني أو لوحة النقاط مع العنوان والتاريخ؛ اختر <b>حفظ بتنسيق PDF</b> في نافذة الطباعة للاحتفاظ به للمحاضرة.</td></tr>
+  </table>
+  <p>تُحفظ التعيينات مع النص (في هذا المتصفح وفي المسودات وفي ملف <i>.screenplay</i>)، ولا تدخل أبداً في تصدير النص إلى PDF أو Word أو النص العادي. اللوحة أداة للكتابة والتدريس، ولا تحل محل ورقة النقاط الدرامية في المرحلة الرابعة.</p>`;
 
 /* ===================== START ===================== */
 const saved = loadSaved();

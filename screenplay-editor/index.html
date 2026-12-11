@@ -127,7 +127,7 @@
 <!-- Font Awesome (icons) -->
 <link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css"></noscript>
-<link rel="stylesheet" href="screenplay-editor.css?v=1.46">
+<link rel="stylesheet" href="screenplay-editor.css?v=1.47">
 </head>
 <body>
 <h1 class="sr-only">Screenplay Editor – Dr. Merfat Alardawi</h1>
@@ -200,6 +200,7 @@
   <button type="button" id="btnDrafts">Drafts</button>
   <button type="button" id="btnTitlePage" data-ui="titlePage" aria-pressed="true">Title page</button>
   <button type="button" id="btnPanel" data-ui="panel" aria-pressed="false" aria-controls="sidePanel">Scenes</button>
+  <button type="button" id="btnStructure" aria-pressed="false" aria-controls="structView">Structure</button>
   <button type="button" id="btnHelp" data-ui="help">Help</button>
   <input type="file" id="fileInput" accept=".screenplay,.json,.txt,.fountain,text/plain,application/json" hidden>
 </header>
@@ -272,6 +273,25 @@
   </div>
 </section>
 <main>
+  <!-- v1.47 Structure view: timeline (Syd Field) and beat board. Shown instead of the pages; it never changes the script. -->
+  <section class="sv" id="structView" aria-labelledby="svTitle" hidden>
+    <div class="sv-print-head" id="svPrintHead"></div>
+    <div class="sv-bar">
+      <button type="button" class="sv-btn sv-back" id="svBack"></button>
+      <h2 id="svTitle" tabindex="-1"></h2>
+      <div class="sv-switch" role="group" id="svSwitch">
+        <button type="button" id="svModeTl" aria-pressed="true"></button>
+        <button type="button" id="svModeBd" aria-pressed="false"></button>
+      </div>
+      <label class="sv-model" id="svModelWrap"><span id="svModelLbl"></span> <select id="svModel"></select></label>
+      <span class="grow"></span>
+      <button type="button" class="sv-btn" id="svPrint"></button>
+    </div>
+    <p class="sv-note" id="svNote"></p>
+    <div id="svTimeline"></div>
+    <div id="svBoard" hidden></div>
+    <div class="sr-only" id="svLive" aria-live="polite"></div>
+  </section>
   <!-- Title page: its own page before page 1; not numbered and not counted in the page total -->
   <section class="tp-wrap" id="tpWrap">
     <p class="tp-caption" data-ui="tpCaption"></p>
@@ -394,7 +414,7 @@
 </dialog>
 <dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
 
-<script src="app.js?v=1.46"></script>
+<script src="app.js?v=1.47"></script>
 <script src="visitor-counter.js?v=1.36" defer></script>
 </body>
 </html>

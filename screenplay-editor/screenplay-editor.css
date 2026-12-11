@@ -506,3 +506,60 @@ dialog.viewer-dlg[open] { display: flex; flex-direction: column; }
 
 /* CONT'D after a character name (set by app.js as data-contd); shown on screen and in the PDF */
 .b.character[data-contd]:not(.is-empty)::after { content: attr(data-contd); }
+
+/* ---------- Prepare for Claude: Ask / Rewrite / Paste suggestion (never printed) ---------- */
+/* Opens on the opposite side from the Scenes panel, between the toolbar and the bottom bar, so the panel stays visible.
+   The comparison widens to fill the space next to the Scenes panel. */
+.ai-panel {
+  position: fixed; top: var(--tb-h, 104px); bottom: var(--hb-h, 33px); inset-inline-end: 0; z-index: 16;
+  width: min(480px, 100vw); display: flex; flex-direction: column;
+  background: var(--bar); color: var(--ink); border-inline-start: 1px solid var(--line);
+  box-shadow: 0 4px 24px rgba(0,0,0,.18);
+}
+.ai-panel[hidden] { display: none; }
+.ai-panel.wide { width: auto; inset-inline-start: 0; }
+body.panel-open .ai-panel.wide { inset-inline-start: 280px; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.ai-head h2 { margin: 0; color: var(--accent); font-size: 19px; font-family: var(--display-font); }
+.ai-x { font: inherit; font-size: 22px; line-height: 1; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); cursor: pointer; }
+.ai-body { flex: 1; overflow-y: auto; padding: 12px 18px 18px; }
+.ai-body h3 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); }
+.ai-intro { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.ai-lbl { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
+.ai-panel textarea {
+  width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; margin-top: 6px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
+}
+.ai-panel textarea:focus-visible, .ai-panel .btn:focus-visible, .ai-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ai-panel .ai-package { font-family: var(--en-font); font-size: 12px; white-space: pre; }
+.ai-size { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.ai-size.long { color: #8a4b00; }
+.ai-status { font-size: 14px; margin-top: 8px; }
+.ai-status:empty { display: none; }
+.ai-status.ok { padding: 8px 10px; border-radius: 6px; background: #dcf1d8; }
+.ai-warn, .ai-warnings > p { padding: 8px 10px; border-radius: 6px; background: #fbf5cc; color: #5a4300; font-size: 14px; margin: 0 0 6px; }
+.ai-warn:empty { display: none; }
+.ai-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.ai-panel .btn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+.ai-panel .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ai-panel .btn:disabled { opacity: .5; cursor: default; }
+/* the lines of a passage, each with its element type */
+.ai-lines { border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px 0; max-height: 260px; overflow-y: auto; }
+#aiCompareBox .ai-lines { max-height: none; }
+.ai-line { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 4px 10px; align-items: baseline; }
+.ai-line + .ai-line { border-top: 1px solid #eef0f2; }
+.ai-type { font-size: 11.5px; font-weight: 600; color: var(--accent); background: #E6F0EF; border-radius: 4px; padding: 1px 6px; justify-self: start; white-space: nowrap; }
+.ai-line.unlabeled .ai-type { background: #fbf5cc; color: #6b4e00; }
+.ai-text { font-family: var(--en-font); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
+.ai-text:lang(ar), .ai-text[dir=rtl] { font-family: var(--ar-font); font-size: 15px; line-height: 1.7; }
+.ai-line.scene .ai-text, .ai-line.character .ai-text, .ai-line.transition .ai-text { font-weight: 700; }
+.ai-empty { padding: 6px 10px; color: var(--muted); font-size: 13px; }
+.ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .ai-cols { grid-template-columns: 1fr; } }
+.ai-notes { border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 8px 14px; font-size: 14px; line-height: 1.55; }
+.ai-notes p { margin: 6px 0; }
+.ai-notes ul, .ai-notes ol { margin: 6px 0; padding-inline-start: 22px; }
+.ai-notes:empty::before { content: attr(data-empty); color: var(--muted); }
+#btnAi[aria-expanded=true] { background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+@media print { .ai-panel { display: none !important; } }
+.ai-status:not(.ok) { color: var(--muted); }

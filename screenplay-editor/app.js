@@ -1,4 +1,5 @@
-/* Screenplay Editor — behaviour (used by index.html) */
+/* Screenplay Editor — behaviour (used by index.html)
+   v1.46: "AI assistant" menu (Ask / Rewrite / Paste suggestion), tested first as a separate test copy. */
 (function () {
 'use strict';
 
@@ -858,6 +859,7 @@ function applyLanguage() {
   panelLabels();
   pageSetupLabels();
   draftLabels();
+  aiLabels();
   if (inPreview()) showPreviewWarn();
 }
 
@@ -2192,6 +2194,514 @@ document.getElementById('tpSheet').addEventListener('keydown', e => {
 document.querySelector('header.toolbar').addEventListener('keydown', e => {
   if (isToolbarKey(e) && !e.isComposing && !e.defaultPrevented) { e.preventDefault(); fromToolbar(); }
 });
+
+/* ===================== AI ASSISTANT (ASK / REWRITE) ===================== */
+// "AI beside the page", as an offline bridge: the editor never contacts any AI service and makes no network calls.
+// Ask / Rewrite: builds a plain-text package (scene list + the scene(s) of the selection + the selected lines + your
+// question) and copies it, for you to paste into your own AI assistant. Paste suggestion: you paste the assistant's reply
+// back; it is read as plain text only (never run as code) and shown beside the original. Nothing in the script changes
+// until you click Accept, which replaces only the selected lines and is one Undo step. No draft is made automatically.
+const AI_LABEL = { scene: 'Scene Heading', action: 'Action', character: 'Character',
+                   paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition' };   // fixed English labels (spec §4)
+const AI_LABEL_TO_TYPE = {};
+Object.keys(AI_LABEL).forEach(t => {
+  AI_LABEL_TO_TYPE[AI_LABEL[t].toLowerCase()] = t;
+  AI_LABEL_TO_TYPE[T.ar.types[t]] = t;          // also accept the Arabic names, in case a reply uses them
+});
+const AI_T = {
+  en: {
+    btn: 'AI assistant', tip: 'Prepare a passage to ask about or rewrite with your AI assistant (copy and paste; the editor itself has no AI)',
+    ask: 'Ask…', askNote: 'Copy a question about the selected lines. The script does not change.',
+    rewrite: 'Rewrite…', rewriteNote: 'Copy a rewrite request, then paste the reply back to compare.',
+    paste: 'Paste suggestion…', pasteNote: 'Paste the AI assistant’s rewrite and compare it with your lines.',
+    askTitle: 'Ask your AI assistant', rewriteTitle: 'Rewrite with your AI assistant', pasteTitle: 'Paste suggestion', compareTitle: 'Compare suggestion',
+    askIntro: 'Your question and the selected lines are copied, ready to paste into your AI assistant. Nothing in the script changes.',
+    rewriteIntro: 'Your instruction and the selected lines are copied, ready to paste into your AI assistant. Nothing changes until you paste the reply back and click Accept.',
+    selHd: n => n === 1 ? 'Selected line' : `Selected lines (${n})`,
+    qLbl: 'Your question', qPh: 'For example: How can her silence land harder without adding dialogue?',
+    iLbl: 'How should it change?', iPh: 'For example: Make the dialogue more Hijazi. / Shorten the action lines.',
+    size: (w, c) => `Package size: about ${w.toLocaleString()} words (${c.toLocaleString()} characters). It holds the scene list, the scene you are in and the selected lines, never the whole script.`,
+    long: ' This is long; a shorter selection may give a more focused answer.',
+    needText: 'Please type your question or instruction first.',
+    needQ: 'Type your question first, then click Copy.', needI: 'Type how it should change first, then click Copy.',
+    copy: 'Copy for AI assistant', copyAgain: 'Copy again', cancel: 'Close',
+    copiedAsk: 'Copied. Paste it into your AI assistant and read the answer there. Nothing in your script has changed.',
+    copiedRewrite: 'Copied. Paste it into your AI assistant. When it replies, copy the whole reply, then click “Paste the reply”.',
+    copyFail: 'Your browser did not allow automatic copying. The text below is selected: press Cmd+C (Mac) or Ctrl+C to copy it.',
+    toPaste: 'Paste the reply',
+    pasteIntro: 'Paste the AI assistant’s whole reply below (Cmd+V or Ctrl+V), then click Compare. It will replace these lines only if you click Accept:',
+    pasteNone: 'There is no rewrite waiting. Select the lines in your script, choose Rewrite…, and copy the request first.',
+    compare: 'Compare',
+    replyEmpty: 'Please paste the AI assistant’s reply first.',
+    replyIsPackage: 'This looks like the request you copied, not the AI assistant’s reply. Paste its answer.',
+    replyUnreadable: 'No script lines were found in the reply, so nothing has changed. Check that you copied the whole reply.',
+    origHd: 'Original', suggHd: 'Suggestion', notesHd: 'AI assistant’s notes (not added to the script)', noNotes: 'No notes in the reply.',
+    warnNoNotes: 'The reply has no ---NOTES--- line, so the whole reply is shown as the suggestion. Check it carefully before you accept.',
+    warnUnlabeled: n => `${n} line${n === 1 ? '' : 's'} had no element label and ${n === 1 ? 'is' : 'are'} shown as Action (marked in yellow). Edit or retype ${n === 1 ? 'it' : 'them'} after accepting if needed.`,
+    noLabel: 'no label → Action',
+    back: 'Back', reject: 'Reject', accept: 'Accept',
+    changedSince: 'These lines have been edited since you copied the rewrite request. Replace them with the suggestion anyway?',
+    cantFind: 'The original lines can no longer be found in the script (they were changed or deleted), so nothing has been replaced. Select the lines again and use Rewrite… again.',
+    accepted: 'Suggestion accepted. Undo (Cmd+Z / Ctrl+Z) reverses it in one step.',
+    closeLbl: 'Close',
+    untitled: '(untitled)',
+    helpHtml: `<h2>AI assistant (Ask and Rewrite)</h2>
+  <p>This editor has no AI of its own and never goes online for it. Instead it prepares your passage for the AI assistant you use (for example Claude or ChatGPT), in three steps:</p>
+  <ol>
+   <li><b>Copy:</b> select one or more lines in the script (or just click in a line), open the <b>AI assistant</b> menu and choose <b>Ask…</b> (a question; the script does not change) or <b>Rewrite…</b> (a suggested new version). Type your question or instruction and click <b>Copy for AI assistant</b>. The package holds the scene list, the scene you are in and the selected lines.</li>
+   <li><b>Paste into your AI assistant:</b> paste it into a chat with your AI assistant and send it.</li>
+   <li><b>Paste the reply back</b> (Rewrite only): copy the assistant’s whole reply, click <b>Paste the reply</b> (or <b>AI assistant › Paste suggestion…</b>), paste it and click <b>Compare</b>. The original and the suggestion appear side by side, with the assistant’s notes underneath. <b>Accept</b> replaces only the selected lines (one <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it); <b>Reject</b> closes without changes. Accepting does not save a draft: use <b>Drafts</b> when you want one.</li>
+  </ol>
+  <p>Whole lines are always sent and replaced, even if you select only part of a line. The editor remembers the lines for a rewrite until you close or reload the page.</p>`
+  },
+  ar: {
+    btn: 'المساعد الذكي', tip: 'تحضير مقطع لسؤال أو إعادة كتابة مع مساعد الذكاء الاصطناعي (نسخ ولصق؛ المحرر نفسه لا يحتوي على ذكاء اصطناعي)',
+    ask: 'سؤال…', askNote: 'نسخ سؤال عن الأسطر المحددة. لا يتغير النص.',
+    rewrite: 'إعادة كتابة…', rewriteNote: 'نسخ طلب إعادة كتابة، ثم لصق الرد للمقارنة.',
+    paste: 'لصق الاقتراح…', pasteNote: 'لصق إعادة الكتابة من مساعد الذكاء الاصطناعي ومقارنتها بأسطرك.',
+    askTitle: 'اسأل مساعد الذكاء الاصطناعي', rewriteTitle: 'إعادة كتابة مع مساعد الذكاء الاصطناعي', pasteTitle: 'لصق الاقتراح', compareTitle: 'مقارنة الاقتراح',
+    askIntro: 'يُنسخ سؤالك والأسطر المحددة جاهزة للصق في مساعد الذكاء الاصطناعي. لا يتغير شيء في النص.',
+    rewriteIntro: 'تُنسخ تعليماتك والأسطر المحددة جاهزة للصق في مساعد الذكاء الاصطناعي. لا يتغير شيء حتى تلصق الرد وتضغط «قبول».',
+    selHd: n => n === 1 ? 'السطر المحدد' : `الأسطر المحددة (${n})`,
+    qLbl: 'سؤالك', qPh: 'مثال: كيف يصبح صمتها أكثر تأثيراً دون إضافة حوار؟',
+    iLbl: 'كيف تريد تغييره؟', iPh: 'مثال: اجعل الحوار حجازياً أكثر. / اختصر أسطر وصف الحدث.',
+    size: (w, c) => `حجم الطلب: نحو ${w.toLocaleString('ar')} كلمة (${c.toLocaleString('ar')} حرفاً). يتضمن قائمة المشاهد والمشهد الحالي والأسطر المحددة فقط، وليس النص كاملاً.`,
+    long: ' الطلب طويل؛ تحديد مقطع أقصر قد يعطي إجابة أدق.',
+    needText: 'اكتب سؤالك أو تعليماتك أولاً.',
+    needQ: 'اكتب سؤالك أولاً، ثم اضغط زر النسخ.', needI: 'اكتب كيف تريد تغييره أولاً، ثم اضغط زر النسخ.',
+    copy: 'نسخ للمساعد الذكي', copyAgain: 'نسخ مرة أخرى', cancel: 'إغلاق',
+    copiedAsk: 'تم النسخ. الصقه في مساعد الذكاء الاصطناعي واقرأ الإجابة هناك. لم يتغير شيء في نصك.',
+    copiedRewrite: 'تم النسخ. الصقه في مساعد الذكاء الاصطناعي. عندما يرد انسخ الرد كاملاً ثم اضغط «لصق الرد».',
+    copyFail: 'لم يسمح المتصفح بالنسخ التلقائي. النص أدناه محدد: اضغط Cmd+C (ماك) أو Ctrl+C لنسخه.',
+    toPaste: 'لصق الرد',
+    pasteIntro: 'الصق رد مساعد الذكاء الاصطناعي كاملاً هنا (Cmd+V أو Ctrl+V) ثم اضغط «مقارنة». لن تُستبدل هذه الأسطر إلا إذا ضغطت «قبول»:',
+    pasteNone: 'لا يوجد طلب إعادة كتابة بانتظار الرد. حدد الأسطر في النص، واختر «إعادة كتابة…» وانسخ الطلب أولاً.',
+    compare: 'مقارنة',
+    replyEmpty: 'الصق رد مساعد الذكاء الاصطناعي أولاً.',
+    replyIsPackage: 'يبدو أن هذا هو الطلب الذي نسخته، وليس رد مساعد الذكاء الاصطناعي. الصق إجابته.',
+    replyUnreadable: 'لم تُعثر على أسطر سيناريو في الرد، فلم يتغير شيء. تأكد من نسخ الرد كاملاً.',
+    origHd: 'الأصل', suggHd: 'الاقتراح', notesHd: 'ملاحظات مساعد الذكاء الاصطناعي (لا تُضاف إلى النص)', noNotes: 'لا توجد ملاحظات في الرد.',
+    warnNoNotes: 'لا يحتوي الرد على سطر ---NOTES---، لذلك يُعرض الرد كله كاقتراح. راجعه جيداً قبل القبول.',
+    warnUnlabeled: n => n === 1 ? 'سطر واحد بلا تسمية عنصر، فعُرض كوصف حدث (مميز بالأصفر). عدّله بعد القبول إن لزم.' : `${n} أسطر بلا تسمية عنصر، فعُرضت كوصف حدث (مميزة بالأصفر). عدّلها بعد القبول إن لزم.`,
+    noLabel: 'بلا تسمية ← وصف الحدث',
+    back: 'رجوع', reject: 'رفض', accept: 'قبول',
+    changedSince: 'عُدّلت هذه الأسطر بعد نسخ طلب إعادة الكتابة. هل تريد استبدالها بالاقتراح على أي حال؟',
+    cantFind: 'لم تعد الأسطر الأصلية موجودة في النص (عُدّلت أو حُذفت)، فلم يُستبدل شيء. حدد الأسطر مرة أخرى واستخدم «إعادة كتابة…» من جديد.',
+    accepted: 'تم قبول الاقتراح. التراجع (Cmd+Z / Ctrl+Z) يلغيه بخطوة واحدة.',
+    closeLbl: 'إغلاق',
+    untitled: '(بلا عنوان)',
+    helpHtml: `<h2>المساعد الذكي (سؤال وإعادة كتابة)</h2>
+  <p>لا يحتوي هذا المحرر على ذكاء اصطناعي خاص به ولا يتصل بالإنترنت لذلك. بل يحضّر المقطع لمساعد الذكاء الاصطناعي الذي تستخدمه (مثل Claude أو ChatGPT) في ثلاث خطوات:</p>
+  <ol>
+   <li><b>النسخ:</b> حدد سطراً أو أكثر في النص (أو انقر داخل سطر)، وافتح قائمة <b>المساعد الذكي</b> واختر <b>سؤال…</b> (لا يتغير النص) أو <b>إعادة كتابة…</b> (نسخة مقترحة جديدة). اكتب سؤالك أو تعليماتك واضغط <b>نسخ للمساعد الذكي</b>. يتضمن الطلب قائمة المشاهد والمشهد الحالي والأسطر المحددة.</li>
+   <li><b>اللصق في مساعد الذكاء الاصطناعي:</b> الصقه في محادثة مع مساعد الذكاء الاصطناعي وأرسله.</li>
+   <li><b>لصق الرد</b> (لإعادة الكتابة فقط): انسخ رد المساعد كاملاً، واضغط <b>لصق الرد</b> (أو <b>المساعد الذكي › لصق الاقتراح…</b>)، والصقه واضغط <b>مقارنة</b>. يظهر الأصل والاقتراح جنباً إلى جنب (الأصل على اليمين) وتحتهما ملاحظات المساعد. <b>قبول</b> يستبدل الأسطر المحددة فقط (ويلغيه <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd> مرة واحدة)، و<b>رفض</b> يغلق دون تغيير. القبول لا يحفظ مسودة: استخدم <b>المسودات</b> عندما تريد ذلك.</li>
+  </ol>
+  <p>تُرسل الأسطر وتُستبدل كاملة دائماً، حتى لو حددت جزءاً من السطر. ويتذكر المحرر أسطر إعادة الكتابة حتى تغلق الصفحة أو تعيد تحميلها.</p>`
+  }
+};
+HELP.en += AI_T.en.helpHtml;
+HELP.ar += AI_T.ar.helpHtml;
+const aiTx = () => AI_T[state.lang];
+const $ai = id => document.getElementById(id);
+const aiPanel = $ai('aiPanel'), btnAi = $ai('btnAi'), aiMenu = $ai('aiMenu');
+// mode: 'ask' | 'rewrite' | 'paste' | 'compare'. pending: the lines a Rewrite request was copied for.
+const ai = { mode: null, sel: null, pending: null, parsed: null, copied: false };
+
+/* --- which lines are selected --- */
+function aiBlockOf(n) {
+  if (!n || n === ed) return null;
+  while (n && n.parentNode !== ed) n = n.parentNode;
+  return n && n.parentNode === ed ? n : null;
+}
+function aiAtStart(b, node, off) {
+  const r = document.createRange();
+  r.selectNodeContents(b);
+  try { r.setEnd(node, off); } catch { return false; }
+  return r.toString().replace(/​/g, '').length === 0;
+}
+/** First and last line touched by a selection (whole lines; a selection ending at the very start of a line leaves it out). */
+function aiRangeLines(r) {
+  const bs = blocks();
+  const a = r.startContainer === ed ? bs[Math.min(r.startOffset, bs.length - 1)] : aiBlockOf(r.startContainer);
+  let b = r.endContainer === ed ? bs[Math.max(0, Math.min(r.endOffset - 1, bs.length - 1))] : aiBlockOf(r.endContainer);
+  if (!r.collapsed && b && a && b !== a && r.endContainer !== ed && aiAtStart(b, r.endContainer, r.endOffset)) b = b.previousElementSibling;
+  let i0 = bs.indexOf(a), i1 = bs.indexOf(b);
+  if (i0 < 0) return null;
+  if (i1 < 0) i1 = i0;
+  if (i1 < i0) [i0, i1] = [i1, i0];
+  return { i0, i1 };
+}
+let aiLastSel = null;
+// Safari moves the selection to the top of the script when a toolbar button or menu item takes the keyboard focus.
+// So the selection is only remembered while the script itself has the focus, and it is frozen when the menu opens.
+document.addEventListener('selectionchange', () => {
+  if (document.activeElement !== ed) return;
+  const s = getSelection();
+  if (!s.rangeCount) return;
+  const r = s.getRangeAt(0);
+  if (!ed.contains(r.startContainer) || !ed.contains(r.endContainer)) return;
+  aiLastSel = aiRangeLines(r);
+});
+// Also read the selection straight after the mouse or a key is released in the script (selectionchange can arrive late).
+function aiNoteSel() {
+  const s = getSelection();
+  if (s.rangeCount && ed.contains(s.getRangeAt(0).startContainer) && ed.contains(s.getRangeAt(0).endContainer)) aiLastSel = aiRangeLines(s.getRangeAt(0)) || aiLastSel;
+}
+ed.addEventListener('mouseup', () => setTimeout(aiNoteSel, 0));
+ed.addEventListener('keyup', aiNoteSel);
+let aiMenuSel = null, aiFrozenAt = 0;   // the lines selected at the moment the menu button was pressed
+function aiFreezeSel() {
+  aiFrozenAt = Date.now();
+  if (document.activeElement === ed) {
+    const s = getSelection();
+    if (s.rangeCount && ed.contains(s.getRangeAt(0).startContainer)) aiLastSel = aiRangeLines(s.getRangeAt(0)) || aiLastSel;
+  }
+  aiMenuSel = aiLastSel ? { i0: aiLastSel.i0, i1: aiLastSel.i1 } : null;
+}
+function aiCurrentSel() {
+  const n = blocks().length;
+  let sel = aiMenuSel || aiLastSel || (lastPos ? { i0: lastPos.i, i1: lastPos.i } : { i0: 0, i1: 0 });
+  const i0 = Math.max(0, Math.min(sel.i0, n - 1)), i1 = Math.max(i0, Math.min(sel.i1, n - 1));
+  return { i0, i1 };
+}
+
+/* --- the package --- */
+function aiElementLine(type, text, indent) {
+  return indent + '[' + AI_LABEL[type] + '] ' + text.replace(/\n/g, '\n' + indent + '    ');
+}
+function aiBuildPackage(kind, sel, question) {
+  const bs = blocks(), ar = state.lang === 'ar';
+  const lbl = (en, arT) => ar ? `${en} / ${arT}` : en;
+  // the scene(s) the selection is in: from the scene heading before it to the line before the next heading
+  let s0 = sel.i0; while (s0 > 0 && typeOf(bs[s0]) !== 'scene') s0--;
+  let s1 = sel.i1; while (s1 + 1 < bs.length && typeOf(bs[s1 + 1]) !== 'scene') s1++;
+  const inPkg = bs.slice(s0, s1 + 1);
+  const scriptDir = ar ? 'rtl' : 'ltr';
+  const mixed = inPkg.some(b => { const d = textDir(getText(b)); return d && d !== scriptDir; });
+  let language = ar ? 'Arabic / العربية' : 'English';
+  if (mixed) language += ar ? ' (contains English lines / فيه أسطر إنجليزية)' : ' (contains Arabic lines)';
+  const heads = bs.filter(b => typeOf(b) === 'scene' && getText(b).trim()).map(b => getText(b).trim());
+  const many = bs.slice(sel.i0 + 1, sel.i1 + 1).some(b => typeOf(b) === 'scene') ;
+  const L = [];
+  L.push(kind === 'ask' ? '[Screenplay Editor — Ask]' : '[Screenplay Editor — Rewrite]');
+  L.push(lbl('Script title', 'عنوان النص') + ': ' + (state.title.trim() || aiTx().untitled));
+  L.push(lbl('Language', 'اللغة') + ': ' + language);
+  L.push(lbl('Scene list (headings only)', 'قائمة المشاهد (العناوين فقط)') + ':');
+  if (heads.length) heads.forEach((h, i) => L.push(`  ${i + 1}. ${h}`)); else L.push('  (none)');
+  L.push((many ? lbl('Current scenes (full text, with element types)', 'المشاهد الحالية (النص كاملاً مع أنواع العناصر)')
+               : lbl('Current scene (full text, with element types)', 'المشهد الحالي (النص كاملاً مع أنواع العناصر)')) + ':');
+  inPkg.forEach(b => L.push(aiElementLine(typeOf(b), getText(b), '  ')));
+  L.push(lbl('Selected passage (with element types)', 'المقطع المحدد (مع أنواع العناصر)') + ':');
+  bs.slice(sel.i0, sel.i1 + 1).forEach(b => L.push(aiElementLine(typeOf(b), getText(b), '  ')));
+  L.push((kind === 'ask' ? lbl('My question', 'سؤالي') : lbl('My instruction', 'تعليماتي')) + ': ' + question.trim());
+  if (kind === 'rewrite') {
+    L.push('');
+    L.push('This is a creative writing request. Keep the writer\'s style, characters, story facts and dialect.');
+    L.push('Return the rewritten passage first, one element per line, each starting with its element label in square brackets. Keep the same language and dialect.');
+    L.push('Then write a line containing only ---NOTES--- and, below it, list the main changes, their effect, and any conflict with approved stages or character facts.');
+  }
+  return L.join('\n');
+}
+
+/* --- reading the reply (plain text only; nothing in it is ever run) --- */
+function aiParseReply(raw) {
+  const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+  const NOTES_RE = /^[\s*_#>`]*-{3}\s*NOTES\s*-{3}[\s*_`]*$/i;
+  const at = lines.findIndex(l => NOTES_RE.test(l));
+  const body = at < 0 ? lines : lines.slice(0, at);
+  const notes = at < 0 ? '' : lines.slice(at + 1).join('\n').trim();
+  const out = [];
+  body.forEach(line => {
+    if (/^\s*(```|~~~)/.test(line) || !line.trim()) return;          // code-block marks and blank lines
+    const m = /^\s*(?:[-*•]\s+)?(?:\*\*|__)?\[\s*([^\]]+?)\s*\](?:\*\*|__)?[ \t]?(.*)$/.exec(line);
+    const type = m && AI_LABEL_TO_TYPE[m[1].trim().toLowerCase()];
+    if (type) out.push({ type, text: m[2].replace(/\s+$/, '') });
+    else out.push({ type: 'action', text: line.trim(), unlabeled: true });
+  });
+  return { blocks: out, notes, hasNotesLine: at >= 0, unlabeled: out.filter(b => b.unlabeled).length };
+}
+/** Notes may use simple Markdown: show it as readable text without the symbols. Built with text nodes only. */
+function aiInline(t, parent) {
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1');                  // [text](link) → text
+  const re = /\*\*(.+?)\*\*|__(.+?)__|`([^`]+)`|\*([^*\s][^*]*?)\*/g;
+  let last = 0, m;
+  while ((m = re.exec(t))) {
+    parent.appendChild(document.createTextNode(t.slice(last, m.index)));
+    let node;
+    if (m[1] || m[2]) { node = document.createElement('b'); node.textContent = m[1] || m[2]; }
+    else if (m[3]) node = document.createTextNode(m[3]);
+    else { node = document.createElement('i'); node.textContent = m[4]; }
+    parent.appendChild(node);
+    last = re.lastIndex;
+  }
+  parent.appendChild(document.createTextNode(t.slice(last)));
+}
+function aiRenderNotes(md, el) {
+  el.textContent = '';
+  let list = null, kind = '';
+  md.split('\n').forEach(line => {
+    const l = line.trim().replace(/^>\s?/, '');
+    if (!l || /^(```|~~~)/.test(l) || /^([-*_])(\s*\1){2,}$/.test(l)) { list = null; return; }
+    let m = /^[-*•+]\s+(.*)$/.exec(l), ord = false;
+    if (!m) { m = /^\d+[.)]\s+(.*)$/.exec(l); ord = !!m; }
+    if (m) {
+      const want = ord ? 'ol' : 'ul';
+      if (!list || kind !== want) { list = document.createElement(want); kind = want; el.appendChild(list); }
+      const li = document.createElement('li'); li.dir = 'auto'; aiInline(m[1], li); list.appendChild(li);
+      return;
+    }
+    list = null;
+    const p = document.createElement('p'); p.dir = 'auto';
+    const h = /^#{1,6}\s+(.*)$/.exec(l);
+    if (h) { const b = document.createElement('b'); aiInline(h[1], b); p.appendChild(b); } else aiInline(l, p);
+    el.appendChild(p);
+  });
+}
+
+/* --- showing lines --- */
+function aiLineRow(b) {
+  const row = document.createElement('div');
+  row.className = 'ai-line ' + b.type + (b.unlabeled ? ' unlabeled' : '');
+  const tag = document.createElement('span');
+  tag.className = 'ai-type';
+  tag.textContent = b.unlabeled ? aiTx().noLabel : tx().types[b.type];
+  const txt = document.createElement('div');
+  txt.className = 'ai-text';
+  txt.textContent = b.text;
+  const d = textDir(b.text);
+  txt.dir = d || 'auto';
+  if (d === 'rtl') txt.lang = 'ar';
+  row.append(tag, txt);
+  return row;
+}
+function aiFillLines(el, list) {
+  el.textContent = '';
+  if (!list.length) { const p = document.createElement('div'); p.className = 'ai-empty'; p.textContent = '—'; el.appendChild(p); return; }
+  list.forEach(b => el.appendChild(aiLineRow(b)));
+}
+const aiSelData = sel => blocks().slice(sel.i0, sel.i1 + 1).map(b => ({ type: typeOf(b), text: getText(b) }));
+
+/* --- the panel --- */
+function aiShow(mode) {
+  ai.mode = mode;
+  aiPanel.classList.toggle('wide', mode === 'compare');
+  ['aiCompose', 'aiPasteBox', 'aiCompareBox'].forEach(id => { $ai(id).hidden = true; });
+  fitPanel();
+  aiPanel.hidden = false;
+  aiRender();
+}
+function aiRender() {
+  const A = aiTx(), mode = ai.mode;
+  if (!mode) return;
+  $ai('aiTitle').textContent = { ask: A.askTitle, rewrite: A.rewriteTitle, paste: A.pasteTitle, compare: A.compareTitle }[mode];
+  if (mode === 'ask' || mode === 'rewrite') {
+    $ai('aiCompose').hidden = false;
+    const rows = aiSelData(ai.sel);
+    $ai('aiComposeIntro').textContent = mode === 'ask' ? A.askIntro : A.rewriteIntro;
+    $ai('aiSelHd').textContent = A.selHd(rows.length);
+    aiFillLines($ai('aiSelLines'), rows);
+    $ai('aiQuestionLbl').textContent = mode === 'ask' ? A.qLbl : A.iLbl;
+    $ai('aiQuestion').placeholder = mode === 'ask' ? A.qPh : A.iPh;
+    $ai('aiCancel').textContent = A.cancel;
+    $ai('aiCopy').textContent = ai.copied ? A.copyAgain : A.copy;
+    $ai('aiToPaste').textContent = A.toPaste;
+    $ai('aiToPaste').hidden = !(mode === 'rewrite' && ai.copied);
+    aiUpdateSize();
+    $ai('aiCopy').disabled = !$ai('aiQuestion').value.trim();
+  } else if (mode === 'paste') {
+    $ai('aiPasteBox').hidden = false;
+    $ai('aiPasteIntro').textContent = ai.pending ? A.pasteIntro : A.pasteNone;
+    $ai('aiReply').hidden = !ai.pending;
+    $ai('aiCompare').hidden = !ai.pending;
+    $ai('aiCompare').textContent = A.compare;
+    $ai('aiPasteCancel').textContent = A.cancel;
+    let prev = $ai('aiPendingLines');
+    if (!prev) { prev = document.createElement('div'); prev.id = 'aiPendingLines'; prev.className = 'ai-lines'; $ai('aiPasteIntro').after(prev); }
+    prev.hidden = !ai.pending;
+    if (ai.pending) aiFillLines(prev, ai.pending.orig);
+  } else if (mode === 'compare') {
+    $ai('aiCompareBox').hidden = false;
+    const p = ai.parsed, w = $ai('aiWarnings');
+    w.textContent = '';
+    const warn = t => { const el = document.createElement('p'); el.textContent = t; w.appendChild(el); };
+    if (!p.hasNotesLine) warn(A.warnNoNotes);
+    if (p.unlabeled) warn(A.warnUnlabeled(p.unlabeled));
+    $ai('aiOrigHd').textContent = A.origHd;
+    $ai('aiSuggHd').textContent = A.suggHd;
+    aiFillLines($ai('aiOrig'), ai.pending.orig);
+    aiFillLines($ai('aiSugg'), p.blocks);
+    $ai('aiNotesHd').textContent = A.notesHd;
+    $ai('aiNotes').dataset.empty = A.noNotes;
+    aiRenderNotes(p.notes, $ai('aiNotes'));
+    $ai('aiBack').textContent = A.back;
+    $ai('aiReject').textContent = A.reject;
+    $ai('aiAccept').textContent = A.accept;
+  }
+}
+function aiUpdateSize() {
+  if (ai.mode !== 'ask' && ai.mode !== 'rewrite') return;
+  const A = aiTx(), pkg = aiBuildPackage(ai.mode, ai.sel, $ai('aiQuestion').value);
+  const words = pkg.split(/\s+/).filter(Boolean).length, long = pkg.length > 30000;
+  const el = $ai('aiSize');
+  el.textContent = A.size(words, pkg.length) + (long ? A.long : '');
+  el.classList.toggle('long', long);
+}
+/** The Copy button works only when a question (Ask) or an instruction (Rewrite) has been typed.
+    Changing the text after copying clears the "Copied" note, because the new text has not been copied yet. */
+function aiCheckQuestion(fromInput) {
+  if (ai.mode !== 'ask' && ai.mode !== 'rewrite') return;
+  const A = aiTx(), empty = !$ai('aiQuestion').value.trim();
+  $ai('aiCopy').disabled = empty;
+  if (empty) aiStatus(ai.mode === 'ask' ? A.needQ : A.needI);
+  else if (fromInput) aiStatus('');
+}
+function aiStatus(text, ok) {
+  const el = $ai('aiStatus');
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+function aiOpen(kind) {
+  setAiMenu(false);
+  if (kind === 'paste') { aiShow('paste'); (ai.pending ? $ai('aiReply') : $ai('aiPasteCancel')).focus(); return; }
+  ai.sel = aiCurrentSel();
+  aiMenuSel = null;
+  ai.copied = false;
+  $ai('aiQuestion').value = '';
+  $ai('aiPackage').hidden = true;
+  aiStatus('');
+  aiShow(kind);
+  aiCheckQuestion(false);
+  $ai('aiQuestion').focus();
+}
+function aiClose() {
+  aiPanel.hidden = true;
+  ai.mode = null;
+  ed.focus();
+  if (lastPos) setCaretPos(lastPos);
+}
+async function aiCopy() {
+  const A = aiTx(), q = $ai('aiQuestion').value;
+  if (!q.trim()) { aiStatus(A.needText); $ai('aiQuestion').focus(); return; }
+  const pkg = aiBuildPackage(ai.mode, ai.sel, q);
+  if (ai.mode === 'rewrite') {
+    const els = blocks().slice(ai.sel.i0, ai.sel.i1 + 1);
+    ai.pending = { els, orig: els.map(b => ({ type: typeOf(b), text: getText(b) })) };
+  }
+  const box = $ai('aiPackage');
+  box.value = pkg;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(pkg); ok = true; }
+  } catch { ok = false; }
+  if (!ok) {                                   // older route: copy from the text box itself
+    box.hidden = false; box.focus(); box.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+  }
+  ai.copied = true;
+  aiRender();
+  if (ok) { box.hidden = true; aiStatus(ai.mode === 'ask' ? A.copiedAsk : A.copiedRewrite, true); }
+  else { box.hidden = false; box.focus(); box.select(); aiStatus(A.copyFail); }
+}
+function aiCompare() {
+  const A = aiTx(), raw = $ai('aiReply').value, err = $ai('aiPasteErr');
+  err.textContent = '';
+  if (!raw.trim()) { err.textContent = A.replyEmpty; return; }
+  if (/^\s*\[Screenplay Editor — (Ask|Rewrite)\]/.test(raw)) { err.textContent = A.replyIsPackage; return; }
+  const p = aiParseReply(raw);
+  if (!p.blocks.length || p.blocks.every(b => b.unlabeled && !b.text)) { err.textContent = A.replyUnreadable; return; }
+  ai.parsed = p;
+  aiShow('compare');
+  $ai('aiAccept').focus();
+}
+/** Where the original lines are now: the same lines if untouched, otherwise one exact match elsewhere in the script. */
+function aiFindOriginal() {
+  const p = ai.pending, els = p.els;
+  const inPlace = els.every(e => e.parentNode === ed) && els.every((e, k) => k === 0 || els[k - 1].nextElementSibling === e);
+  if (inPlace) {
+    const same = els.every((e, k) => typeOf(e) === p.orig[k].type && getText(e) === p.orig[k].text);
+    return { els, same };
+  }
+  // the lines were rebuilt (for example by Undo): look for the same lines by their text
+  const bs = blocks(), n = p.orig.length, hits = [];
+  for (let j = 0; j + n <= bs.length; j++) {
+    if (p.orig.every((o, k) => typeOf(bs[j + k]) === o.type && getText(bs[j + k]) === o.text)) hits.push(j);
+  }
+  return hits.length === 1 ? { els: bs.slice(hits[0], hits[0] + n), same: true } : null;
+}
+function aiAccept() {
+  const A = aiTx(), found = aiFindOriginal();
+  if (!found) { alert(A.cantFind); return; }
+  if (!found.same && !confirm(A.changedSince)) return;
+  snapshotNow();                                         // the state before: one Undo returns here
+  const first = found.els[0];
+  const made = ai.parsed.blocks.map(b => makeBlock(b.type, b.text));
+  made.forEach(nb => first.before(nb));
+  found.els.forEach(e => e.remove());
+  ai.pending = null; ai.parsed = null;
+  $ai('aiReply').value = '';
+  aiClose();
+  const last = made[made.length - 1];
+  setCaret(last, getText(last).length);
+  lastPos = getCaretPos();
+  reveal(last);
+  changed(true);                                         // records the new state, autosaves, refreshes scenes/characters/numbers
+  const info = document.getElementById('savedInfo');
+  setTimeout(() => { info.textContent = A.accepted; }, 800);
+  setTimeout(() => { if (info.textContent === A.accepted) info.textContent = tx().saved; }, 6000);
+}
+function aiLabels() {
+  const A = aiTx();
+  btnAi.querySelector('[data-ui=aiBtn]').textContent = A.btn;
+  btnAi.title = A.tip;
+  aiMenu.setAttribute('aria-label', A.btn);
+  aiMenu.querySelector('[data-ai=ask] b').textContent = A.ask;
+  aiMenu.querySelector('[data-ai=ask] small').textContent = A.askNote;
+  aiMenu.querySelector('[data-ai=rewrite] b').textContent = A.rewrite;
+  aiMenu.querySelector('[data-ai=rewrite] small').textContent = A.rewriteNote;
+  aiMenu.querySelector('[data-ai=paste] b').textContent = A.paste;
+  aiMenu.querySelector('[data-ai=paste] small').textContent = A.pasteNote;
+  $ai('aiX').setAttribute('aria-label', A.closeLbl); $ai('aiX').title = A.closeLbl;
+  aiRender();
+}
+// The menu (same behaviour as Export). The button keeps the selection in the script.
+function setAiMenu(open, focusFirst) {
+  aiMenu.hidden = !open;
+  btnAi.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focusFirst) aiMenu.querySelector('button').focus();
+}
+btnAi.addEventListener('mousedown', e => { e.preventDefault(); if (aiMenu.hidden) aiFreezeSel(); });
+btnAi.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && aiMenu.hidden) aiFreezeSel(); });
+aiMenu.addEventListener('mousedown', e => e.preventDefault());
+btnAi.onclick = () => { if (aiMenu.hidden && Date.now() - aiFrozenAt > 1000) aiFreezeSel(); setAiMenu(aiMenu.hidden, true); };
+aiMenu.addEventListener('click', e => { const it = e.target.closest('[data-ai]'); if (it) aiOpen(it.dataset.ai); });
+aiMenu.addEventListener('keydown', e => {
+  const items = [...aiMenu.querySelectorAll('button')], k = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setAiMenu(false); btnAi.focus(); }
+  else if (e.key === 'Tab') setAiMenu(false);
+});
+document.addEventListener('mousedown', e => { if (!aiMenu.hidden && !e.target.closest('#aiWrap')) setAiMenu(false); });
+$ai('aiQuestion').addEventListener('input', () => { aiUpdateSize(); aiCheckQuestion(true); });
+$ai('aiQuestion').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); aiCopy(); }
+});
+$ai('aiCopy').onclick = aiCopy;
+$ai('aiCancel').onclick = aiClose;
+$ai('aiX').onclick = aiClose;
+$ai('aiToPaste').onclick = () => { aiShow('paste'); $ai('aiReply').focus(); };
+$ai('aiPasteCancel').onclick = aiClose;
+$ai('aiCompare').onclick = aiCompare;
+$ai('aiBack').onclick = () => { aiShow('paste'); $ai('aiReply').focus(); };
+$ai('aiReject').onclick = () => { ai.parsed = null; aiClose(); };
+$ai('aiAccept').onclick = aiAccept;
+aiPanel.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); aiClose(); }
+});
+window.addEventListener('resize', () => { if (!aiPanel.hidden) fitPanel(); });
 
 /* ===================== START ===================== */
 const saved = loadSaved();

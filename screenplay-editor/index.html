@@ -127,7 +127,7 @@
 <!-- Font Awesome (icons) -->
 <link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css"></noscript>
-<link rel="stylesheet" href="screenplay-editor.css?v=1.44">
+<link rel="stylesheet" href="screenplay-editor.css?v=1.46">
 </head>
 <body>
 <h1 class="sr-only">Screenplay Editor – Dr. Merfat Alardawi</h1>
@@ -188,6 +188,15 @@
     </div>
   </div>
   <span class="sep"></span>
+  <div class="menu-wrap" id="aiWrap">
+    <button type="button" id="btnAi" aria-haspopup="menu" aria-expanded="false" aria-controls="aiMenu"><span data-ui="aiBtn">AI assistant</span> ▾</button>
+    <div class="menu" id="aiMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-ai="ask"><b data-ui="aiAsk">Ask…</b><small data-ui="aiAskNote"></small></button>
+      <button type="button" role="menuitem" data-ai="rewrite"><b data-ui="aiRewrite">Rewrite…</b><small data-ui="aiRewriteNote"></small></button>
+      <button type="button" role="menuitem" data-ai="paste"><b data-ui="aiPaste">Paste suggestion…</b><small data-ui="aiPasteNote"></small></button>
+    </div>
+  </div>
+  <span class="sep"></span>
   <button type="button" id="btnDrafts">Drafts</button>
   <button type="button" id="btnTitlePage" data-ui="titlePage" aria-pressed="true">Title page</button>
   <button type="button" id="btnPanel" data-ui="panel" aria-pressed="false" aria-controls="sidePanel">Scenes</button>
@@ -211,6 +220,57 @@
     <ul class="sp-list" id="charList"></ul>
   </div>
 </aside>
+<!-- AI assistant menu: Ask / Rewrite packages to copy, and a pasted reply shown side by side.
+     The editor never contacts any AI service; you paste into your own AI assistant yourself. Never printed. -->
+<section class="ai-panel" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiTitle" hidden>
+  <div class="ai-head">
+    <h2 id="aiTitle"></h2>
+    <button type="button" class="ai-x" id="aiX">&times;</button>
+  </div>
+  <div class="ai-body" id="aiBody">
+    <!-- Ask / Rewrite: what will be sent, your question, the package size -->
+    <div id="aiCompose" hidden>
+      <p class="ai-intro" id="aiComposeIntro"></p>
+      <h3 id="aiSelHd"></h3>
+      <div class="ai-lines" id="aiSelLines"></div>
+      <label class="ai-lbl" for="aiQuestion" id="aiQuestionLbl"></label>
+      <textarea id="aiQuestion" rows="3"></textarea>
+      <p class="ai-size" id="aiSize" aria-live="polite"></p>
+      <div class="ai-status" id="aiStatus" role="status" aria-live="polite"></div>
+      <textarea id="aiPackage" class="ai-package" rows="8" readonly hidden></textarea>
+      <div class="ai-actions">
+        <button type="button" class="btn" id="aiCancel"></button>
+        <button type="button" class="btn" id="aiToPaste" hidden></button>
+        <button type="button" class="btn primary" id="aiCopy"></button>
+      </div>
+    </div>
+    <!-- Paste suggestion: paste the Project's reply -->
+    <div id="aiPasteBox" hidden>
+      <p class="ai-intro" id="aiPasteIntro"></p>
+      <textarea id="aiReply" rows="12" dir="auto"></textarea>
+      <div class="ai-status ai-warn" id="aiPasteErr" role="alert"></div>
+      <div class="ai-actions">
+        <button type="button" class="btn" id="aiPasteCancel"></button>
+        <button type="button" class="btn primary" id="aiCompare"></button>
+      </div>
+    </div>
+    <!-- Side-by-side comparison, notes, Accept / Reject -->
+    <div id="aiCompareBox" hidden>
+      <div class="ai-warnings" id="aiWarnings"></div>
+      <div class="ai-cols">
+        <div class="ai-col"><h3 id="aiOrigHd"></h3><div class="ai-lines" id="aiOrig"></div></div>
+        <div class="ai-col"><h3 id="aiSuggHd"></h3><div class="ai-lines" id="aiSugg"></div></div>
+      </div>
+      <h3 id="aiNotesHd"></h3>
+      <div class="ai-notes" id="aiNotes"></div>
+      <div class="ai-actions">
+        <button type="button" class="btn" id="aiBack"></button>
+        <button type="button" class="btn" id="aiReject"></button>
+        <button type="button" class="btn primary" id="aiAccept"></button>
+      </div>
+    </div>
+  </div>
+</section>
 <main>
   <!-- Title page: its own page before page 1; not numbered and not counted in the page total -->
   <section class="tp-wrap" id="tpWrap">
@@ -334,7 +394,7 @@
 </dialog>
 <dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
 
-<script src="app.js?v=1.45"></script>
+<script src="app.js?v=1.46"></script>
 <script src="visitor-counter.js?v=1.36" defer></script>
 </body>
 </html>

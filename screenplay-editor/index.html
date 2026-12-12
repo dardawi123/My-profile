@@ -127,7 +127,7 @@
 <!-- Font Awesome (icons) -->
 <link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css"></noscript>
-<link rel="stylesheet" href="screenplay-editor.css?v=1.47">
+<link rel="stylesheet" href="screenplay-editor.css?v=1.48">
 </head>
 <body>
 <h1 class="sr-only">Screenplay Editor – Dr. Merfat Alardawi</h1>
@@ -200,6 +200,7 @@
   <button type="button" id="btnDrafts">Drafts</button>
   <button type="button" id="btnTitlePage" data-ui="titlePage" aria-pressed="true">Title page</button>
   <button type="button" id="btnPanel" data-ui="panel" aria-pressed="false" aria-controls="sidePanel">Scenes</button>
+  <button type="button" id="btnPlanning" aria-pressed="false" aria-controls="planView">Planning</button>
   <button type="button" id="btnStructure" aria-pressed="false" aria-controls="structView">Structure</button>
   <button type="button" id="btnHelp" data-ui="help">Help</button>
   <input type="file" id="fileInput" accept=".screenplay,.json,.txt,.fountain,text/plain,application/json" hidden>
@@ -291,6 +292,28 @@
     <div id="svTimeline"></div>
     <div id="svBoard" hidden></div>
     <div class="sr-only" id="svLive" aria-live="polite"></div>
+  </section>
+  <!-- v1.48 Planning view: logline and synopsis, kept apart from the script and never exported with it -->
+  <section class="sv pv" id="planView" aria-labelledby="pvTitle" hidden>
+    <div class="pv-print-area" id="pvPrintArea"></div>
+    <div class="sv-bar">
+      <button type="button" class="sv-btn sv-back" id="pvBack"></button>
+      <h2 id="pvTitle" tabindex="-1"></h2>
+      <div class="pv-tabs" role="tablist" id="pvTabs">
+        <button type="button" role="tab" id="pvTab-logline" data-tab="logline" aria-controls="pvPanel-logline" aria-selected="true"></button>
+        <button type="button" role="tab" id="pvTab-synopsis" data-tab="synopsis" aria-controls="pvPanel-synopsis" aria-selected="false" tabindex="-1"></button>
+      </div>
+      <span class="grow"></span>
+      <div class="pv-print-wrap">
+        <button type="button" class="sv-btn" id="pvPrint" aria-haspopup="menu" aria-expanded="false" aria-controls="pvPrintMenu"></button>
+        <div class="sv-menu pv-print-menu" id="pvPrintMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-print="tab"></button>
+          <button type="button" role="menuitem" data-print="both"></button>
+        </div>
+      </div>
+    </div>
+    <p class="sv-note pv-intro" id="pvIntro"></p>
+    <div id="pvPanels"></div>
   </section>
   <!-- Title page: its own page before page 1; not numbered and not counted in the page total -->
   <section class="tp-wrap" id="tpWrap">
@@ -414,7 +437,7 @@
 </dialog>
 <dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
 
-<script src="app.js?v=1.47"></script>
+<script src="app.js?v=1.48"></script>
 <script src="visitor-counter.js?v=1.36" defer></script>
 </body>
 </html>

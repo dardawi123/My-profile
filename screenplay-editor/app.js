@@ -1,6 +1,7 @@
 /* Screenplay Editor — behaviour (used by index.html)
    v1.46: "AI assistant" menu (Ask / Rewrite / Paste suggestion), tested first as a separate test copy.
-   v1.47: Structure view (timeline + beat board), tested first as a separate test copy. */
+   v1.47: Structure view (timeline + beat board), tested first as a separate test copy.
+   v1.48: Planning view (logline + synopsis), tested first as a separate test copy; Arabic counts follow number agreement. */
 (function () {
 'use strict';
 
@@ -60,6 +61,26 @@ const PAGE_COLOR_IDS = Object.keys(PAGE_COLORS);
 const pageColorOf = n => PAGE_COLORS[state.pageColors[n]] || '#ffffff';
 
 /* ===================== LANGUAGE ===================== */
+/** v1.48: Arabic number agreement (Dr. Alardawi's rule, 12 Dec 2026). The number always comes first, in the digits 0–9,
+    so in Arabic it stands on the right of the word: 1 كلمة، 2 كلمتان، 3–10 كلمات، 11 كلمة فأكثر.
+    f = [singular, dual, plural (3–10), singular for 11–99, singular for 100+]. shown = the number as displayed (default n). */
+function arCount(n, f, shown) {
+  const s = shown === undefined ? String(n) : shown, r = n % 100;
+  if (n === 1) return s + ' ' + f[0];
+  if (n === 2) return s + ' ' + f[1];
+  if (r >= 3 && r <= 10) return s + ' ' + f[2];
+  if (r >= 11 && r <= 99) return s + ' ' + f[3];
+  return s + ' ' + f[4];
+}
+const AR_N = {
+  word: ['كلمة', 'كلمتان', 'كلمات', 'كلمة', 'كلمة'],
+  sentence: ['جملة', 'جملتان', 'جمل', 'جملة', 'جملة'],
+  minute: ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة', 'دقيقة'],
+  page: ['صفحة', 'صفحتان', 'صفحات', 'صفحة', 'صفحة'],
+  line: ['سطر', 'سطران', 'أسطر', 'سطراً', 'سطر'],
+  speech: ['حوار', 'حواران', 'حوارات', 'حواراً', 'حوار'],
+  char: ['حرف', 'حرفان', 'أحرف', 'حرفاً', 'حرف']
+};
 const T = {
   en: {
     appName: 'Screenplay Editor', owner: 'Dr. Merfat Alardawi', element: 'Element', new: 'New', help: 'Help', titlePh: 'Script title',
@@ -143,7 +164,7 @@ const T = {
     appName: 'محرر السيناريو', owner: 'د. مرفت العرضاوي', element: 'العنصر', new: 'جديد', help: 'مساعدة', titlePh: 'عنوان النص',
     types: { scene: 'عنوان المشهد', action: 'وصف الحدث', character: 'الشخصية',
              paren: 'ملاحظة أداء', dialogue: 'الحوار', transition: 'الانتقال' },
-    page: (p, n) => `صفحة ${p} من ${n}`, minutes: n => `≈ ${n} دقيقة`,
+    page: (p, n) => `صفحة ${p} من ${n}`, minutes: n => `≈ ${arCount(n, AR_N.minute)}`,
     saved: 'محفوظ في هذا المتصفح', saving: 'جارٍ الحفظ…',
     confirmNew: 'هل تريد بدء نص جديد فارغ؟ سيُستبدل النص الحالي.',
     hintEnter: 'Enter', hintTab: 'Tab', newLine: 'سطر جديد:',
@@ -192,7 +213,7 @@ const T = {
     confirmRestore: n => `هل تريد استبدال النسخة الحالية بالمسودة «${n}»؟\n\nستُحفظ نسختك الحالية أولاً كمسودة، فلا يضيع شيء.`,
     beforeRestore: n => `قبل استعادة «${n}»`,
     confirmDelete: n => `حذف المسودة «${n}»؟ لا يمكن التراجع عن ذلك.`,
-    viewSub: (d, lines) => `حُفظت ${d} · ${lines} سطراً · للقراءة فقط`,
+    viewSub: (d, lines) => `حُفظت ${d} · ${arCount(lines, AR_N.line)} · للقراءة فقط`,
     cmpSub: (a, d) => `<span class="vw-legend"><span class="add">أُضيف ${a}</span><span class="del">حُذف ${d}</span></span>`,
     cmpSame: 'لا توجد فروق: النسختان متطابقتان.',
     cmpTitle: (a, b) => `${a} ← ${b}`,
@@ -215,7 +236,7 @@ const T = {
     creditDefault: 'تأليف', tpTitlePh: 'عنوان النص', tpCreditPh: 'تأليف', tpAuthorPh: 'اسم الكاتب',
     tpBasedPh: 'مقتبس عن… (اختياري)', tpContactPh: 'معلومات التواصل (اختياري): الاسم، البريد، الهاتف',
     tpDraftPh: 'المسودة والتاريخ (اختياري)',
-    untitled: '(عنوان مشهد فارغ)', pageShort: p => `ص ${p}`, speeches: n => n === 1 ? 'حوار واحد' : (n === 2 ? 'حواران' : `${n} حوارات`)
+    untitled: '(عنوان مشهد فارغ)', pageShort: p => `ص ${p}`, speeches: n => arCount(n, AR_N.speech)
   }
 };
 
@@ -310,7 +331,8 @@ const SAMPLE = {
 const ed = document.getElementById('editor');
 const paper = document.getElementById('paper');
 const state = { lang: 'en', arFont: 'naskh', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [],
-                structure: null };   // v1.47: Structure view data (beat assignments), see STRUCTURE VIEW
+                structure: null,     // v1.47: Structure view data (beat assignments), see STRUCTURE VIEW
+                planning: null };    // v1.48: logline and synopsis, see PLANNING VIEW
 const tx = () => T[state.lang];
 
 function blocks() { return Array.from(ed.children); }
@@ -368,6 +390,7 @@ function getDoc() {
     paper: state.paper, sceneNumbers: state.sceneNumbers, contd: state.contd,
     drafts: state.drafts,          // saved drafts travel with the script (never exported)
     structure: svDocData(),        // v1.47: beat assignments for the Structure view (never exported)
+    planning: pvDocData(),         // v1.48: logline, synopsis and their ticks for the Planning view (never exported)
     blocks: docBlocks()
   };
 }
@@ -398,6 +421,7 @@ function loadDoc(doc) {
   list.forEach(b => ed.appendChild(makeBlock(TYPES.includes(b.type) ? b.type : 'action', b.text, b.id)));
   state.structure = readStructure(doc.structure);
   svReset();
+  state.planning = readPlanning(doc.planning);   // v1.48: older files open with an empty planning part
   applyLanguage();
   undoReset();
   refresh();
@@ -885,6 +909,7 @@ function applyLanguage() {
   draftLabels();
   aiLabels();
   svLabels();
+  pvLabels();
   if (inPreview()) showPreviewWarn();
 }
 
@@ -1200,7 +1225,7 @@ function saveDraft() {
 const draftById = id => state.drafts.find(d => d.id === id);
 
 /** Show script lines in the read-only viewer, with optional diff marks. */
-function showInViewer(doc, lines, title, subHtml, draft) {
+function showInViewer(doc, lines, title, subHtml, draft, planRows) {
   const v = document.getElementById('viewer');
   v.lang = doc.lang === 'ar' ? 'ar' : 'en';
   v.dir = doc.lang === 'ar' ? 'rtl' : 'ltr';
@@ -1213,6 +1238,7 @@ function showInViewer(doc, lines, title, subHtml, draft) {
     applyDir(d, l.text, doc.lang);
     v.appendChild(d);
   });
+  pvViewerPart(v, planRows);                 // v1.48: the planning part, after the script
   document.getElementById('vwTitle').textContent = title;
   document.getElementById('vwSub').innerHTML = subHtml;
   viewing = draft || null;
@@ -1222,7 +1248,8 @@ function showInViewer(doc, lines, title, subHtml, draft) {
 }
 function viewDraft(d) {
   const L = tx();
-  showInViewer(d.doc, d.doc.blocks, d.name, esc(L.viewSub(fmtDate(d.savedAt, true), d.doc.blocks.length)), d);
+  const vr = pvRows(d.doc.planning);
+  showInViewer(d.doc, d.doc.blocks, d.name, esc(L.viewSub(fmtDate(d.savedAt, true), d.doc.blocks.length)) + (vr.length ? ' · ' + pvJumpHtml(pvTx().planJump) : ''), d, vr);
 }
 /** Line-by-line differences (longest common subsequence). A changed line shows as deleted + added. */
 function diffLines(a, b) {
@@ -1252,7 +1279,14 @@ function compareVersions(idA, idB) {
   const A = get(idA), B = get(idB);
   if (!A || !B) return;
   const r = diffLines(A.doc.blocks, B.doc.blocks);
-  showInViewer(B.doc, r.lines, L.cmpTitle(A.name, B.name), (r.added || r.deleted) ? L.cmpSub(r.added, r.deleted) : esc(L.cmpSame), null);
+  const pr = diffLines(pvRows(A.doc.planning), pvRows(B.doc.planning));   // v1.48: planning compared separately
+  const planChanged = pr.added || pr.deleted;
+  // v1.48: with planning in either version, say so for the script and the planning separately, with a jump to the Planning part
+  const hasPlan = pr.lines.some(l => l.text.trim());
+  const scriptPart = (r.added || r.deleted) ? (hasPlan ? esc(pvTx().scriptLbl) + ' ' : '') + L.cmpSub(r.added, r.deleted)
+                   : (hasPlan ? esc(pvTx().scriptSame) : esc(L.cmpSame));
+  const sub = scriptPart + (hasPlan ? ' · ' + pvJumpHtml(planChanged ? pvTx().cmpPlan : pvTx().cmpPlanSame) : '');
+  showInViewer(B.doc, r.lines, L.cmpTitle(A.name, B.name), sub, null, pr.lines);
 }
 function restoreDraft(d) {
   const L = tx();
@@ -1383,6 +1417,7 @@ function markCurrentScene() {
 function goToBlock(i, off) {
   const b = blocks()[i];
   if (!b) return;
+  if (pvIsOpen()) pvClose(true);           // v1.48: same for the Planning view
   if (svIsOpen()) svClose(true);           // v1.47: a jump from the Structure view (or the side panel) goes back to the script
   ed.focus();
   setCaret(b, off || 0);
@@ -1983,12 +2018,14 @@ function buildPrint() {
 let titleBeforePrint = null;
 window.addEventListener('beforeprint', () => {
   if (svIsOpen()) { svBeforePrint(); titleBeforePrint = document.title; document.title = fileBase() + ' - ' + svTx().btn; return; }   // v1.47
+  if (pvIsOpen()) { pvBeforePrint(); titleBeforePrint = document.title; document.title = fileBase() + ' - ' + pvTx().btn; return; }   // v1.48
   if (!document.getElementById('printArea').children.length) buildPrint();   // Ctrl+P / browser menu
   titleBeforePrint = document.title;
   document.title = fileBase();                 // becomes the suggested PDF file name
 });
 window.addEventListener('afterprint', () => {
   svAfterPrint();
+  pvAfterPrint();
   document.getElementById('printArea').innerHTML = '';
   if (titleBeforePrint) document.title = titleBeforePrint;
 });
@@ -2001,6 +2038,7 @@ const PDF_TIP_KEY = 'screenplay-editor.hidePdfSteps';
 const pdfDlg = document.getElementById('pdfDlg');
 function exportPdf() {
   if (svIsOpen()) { svPrint(); return; }      // v1.47: in the Structure view, PDF prints the view
+  if (pvIsOpen()) { pvPrint('tab'); return; } // v1.48: in the Planning view, PDF prints the open tab
   // Safari ignores the paper size set by the page (@page size) and keeps the last one used in its print window,
   // so in Safari the paper-size steps are always shown (for A4 too: a print window left on Letter spills A4 pages)
   const L = tx(), paperName = state.paper === 'letter' ? L.paperLetter : L.paperA4;
@@ -2212,7 +2250,7 @@ function toToolbar() {
 }
 function fromToolbar() {
   const back = escBack;
-  if (svIsOpen() && !(back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]'))) { svFocus(); return; }
+  if ((svIsOpen() || pvIsOpen()) && !(back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]'))) { svIsOpen() ? svFocus() : pvFocus(); return; }
   if (back && back.el && back.el !== ed && document.contains(back.el) && !back.el.closest('[hidden]')) { back.el.focus(); return; }
   ed.focus();
   if (back && back.range && ed.contains(back.range.startContainer)) {
@@ -2296,7 +2334,7 @@ const AI_T = {
     selHd: n => n === 1 ? 'السطر المحدد' : `الأسطر المحددة (${n})`,
     qLbl: 'سؤالك', qPh: 'مثال: كيف يصبح صمتها أكثر تأثيراً دون إضافة حوار؟',
     iLbl: 'كيف تريد تغييره؟', iPh: 'مثال: اجعل الحوار حجازياً أكثر. / اختصر أسطر وصف الحدث.',
-    size: (w, c) => `حجم الطلب: نحو ${w.toLocaleString('ar')} كلمة (${c.toLocaleString('ar')} حرفاً). يتضمن قائمة المشاهد والمشهد الحالي والأسطر المحددة فقط، وليس النص كاملاً.`,
+    size: (w, c) => `حجم الطلب: نحو ${arCount(w, AR_N.word, w.toLocaleString('en-US'))} (${arCount(c, AR_N.char, c.toLocaleString('en-US'))}). يتضمن قائمة المشاهد والمشهد الحالي والأسطر المحددة فقط، وليس النص كاملاً.`,
     long: ' الطلب طويل؛ تحديد مقطع أقصر قد يعطي إجابة أدق.',
     needText: 'اكتب سؤالك أو تعليماتك أولاً.',
     needQ: 'اكتب سؤالك أولاً، ثم اضغط زر النسخ.', needI: 'اكتب كيف تريد تغييره أولاً، ثم اضغط زر النسخ.',
@@ -2313,7 +2351,7 @@ const AI_T = {
     replyUnreadable: 'لم تُعثر على أسطر سيناريو في الرد، فلم يتغير شيء. تأكد من نسخ الرد كاملاً.',
     origHd: 'الأصل', suggHd: 'الاقتراح', notesHd: 'ملاحظات مساعد الذكاء الاصطناعي (لا تُضاف إلى النص)', noNotes: 'لا توجد ملاحظات في الرد.',
     warnNoNotes: 'لا يحتوي الرد على سطر ---NOTES---، لذلك يُعرض الرد كله كاقتراح. راجعه جيداً قبل القبول.',
-    warnUnlabeled: n => n === 1 ? 'سطر واحد بلا تسمية عنصر، فعُرض كوصف حدث (مميز بالأصفر). عدّله بعد القبول إن لزم.' : `${n} أسطر بلا تسمية عنصر، فعُرضت كوصف حدث (مميزة بالأصفر). عدّلها بعد القبول إن لزم.`,
+    warnUnlabeled: n => n === 1 ? 'سطر واحد بلا تسمية عنصر، فعُرض كوصف حدث (مميز بالأصفر). عدّله بعد القبول إن لزم.' : `${arCount(n, AR_N.line)} بلا تسمية عنصر، فعُرضت كوصف حدث (مميزة بالأصفر). عدّلها بعد القبول إن لزم.`,
     noLabel: 'بلا تسمية ← وصف الحدث',
     back: 'رجوع', reject: 'رفض', accept: 'قبول',
     changedSince: 'عُدّلت هذه الأسطر بعد نسخ طلب إعادة الكتابة. هل تريد استبدالها بالاقتراح على أي حال؟',
@@ -2337,7 +2375,7 @@ const aiTx = () => AI_T[state.lang];
 const $ai = id => document.getElementById(id);
 const aiPanel = $ai('aiPanel'), btnAi = $ai('btnAi'), aiMenu = $ai('aiMenu');
 // mode: 'ask' | 'rewrite' | 'paste' | 'compare'. pending: the lines a Rewrite request was copied for.
-const ai = { mode: null, sel: null, pending: null, parsed: null, copied: false };
+const ai = { mode: null, sel: null, pending: null, parsed: null, copied: false, plan: null };   // plan: { tab } when asked from the Planning view (v1.48)
 
 /* --- which lines are selected --- */
 function aiBlockOf(n) {
@@ -2402,6 +2440,7 @@ function aiElementLine(type, text, indent) {
   return indent + '[' + AI_LABEL[type] + '] ' + text.replace(/\n/g, '\n' + indent + '    ');
 }
 function aiBuildPackage(kind, sel, question) {
+  if (ai.plan && kind === 'ask') return pvBuildPackage(ai.plan.tab, question);   // v1.48: planning text only, never the screenplay
   const bs = blocks(), ar = state.lang === 'ar';
   const lbl = (en, arT) => ar ? `${en} / ${arT}` : en;
   // the scene(s) the selection is in: from the scene heading before it to the line before the next heading
@@ -2526,12 +2565,22 @@ function aiRender() {
   const A = aiTx(), mode = ai.mode;
   if (!mode) return;
   $ai('aiTitle').textContent = { ask: A.askTitle, rewrite: A.rewriteTitle, paste: A.pasteTitle, compare: A.compareTitle }[mode];
-  if (mode === 'ask' || mode === 'rewrite') {
+  if ((mode === 'ask' || mode === 'rewrite') && ai.plan) {           // v1.48: Ask about a logline or synopsis
+    $ai('aiCompose').hidden = false;
+    const PL = pvTx(), t = PL[ai.plan.tab], text = state.planning[ai.plan.tab];
+    $ai('aiComposeIntro').textContent = PL.askIntro(t.name);
+    $ai('aiSelHd').textContent = t.lbl + ' (' + pvCountText(ai.plan.tab, text, PL) + ')';
+    const box = $ai('aiSelLines'); box.textContent = '';
+    const d = document.createElement('div'); d.className = 'ai-text pv-ai-text'; d.dir = 'auto'; d.textContent = text.trim() ? text : '—';
+    box.appendChild(d);
+  } else if (mode === 'ask' || mode === 'rewrite') {
     $ai('aiCompose').hidden = false;
     const rows = aiSelData(ai.sel);
     $ai('aiComposeIntro').textContent = mode === 'ask' ? A.askIntro : A.rewriteIntro;
     $ai('aiSelHd').textContent = A.selHd(rows.length);
     aiFillLines($ai('aiSelLines'), rows);
+  }
+  if (mode === 'ask' || mode === 'rewrite') {
     $ai('aiQuestionLbl').textContent = mode === 'ask' ? A.qLbl : A.iLbl;
     $ai('aiQuestion').placeholder = mode === 'ask' ? A.qPh : A.iPh;
     $ai('aiCancel').textContent = A.cancel;
@@ -2539,7 +2588,7 @@ function aiRender() {
     $ai('aiToPaste').textContent = A.toPaste;
     $ai('aiToPaste').hidden = !(mode === 'rewrite' && ai.copied);
     aiUpdateSize();
-    $ai('aiCopy').disabled = !$ai('aiQuestion').value.trim();
+    $ai('aiCopy').disabled = !$ai('aiQuestion').value.trim() || (!!ai.plan && !state.planning[ai.plan.tab].trim());
   } else if (mode === 'paste') {
     $ai('aiPasteBox').hidden = false;
     $ai('aiPasteIntro').textContent = ai.pending ? A.pasteIntro : A.pasteNone;
@@ -2575,7 +2624,7 @@ function aiUpdateSize() {
   const A = aiTx(), pkg = aiBuildPackage(ai.mode, ai.sel, $ai('aiQuestion').value);
   const words = pkg.split(/\s+/).filter(Boolean).length, long = pkg.length > 30000;
   const el = $ai('aiSize');
-  el.textContent = A.size(words, pkg.length) + (long ? A.long : '');
+  el.textContent = (ai.plan ? pvTx().size(words, pkg.length, pvTx()[ai.plan.tab].name) : A.size(words, pkg.length)) + (long ? A.long : '');
   el.classList.toggle('long', long);
 }
 /** The Copy button works only when a question (Ask) or an instruction (Rewrite) has been typed.
@@ -2583,8 +2632,10 @@ function aiUpdateSize() {
 function aiCheckQuestion(fromInput) {
   if (ai.mode !== 'ask' && ai.mode !== 'rewrite') return;
   const A = aiTx(), empty = !$ai('aiQuestion').value.trim();
-  $ai('aiCopy').disabled = empty;
-  if (empty) aiStatus(ai.mode === 'ask' ? A.needQ : A.needI);
+  const noPlan = !!ai.plan && !state.planning[ai.plan.tab].trim();     // v1.48: nothing to ask about yet
+  $ai('aiCopy').disabled = empty || noPlan;
+  if (noPlan) aiStatus(pvTx().needText(pvTx()[ai.plan.tab].name));
+  else if (empty) aiStatus(ai.mode === 'ask' ? A.needQ : A.needI);
   else if (fromInput) aiStatus('');
 }
 function aiStatus(text, ok) {
@@ -2594,6 +2645,7 @@ function aiStatus(text, ok) {
 }
 function aiOpen(kind) {
   setAiMenu(false);
+  ai.plan = null;
   if (kind === 'paste') { aiShow('paste'); (ai.pending ? $ai('aiReply') : $ai('aiPasteCancel')).focus(); return; }
   ai.sel = aiCurrentSel();
   aiMenuSel = null;
@@ -2608,12 +2660,32 @@ function aiOpen(kind) {
 function aiClose() {
   aiPanel.hidden = true;
   ai.mode = null;
+  if (ai.plan) {                               // v1.48: back to the planning text it was opened from
+    const tab = ai.plan.tab; ai.plan = null;
+    const ta = document.getElementById('pvText-' + tab);
+    if (pvIsOpen() && ta) { ta.focus(); return; }
+  }
   ed.focus();
   if (lastPos) setCaretPos(lastPos);
+}
+/** v1.48: Ask about the logline or synopsis: the same panel, with the question filled in (editable). */
+function aiOpenPlan(tab) {
+  if (!PV_TABS.includes(tab)) return;
+  setAiMenu(false);
+  ai.plan = { tab };
+  ai.sel = null;
+  ai.copied = false;
+  $ai('aiQuestion').value = pvTx()[tab].q;
+  $ai('aiPackage').hidden = true;
+  aiStatus('');
+  aiShow('ask');
+  aiCheckQuestion(false);
+  $ai('aiQuestion').focus();
 }
 async function aiCopy() {
   const A = aiTx(), q = $ai('aiQuestion').value;
   if (!q.trim()) { aiStatus(A.needText); $ai('aiQuestion').focus(); return; }
+  if (ai.plan && !state.planning[ai.plan.tab].trim()) return;
   const pkg = aiBuildPackage(ai.mode, ai.sel, q);
   if (ai.mode === 'rewrite') {
     const els = blocks().slice(ai.sel.i0, ai.sel.i1 + 1);
@@ -2792,7 +2864,7 @@ const SV_T = {
     title: 'البنية', back: 'العودة إلى النص', timeline: 'الخط الزمني', board: 'لوحة النقاط الدرامية', model: 'النموذج',
     models: { '12': '12 نقطة (الافتراضي)', '10': '10 نقاط (فيلم قصير)', stc: 'نموذج بليك سنايدر «أنقذ القطة» (15 نقطة) — عدسة اختيارية' },
     print: 'طباعة هذا العرض', tipPrint: 'طباعة هذا العرض، أو حفظه PDF من نافذة الطباعة',
-    tlNote: (p, min) => `${p === 1 ? 'صفحة واحدة' : (p === 2 ? 'صفحتان' : p + ' صفحات')} · ${min} (تقديري). مواضع المشاهد تقديرية من الصفحات على الشاشة. في الأفلام القصيرة تهمّ النِّسَب لا أرقام الصفحات.`,
+    tlNote: (p, min) => `${arCount(p, AR_N.page)} · ${min} (تقديري). مواضع المشاهد تقديرية من الصفحات على الشاشة. في الأفلام القصيرة تهمّ النِّسَب لا أرقام الصفحات.`,
     bdNote: 'اسحب المشهد إلى نقطة درامية، أو استخدم «تعيين إلى نقطة». يمكن أن ينتمي المشهد إلى أكثر من نقطة، وأن تضم النقطة عدة مشاهد. النص نفسه لا يتغير أبداً.',
     noScenes: 'لا توجد عناوين مشاهد بعد. أضف عناوين المشاهد في النص لتظهر هنا.',
     guidesHd: 'العلامات الإرشادية (نموذج سيد فيلد)', guidesNote: 'إرشادات تقريبية، لا قواعد. هل أقرب مشهد هو فعلاً نقطة تحوّل؟',
@@ -2916,7 +2988,7 @@ function svFocus() { document.getElementById('svTitle').focus({ preventScroll: t
 
 function svOpen() {
   if (svIsOpen()) return;
-  svBack = { y: window.scrollY, pos: lastPos };
+  svBack = pvIsOpen() ? pvHandOver() : { y: window.scrollY, pos: lastPos };   // v1.48: one view at a time
   svEl.hidden = false;
   document.body.classList.add('sv-open');
   btnStructure.classList.add('on'); btnStructure.setAttribute('aria-pressed', 'true');
@@ -3239,6 +3311,427 @@ HELP.ar += `<h2>عرض البنية</h2>
    <tr><td><b>طباعة هذا العرض</b></td><td>يطبع الخط الزمني أو لوحة النقاط مع العنوان والتاريخ؛ اختر <b>حفظ بتنسيق PDF</b> في نافذة الطباعة للاحتفاظ به للمحاضرة.</td></tr>
   </table>
   <p>تُحفظ التعيينات مع النص (في هذا المتصفح وفي المسودات وفي ملف <i>.screenplay</i>)، ولا تدخل أبداً في تصدير النص إلى PDF أو Word أو النص العادي. اللوحة أداة للكتابة والتدريس، ولا تحل محل ورقة النقاط الدرامية في المرحلة الرابعة.</p>`;
+
+/* ===================== PLANNING VIEW ===================== */
+// v1.48 (Planning_View_Feature.md): a small Planning view with two tabs, Logline and Synopsis, where students write
+// and check their plan before the screenplay. Like the Structure view it replaces the pages while open.
+//  - Planning text is separate data (state.planning), saved in autosave, drafts and the .screenplay file;
+//    it never appears in the screenplay's PDF, Word, text, Fountain or Markdown exports, nor on the title page.
+//  - Word/sentence counts and the checklists are guidance only: nothing is blocked, graded or approved here.
+//    Ticks are the writer's own; the editor never ticks them.
+//  - Typing uses the writing box's own undo; it never enters the screenplay's Undo history.
+//  - "AI assistant: Ask about this …" reuses the Ask panel with a package that holds only the planning text.
+const PV_TABS = ['logline', 'synopsis'];
+const PV_T = {
+  en: {
+    btn: 'Planning', tip: 'Planning view: write and check your logline and synopsis before the screenplay (never exported with the script)',
+    title: 'Planning', back: 'Back to script',
+    intro: 'Plan your story before the screenplay. Saved with the script; never included in the screenplay’s PDF, Word or text export.',
+    print: 'Print this view ▾', tipPrint: 'Print this tab or both tabs, or save them as a PDF in the print window',
+    printTab: 'This tab', printBoth: 'Both tabs', tabsLbl: 'Planning stages',
+    checksHd: 'Checklist', planningHd: 'Planning (not part of the script)', cmpPlan: 'Planning changed (see below)',
+    cmpPlanSame: 'Planning: no differences', scriptSame: 'Script: no differences', scriptLbl: 'Script:', planJump: 'Planning (see below)',
+    words: n => `${n} word${n === 1 ? '' : 's'}`, sentences: n => `${n} sentence${n === 1 ? '' : 's'}`,
+    needText: t => `Write your ${t} first, then click Copy.`,
+    askIntro: t => `Your question and your ${t} are copied, ready to paste into your AI assistant. Nothing in the script changes.`,
+    size: (w, c, t) => `Package size: about ${w.toLocaleString()} words (${c.toLocaleString()} characters). It holds your ${t} only, never the screenplay.`,
+    logline: {
+      tab: 'Logline', name: 'logline', stage: 'Logline (Stage 1)',
+      expl: 'One or two sentences: who wants what, what stands in the way, and what is at stake. Don’t reveal the ending.',
+      lbl: 'Your logline', ph: 'Write your logline here…', guide: 'Guide: 25–50 words, up to 3 sentences',
+      checksIntro: 'Tick what your logline already has.',
+      checks: ['A clear protagonist', 'A triggering event or goal', 'A main obstacle', 'Clear stakes', 'The ending is not revealed'],
+      note: 'Formula: protagonist + triggering event or goal + obstacle + stakes.',
+      ai: 'AI assistant: Ask about this logline',
+      q: 'Assess this logline: protagonist, goal, obstacle, stakes and hook. Suggest improvements without rewriting my idea.'
+    },
+    synopsis: {
+      tab: 'Synopsis', name: 'synopsis', stage: 'Synopsis (Stage 2)',
+      expl: 'The whole story in connected prose: present tense, third person, about one A4 page. Unlike the logline, include the ending.',
+      lbl: 'Your synopsis', ph: 'Write your synopsis here…', guide: 'Guide: about one A4 page, 350–500 words',
+      checksIntro: 'Tick what your synopsis already has.',
+      checks: ['The protagonist and their world', 'The event that disrupts it', 'The goal and the main obstacles', 'The climax', 'The ending, revealed'],
+      note: 'Order: setup → inciting incident → rising action → climax → resolution.',
+      ai: 'AI assistant: Ask about this synopsis',
+      q: 'Assess this synopsis: structure, cause and effect, climax and ending. Suggest improvements without rewriting my story.'
+    },
+    untitled: 'Untitled script',
+    helpHtml: `<h2>Planning view (logline and synopsis)</h2>
+  <p>Click <b>Planning</b> in the toolbar to plan your story before the screenplay. The view has two tabs. <b>Back to script</b> (or <kbd>Esc</kbd>) returns to the page where you were.</p>
+  <table>
+   <tr><td><b>Logline</b></td><td>One or two sentences: who wants what, what stands in the way, and what is at stake, without the ending. Guide: 25–50 words, up to 3 sentences.</td></tr>
+   <tr><td><b>Synopsis</b></td><td>The whole story in connected prose, present tense, third person, including the ending. Guide: about one A4 page, 350–500 words.</td></tr>
+   <tr><td><b>Counts and checklist</b></td><td>The word and sentence counts are approximate and only a guide. The checklist is for you to tick; the editor never ticks it, never grades your work and never approves a stage.</td></tr>
+   <tr><td><b>AI assistant</b></td><td><b>Ask about this logline/synopsis</b> copies your text and a ready-made question (you can change it) for your AI assistant. It never includes the screenplay.</td></tr>
+   <tr><td><b>Print this view</b></td><td>Prints this tab or both tabs with the title, date, count and ticked checklist; choose <b>Save as PDF</b> in the print window to keep it.</td></tr>
+  </table>
+  <p>Planning text is saved with the script (this browser, drafts and the <i>.screenplay</i> file). It is never included in the screenplay’s PDF, Word, text, Fountain or Markdown export.</p>`
+  },
+  ar: {
+    btn: 'التخطيط', tip: 'عرض التخطيط: اكتب جملتك الفرضية وملخصك وراجعهما قبل السيناريو (لا يُصدَّر أبداً مع النص)',
+    title: 'التخطيط', back: 'العودة إلى النص',
+    intro: 'خطّط لقصتك قبل كتابة السيناريو. يُحفظ مع النص، ولا يظهر أبداً في تصدير السيناريو إلى PDF أو Word أو نص.',
+    print: 'طباعة هذا العرض ▾', tipPrint: 'طباعة هذا التبويب أو التبويبين معاً، أو حفظهما PDF من نافذة الطباعة',
+    printTab: 'هذا التبويب', printBoth: 'التبويبان معاً', tabsLbl: 'مراحل التخطيط',
+    checksHd: 'قائمة التحقق', planningHd: 'التخطيط (ليس جزءاً من النص)', cmpPlan: 'تغيّر التخطيط (انظر أدناه)',
+    cmpPlanSame: 'التخطيط: لا توجد فروق', scriptSame: 'النص: لا توجد فروق', scriptLbl: 'النص:', planJump: 'التخطيط (انظر أدناه)',
+    words: n => arCount(n, AR_N.word), sentences: n => arCount(n, AR_N.sentence),
+    needText: t => `اكتب ${t} أولاً، ثم اضغط زر النسخ.`,
+    askIntro: t => `يُنسخ سؤالك و${t} جاهزَين للصق في مساعد الذكاء الاصطناعي. لا يتغير شيء في النص.`,
+    size: (w, c, t) => `حجم الطلب: نحو ${arCount(w, AR_N.word, w.toLocaleString('en-US'))} (${arCount(c, AR_N.char, c.toLocaleString('en-US'))}). يتضمن ${t} فقط، وليس السيناريو.`,
+    logline: {
+      tab: 'الجملة الفرضية', en: 'Logline', name: 'جملتك الفرضية', stage: 'الجملة الفرضية (المرحلة 1)',
+      expl: 'جملة أو جملتان: من يريد ماذا، وما الذي يقف في طريقه، وما الذي على المحك. لا تكشف النهاية.',
+      lbl: 'جملتك الفرضية', ph: 'اكتب جملتك الفرضية هنا…', guide: 'إرشاد: 25–50 كلمة، حتى 3 جمل',
+      checksIntro: 'ضع علامة على ما تتضمنه جملتك.',
+      checks: ['شخصية رئيسية واضحة', 'حدث محفّز أو هدف', 'عقبة رئيسية', 'رهانات واضحة', 'النهاية غير مكشوفة'],
+      note: 'الصيغة: الشخصية الرئيسية + الحدث المحفّز أو الهدف + العقبة + الرهانات.',
+      ai: 'المساعد الذكي: اسأل عن هذه الجملة',
+      q: 'قيّم هذه الجملة الفرضية: الشخصية الرئيسية، والهدف، والعقبة، والرهانات، وعنصر الجذب. اقترح تحسينات دون إعادة كتابة فكرتي.'
+    },
+    synopsis: {
+      tab: 'الملخص', en: 'Synopsis', name: 'ملخصك', stage: 'الملخص (المرحلة 2)',
+      expl: 'القصة كاملة في نثر متصل: بالمضارع وبضمير الغائب، في صفحة A4 تقريباً. وعلى خلاف الجملة الفرضية، اذكر النهاية.',
+      lbl: 'ملخصك', ph: 'اكتب ملخصك هنا…', guide: 'إرشاد: صفحة A4 تقريباً، 350–500 كلمة',
+      checksIntro: 'ضع علامة على ما يتضمنه ملخصك.',
+      checks: ['الشخصية الرئيسية وعالمها', 'الحدث الذي يقلب هذا العالم', 'الهدف والعقبات الرئيسية', 'الذروة', 'النهاية، مكشوفة'],
+      note: 'الترتيب: التمهيد ← الحدث المحفّز ← تصاعد الأحداث ← الذروة ← الحل.',
+      ai: 'المساعد الذكي: اسأل عن هذا الملخص',
+      q: 'قيّم هذا الملخص: البنية، والسببية بين الأحداث، والذروة، والنهاية. اقترح تحسينات دون إعادة كتابة قصتي.'
+    },
+    untitled: 'نص بلا عنوان',
+    helpHtml: `<h2>عرض التخطيط (الجملة الفرضية والملخص)</h2>
+  <p>اضغط <b>التخطيط</b> في شريط الأدوات لتخطط لقصتك قبل السيناريو. في العرض تبويبان. <b>العودة إلى النص</b> (أو <kbd>Esc</kbd>) تعيدك إلى الموضع الذي كنت فيه.</p>
+  <table>
+   <tr><td><b>الجملة الفرضية</b></td><td>جملة أو جملتان: من يريد ماذا، وما الذي يقف في طريقه، وما الذي على المحك، دون كشف النهاية. إرشاد: 25–50 كلمة، حتى 3 جمل.</td></tr>
+   <tr><td><b>الملخص</b></td><td>القصة كاملة في نثر متصل، بالمضارع وبضمير الغائب، مع ذكر النهاية. إرشاد: صفحة A4 تقريباً، 350–500 كلمة.</td></tr>
+   <tr><td><b>العدّ وقائمة التحقق</b></td><td>عدد الكلمات والجمل تقريبي وللإرشاد فقط. قائمة التحقق تضع عليها العلامات بنفسك؛ المحرر لا يضع علامات، ولا يقيّم عملك، ولا يعتمد أي مرحلة.</td></tr>
+   <tr><td><b>المساعد الذكي</b></td><td><b>اسأل عن هذه الجملة/هذا الملخص</b> ينسخ نصك وسؤالاً جاهزاً (يمكنك تعديله) لمساعد الذكاء الاصطناعي. لا يتضمن السيناريو أبداً.</td></tr>
+   <tr><td><b>طباعة هذا العرض</b></td><td>يطبع هذا التبويب أو التبويبين معاً مع العنوان والتاريخ والعدد وقائمة التحقق؛ اختر <b>حفظ بتنسيق PDF</b> في نافذة الطباعة للاحتفاظ به.</td></tr>
+  </table>
+  <p>يُحفظ نص التخطيط مع النص (في هذا المتصفح وفي المسودات وفي ملف <i>.screenplay</i>)، ولا يدخل أبداً في تصدير السيناريو إلى PDF أو Word أو نص أو Fountain أو Markdown.</p>`
+  }
+};
+HELP.en += PV_T.en.helpHtml;
+HELP.ar += PV_T.ar.helpHtml;
+const pvTx = () => PV_T[state.lang];
+/** A tab's name for the interface: in Arabic, Arabic with the English in brackets on its own (isolated) part. */
+function pvTabHtml(tab, L) {
+  L = L || pvTx();
+  const t = L[tab];
+  return t.en ? `${esc(t.tab)} <bdi class="pv-en">(${esc(t.en)})</bdi>` : esc(t.tab);
+}
+
+/* --- data --- */
+const pvEmptyChecks = () => [false, false, false, false, false];
+/** The planning part of a saved script, checked so a damaged or edited file cannot break the editor. Older files: empty. */
+function readPlanning(p) {
+  const o = { logline: '', synopsis: '', checks: { logline: pvEmptyChecks(), synopsis: pvEmptyChecks() }, tab: 'logline' };
+  if (!p || typeof p !== 'object') return o;
+  PV_TABS.forEach(t => {
+    if (typeof p[t] === 'string') o[t] = p[t];
+    const c = p.checks && p.checks[t];
+    if (Array.isArray(c)) o.checks[t] = pvEmptyChecks().map((_, k) => c[k] === true);
+  });
+  if (PV_TABS.includes(p.tab)) o.tab = p.tab;
+  return o;
+}
+function pvDocData() {
+  const P = state.planning || readPlanning(null);
+  return { logline: P.logline, synopsis: P.synopsis, checks: { logline: P.checks.logline.slice(), synopsis: P.checks.synopsis.slice() }, tab: P.tab };
+}
+
+/* --- counting (approximate; shown as a guide only) --- */
+// A word is a run of letters, digits and Arabic marks (harakat, shadda); an apostrophe or hyphen inside a word keeps it
+// whole ("don't", "self-made"), and so does a decimal point between digits ("3.5").
+const PV_WORD_RE = /[\p{L}\p{N}\p{M}]+(?:['’\-‐][\p{L}\p{N}\p{M}]+|(?<=\p{N})[.,٫]\p{N}+)*/gu;
+function pvWords(t) { const m = (t || '').match(PV_WORD_RE); return m ? m.length : 0; }
+// A sentence ends with . ! ? ؟ or … (a run like "?!" counts once) or a line break; a last part without punctuation counts too.
+function pvSentences(t) {
+  let n = 0;
+  (t || '').split(/\n+/).forEach(line => {
+    line.split(/[.!?؟…]+(?=[\s"'”’»)\]]|$)/u).forEach(part => { if (/[\p{L}\p{N}]/u.test(part)) n++; });
+  });
+  return n;
+}
+function pvCountText(tab, text, L) {
+  L = L || pvTx();
+  const w = L.words(pvWords(text));
+  return tab === 'logline' ? w + ' · ' + L.sentences(pvSentences(text)) : w;
+}
+
+/* --- the view --- */
+const pvEl = document.getElementById('planView');
+const btnPlanning = document.getElementById('btnPlanning');
+const pvPrintBtn = document.getElementById('pvPrint'), pvPrintMenu = document.getElementById('pvPrintMenu');
+let pvBack = null, pvPrintMode = 'tab';
+function pvIsOpen() { return !pvEl.hidden; }
+function pvFocus() { document.getElementById('pvTitle').focus({ preventScroll: true }); }
+function pvOpen() {
+  if (pvIsOpen()) return;
+  if (svIsOpen()) { pvBack = svBack; svClose(true); }     // one view at a time; going back still returns to the script position
+  else pvBack = { y: window.scrollY, pos: lastPos };
+  pvEl.hidden = false;
+  document.body.classList.add('pv-open');
+  btnPlanning.classList.add('on'); btnPlanning.setAttribute('aria-pressed', 'true');
+  pvShowTab(state.planning.tab, false);
+  pvLoadFonts();                                  // ready for printing
+  window.scrollTo(0, 0);
+  pvFocus();
+}
+/** Back to the script. jumping=true: the caller moves on itself (a jump from the side panel, or the Structure view). */
+function pvClose(jumping) {
+  if (!pvIsOpen()) return;
+  pvMenu(false);
+  if (ai.plan && !aiPanel.hidden) { aiPanel.hidden = true; ai.mode = null; ai.plan = null; }
+  pvEl.hidden = true;
+  document.body.classList.remove('pv-open');
+  btnPlanning.classList.remove('on'); btnPlanning.setAttribute('aria-pressed', 'false');
+  refresh();
+  if (jumping) return;
+  const back = pvBack;
+  ed.focus({ preventScroll: true });
+  if (back && back.pos) { setCaretPos(back.pos); lastPos = back.pos; }
+  window.scrollTo(0, back ? back.y : 0);
+}
+/** Opening the Structure view from the Planning view: close this one and hand over the place to go back to. */
+function pvHandOver() { const b = pvBack; pvClose(true); return b || { y: window.scrollY, pos: lastPos }; }
+btnPlanning.onclick = () => pvIsOpen() ? pvClose() : pvOpen();
+
+/** Builds both tab panels (on start and on every language change). The texts come from state.planning. */
+function pvBuild() {
+  const L = pvTx(), P = state.planning || readPlanning(null);
+  const host = document.getElementById('pvPanels');
+  host.textContent = '';
+  PV_TABS.forEach(tab => {
+    const t = L[tab];
+    const panel = document.createElement('div');
+    panel.className = 'pv-panel'; panel.id = 'pvPanel-' + tab;
+    panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', 'pvTab-' + tab);
+    panel.hidden = tab !== P.tab;
+    panel.innerHTML =
+      `<h3 class="sv-h3 pv-h">${pvTabHtml(tab, L)}</h3>` +
+      `<p class="pv-expl">${esc(t.expl)}</p>` +
+      `<div class="pv-grid">` +
+        `<div class="pv-main">` +
+          `<label class="pv-lbl" for="pvText-${tab}">${esc(t.lbl)}</label>` +
+          `<textarea class="pv-text pv-${tab}" id="pvText-${tab}" dir="auto" rows="${tab === 'logline' ? 4 : 16}" spellcheck="true" ` +
+            `aria-describedby="pvCount-${tab}" placeholder="${esc(t.ph)}"></textarea>` +
+          `<p class="pv-count" id="pvCount-${tab}"><b class="pv-c"></b> <span class="pv-guide">· ${esc(t.guide)}</span></p>` +
+          `<button type="button" class="sv-btn pv-ai" data-ask="${tab}">${esc(t.ai)}</button>` +
+        `</div>` +
+        `<fieldset class="pv-checks"><legend>${esc(t.checksIntro)}</legend>` +
+          t.checks.map((c, k) => `<label class="pv-check"><input type="checkbox" data-tab="${tab}" data-k="${k}"> <span>${esc(c)}</span></label>`).join('') +
+          `<p class="pv-formula">${esc(t.note)}</p>` +
+        `</fieldset>` +
+      `</div>`;
+    host.appendChild(panel);
+    const ta = panel.querySelector('textarea');
+    ta.value = P[tab];
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = P.checks[tab][+cb.dataset.k]; });
+    pvUpdateCount(tab);
+  });
+}
+function pvUpdateCount(tab) {
+  const el = document.querySelector('#pvCount-' + tab + ' .pv-c');
+  if (el) el.textContent = pvCountText(tab, state.planning[tab]);
+}
+function pvShowTab(tab, focusTab) {
+  if (!PV_TABS.includes(tab)) tab = 'logline';
+  if (state.planning.tab !== tab) { state.planning.tab = tab; saveSoon(); }
+  PV_TABS.forEach(t => {
+    const b = document.getElementById('pvTab-' + t), on = t === tab;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+    const panel = document.getElementById('pvPanel-' + t);
+    if (panel) panel.hidden = !on;
+  });
+  if (focusTab) document.getElementById('pvTab-' + tab).focus();
+}
+function pvLabels() {
+  const L = pvTx();
+  btnPlanning.textContent = L.btn; btnPlanning.title = L.tip;
+  document.getElementById('pvTitle').textContent = L.title;
+  document.getElementById('pvBack').textContent = (state.lang === 'ar' ? '→ ' : '← ') + L.back;
+  document.getElementById('pvIntro').textContent = L.intro;
+  document.getElementById('pvTabs').setAttribute('aria-label', L.tabsLbl);
+  PV_TABS.forEach(t => { document.getElementById('pvTab-' + t).innerHTML = pvTabHtml(t, L); });
+  pvPrintBtn.textContent = L.print; pvPrintBtn.title = L.tipPrint;
+  pvPrintMenu.setAttribute('aria-label', L.print.replace(' ▾', ''));
+  pvPrintMenu.querySelector('[data-print=tab]').textContent = L.printTab;
+  pvPrintMenu.querySelector('[data-print=both]').textContent = L.printBoth;
+  if (!state.planning) state.planning = readPlanning(null);
+  pvBuild();
+  pvShowTab(state.planning.tab, false);
+}
+
+/* typing, ticks and tabs (saved by autosave; never part of the screenplay's Undo) */
+pvEl.addEventListener('input', e => {
+  const ta = e.target.closest('textarea.pv-text');
+  if (!ta) return;
+  const tab = ta.id.replace('pvText-', '');
+  if (!PV_TABS.includes(tab)) return;
+  state.planning[tab] = ta.value;
+  pvUpdateCount(tab);
+  saveSoon();
+  if (ai.plan && ai.plan.tab === tab && !aiPanel.hidden) { aiRender(); aiCheckQuestion(true); }   // keep the Ask panel's copy of the text current
+});
+pvEl.addEventListener('change', e => {
+  const cb = e.target.closest('input[type=checkbox][data-tab]');
+  if (!cb || !PV_TABS.includes(cb.dataset.tab)) return;
+  state.planning.checks[cb.dataset.tab][+cb.dataset.k] = cb.checked;
+  saveSoon();
+});
+document.getElementById('pvTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) pvShowTab(b.dataset.tab, true); });
+document.getElementById('pvTabs').addEventListener('keydown', e => {
+  const i = PV_TABS.indexOf(state.planning.tab), rtl = state.lang === 'ar';
+  let j = -1;
+  if (e.key === 'ArrowRight') j = rtl ? i - 1 : i + 1;
+  else if (e.key === 'ArrowLeft') j = rtl ? i + 1 : i - 1;
+  else if (e.key === 'Home') j = 0;
+  else if (e.key === 'End') j = PV_TABS.length - 1;
+  else return;
+  e.preventDefault();
+  pvShowTab(PV_TABS[(j + PV_TABS.length) % PV_TABS.length], true);
+});
+pvEl.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) aiOpenPlan(b.dataset.ask); });
+document.getElementById('pvBack').onclick = () => pvClose();
+pvEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && pvPrintMenu.hidden) { e.preventDefault(); pvClose(); }
+});
+
+/* the "Print this view" menu: this tab or both tabs */
+function pvMenu(open, focusFirst) {
+  pvPrintMenu.hidden = !open;
+  pvPrintBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focusFirst) pvPrintMenu.querySelector('button').focus();
+}
+pvPrintBtn.onclick = () => pvMenu(pvPrintMenu.hidden, true);
+pvPrintMenu.addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (b) { pvMenu(false); pvPrintBtn.focus(); pvPrint(b.dataset.print); } });
+pvPrintMenu.addEventListener('keydown', e => {
+  const items = [...pvPrintMenu.querySelectorAll('button')], k = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pvMenu(false); pvPrintBtn.focus(); }
+  else if (e.key === 'Tab') pvMenu(false);
+});
+document.addEventListener('mousedown', e => { if (!pvPrintMenu.hidden && !e.target.closest('.pv-print-wrap')) pvMenu(false); });
+
+/* --- printing the view (Print this view, the PDF button or Cmd/Ctrl+P while the view is open) --- */
+let pvPageCss = null, pvPrepared = false;   // pvPrepared: the print copy is already built (Print this view), so beforeprint keeps it
+/** Fills the print copy: title and date, then for each tab its heading with the count, the text and the checklist. */
+function pvBeforePrint() {
+  if (pvPrepared) return;   // v1.48: rebuilding at the moment Safari prints left the title blank
+  const L = pvTx(), P = state.planning, d = fmtDate(new Date().toISOString(), false);
+  const tabs = pvPrintMode === 'both' ? PV_TABS : [P.tab];
+  const head = document.getElementById('pvPrintArea');
+  const what = tabs.map(t => `<bdi>${pvTabHtml(t, L)}</bdi>`).join(' · ');
+  const titleText = state.title || L.untitled;
+  // v1.48: an Arabic title uses the script's Arabic font (a local font, loaded before printing), whatever the interface language
+  let h = `<h1 dir="auto"${textDir(titleText) === 'rtl' ? ' class="pv-ar" lang="ar"' : ''}>${esc(titleText)}</h1><p>${esc(L.title)}: ${what} · <bdi>${esc(d)}</bdi></p>`;
+  tabs.forEach((t, n) => {
+    const T2 = L[t], text = P[t];
+    h += `<section class="pv-pr${n ? ' pv-pr-next' : ''}">` +
+      `<div class="pv-pr-block"><h2>${pvTabHtml(t, L)}</h2><p class="pv-pr-count">${esc(pvCountText(t, text, L))} · ${esc(T2.guide)}</p></div>` +
+      // v1.48: each paragraph its own block, single-spaced, so a one-page synopsis prints on one page with its checklist
+      `<div class="pv-pr-block pv-pr-text">${text.trim() ? text.split('\n').filter(l => l.trim()).map(l => `<p dir="auto">${esc(l)}</p>`).join('') : '<p>—</p>'}</div>` +
+      `<div class="pv-pr-block pv-pr-checks"><h3>${esc(L.checksHd)}</h3><ul>` +
+        T2.checks.map((c, k) => `<li><span class="pv-box" aria-hidden="true">${P.checks[t][k] ? '☑' : '☐'}</span> ${esc(c)}</li>`).join('') +
+      `</ul><p class="pv-formula">${esc(T2.note)}</p></div></section>`;
+  });
+  head.innerHTML = h;
+  if (pvPageCss === null) pvPageCss = pageSizeStyle.textContent;
+  pageSizeStyle.textContent = '@media print { @page { size: auto; margin: 13mm; } }';
+}
+function pvAfterPrint() {
+  pvPrepared = false;
+  if (pvPageCss !== null) { pageSizeStyle.textContent = pvPageCss; pvPageCss = null; }
+  pvPrintMode = 'tab';
+}
+function pvPrint(mode) {
+  pvMenu(false);
+  pvPrintMode = mode === 'both' ? 'both' : 'tab';
+  pvPrepared = false;
+  pvBeforePrint();
+  pvPrepared = true;
+  // v1.48: wait until every font the print copy needs (Arabic title and text included) is loaded and drawn, then print
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  if (document.fonts) pvLoadFonts().then(() => document.fonts.ready).then(go, go); else go();
+}
+/** Starts loading the fonts the printed Planning view uses (also when the view opens, so Cmd/Ctrl+P finds them ready). */
+function pvLoadFonts() {
+  if (!document.fonts) return Promise.resolve();
+  const css = getComputedStyle(document.documentElement);
+  const ar = css.getPropertyValue('--ar-font').trim() || '"Noto Naskh Arabic"';
+  const disp = css.getPropertyValue('--display-font').trim() || 'serif';
+  const sample = 'عربي Aa1 ' + (state.title || '');
+  return Promise.all([`700 20px ${ar}`, `400 16px ${ar}`, `700 20px ${disp}`, `700 17px ${disp}`]
+    .map(f => document.fonts.load(f, sample).catch(() => null)));
+}
+
+/* --- drafts: the planning part shown at the end of View and Compare (never exported) --- */
+/** Planning as plain rows for the draft viewer, labelled in the interface language. Empty planning gives no rows. */
+function pvRows(p) {
+  const L = pvTx(), P = readPlanning(p), rows = [];
+  PV_TABS.forEach(t => {
+    const has = P[t].trim() || P.checks[t].some(Boolean);
+    if (!has) return;
+    rows.push({ type: 'pv-h', text: L[t].en ? `${L[t].tab} (${L[t].en})` : L[t].tab });
+    P[t].split('\n').forEach(line => rows.push({ type: 'pv-t', text: line }));
+    L[t].checks.forEach((c, k) => rows.push({ type: 'pv-c', text: (P.checks[t][k] ? '☑ ' : '☐ ') + c }));
+  });
+  return rows;
+}
+function pvViewerPart(v, rows) {
+  if (!rows || !rows.length) return;
+  const box = document.createElement('div');
+  box.className = 'vw-plan';
+  box.tabIndex = -1;
+  const h = document.createElement('h3'); h.textContent = pvTx().planningHd; box.appendChild(h);
+  rows.forEach(r => {
+    if (!r.text.trim()) return;
+    const d = document.createElement(r.type === 'pv-h' ? 'h4' : 'p');
+    d.className = r.type + (r.mark ? ' diff-' + r.mark : '');
+    d.dir = 'auto';
+    d.textContent = r.text;
+    box.appendChild(d);
+  });
+  v.appendChild(box);
+}
+
+/** A small button in the viewer's header that scrolls down to the Planning part (so it is easy to find). */
+function pvJumpHtml(label) { return `<button type="button" class="vw-jump" data-jump="plan">${esc(label)} ↓</button>`; }
+document.getElementById('vwSub').addEventListener('click', e => {
+  if (!e.target.closest('[data-jump=plan]')) return;
+  const box = document.querySelector('#viewer .vw-plan');
+  if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); box.focus({ preventScroll: true }); }
+});
+
+/* --- the Ask package for planning text (never contains the screenplay) --- */
+function pvBuildPackage(tab, question) {
+  const ar = state.lang === 'ar', P = state.planning, text = P[tab];
+  const lbl = (en, arT) => ar ? `${en} / ${arT}` : en;
+  const scriptDir = ar ? 'rtl' : 'ltr';
+  const mixed = text.split('\n').some(l => { const d = textDir(l); return d && d !== scriptDir; });
+  let language = ar ? 'Arabic / العربية' : 'English';
+  if (mixed) language += ar ? ' (contains English lines / فيه أسطر إنجليزية)' : ' (contains Arabic lines)';
+  const E = PV_T.en[tab], A = PV_T.ar[tab];
+  const w = pvWords(text), s = pvSentences(text);
+  // v1.48: in the Arabic interface the count follows Arabic agreement, number first («38 كلمة · 1 جملة»)
+  const count = ar ? pvCountText(tab, text, PV_T.ar)
+                   : `${w} word${w === 1 ? '' : 's'}` + (tab === 'logline' ? `, ${s} sentence${s === 1 ? '' : 's'}` : '');
+  const L = [];
+  L.push('[Screenplay Editor — Ask]');
+  L.push(lbl('Script title', 'عنوان النص') + ': ' + (state.title.trim() || aiTx().untitled));
+  L.push(lbl('Language', 'اللغة') + ': ' + language);
+  L.push(lbl('Stage', 'المرحلة') + ': ' + lbl(E.stage, A.stage));
+  L.push(lbl(E.tab, A.tab) + ` (${count}):`);
+  text.replace(/\r\n?/g, '\n').split('\n').forEach(l => L.push('  ' + l));
+  L.push(lbl('My question', 'سؤالي') + ': ' + question.trim());
+  return L.join('\n');
+}
 
 /* ===================== START ===================== */
 const saved = loadSaved();

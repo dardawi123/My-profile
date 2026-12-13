@@ -333,10 +333,23 @@
               <i class="fa-solid fa-briefcase nav-icon"></i>
               <span>Academic Activities</span>
             </a>
-            <a href="teaching-en.html">
-              <i class="fa-solid fa-graduation-cap nav-icon"></i>
-              <span>Teaching</span>
-            </a>
+            <!-- Teaching + its pages (dropdown, December 2026) -->
+            <div class="nav-dropdown">
+              <div class="nav-dropdown__row">
+                <a href="teaching-en.html">
+                  <i class="fa-solid fa-graduation-cap nav-icon"></i>
+                  <span>Teaching</span>
+                </a>
+                <button type="button" class="nav-dropdown__toggle" aria-expanded="false" aria-controls="teachingMenu" aria-label="Teaching pages">
+                  <svg class="nav-dropdown__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <ul class="nav-dropdown__menu" id="teachingMenu">
+                <li><a href="/pages/profile-en/research-tools-en.html">Research Tools</a></li>
+                <li><a href="/pages/profile-en/criticism-cards-en.html">Criticism Theories</a></li>
+                <li><a href="/screenplay-editor/?lang=en" target="_blank" rel="noopener">Screenplay Editor <span class="nav-dropdown__ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+              </ul>
+            </div>
             <a href="training-en.html">
               <i class="fa-solid fa-chalkboard-user nav-icon"></i>
               <span>Training</span>

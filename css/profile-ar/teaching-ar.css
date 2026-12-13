@@ -2045,3 +2045,483 @@ html[lang="ar"] .footer-heading {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* =====================================================================
+   AUDIOVISUAL CRITICISM CARDS (December 2026)
+   - Teaching page: small "Illustrated cards" link in the course list
+     (the Teaching card itself reuses the Research Tools .tools-teaser)
+   - Card pages (criticism-cards-en/ar.html): intro with the series
+     cover, grids of portrait cards, and the full-card viewer (<dialog>)
+   The same block is in teaching-en.css and teaching-ar.css.
+   ===================================================================== */
+
+/* Teaching page: link after "Audiovisual Criticism" in the course list */
+.course-cards-link,
+.course-cards-link:link,
+.course-cards-link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: 0.6rem;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--link-color, var(--main-color));
+  white-space: nowrap;
+}
+.course-cards-link:hover {
+  color: color-mix(in srgb, var(--link-color, var(--main-color)) 70%, black);
+}
+body.dark .course-cards-link:hover {
+  color: color-mix(in srgb, var(--link-color, var(--main-color)) 60%, white);
+}
+
+/* Shared rule — links with an arrow ("Illustrated cards →", "View the cover →"):
+   only the words are underlined, never the arrow, in every state
+   (normal, visited, hover, focus) and in light and dark mode.
+   Markup: <… class="has-arrow"><span class="has-arrow__text">Words</span>
+           <span class="tools-arrow" aria-hidden="true">→</span></…> */
+.has-arrow,
+a.has-arrow:link,
+a.has-arrow:visited,
+a.has-arrow:hover,
+a.has-arrow:focus-visible,
+a:hover .has-arrow,
+a:focus-visible .has-arrow,
+.has-arrow .tools-arrow {
+  text-decoration: none;
+}
+.has-arrow .has-arrow__text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Card page: intro text beside the series cover */
+/* Width of the cover and of a card that is alone in its row on small screens */
+.resources {
+  --crit-solo-width: min(13rem, 62vw);
+}
+.crit-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+}
+.crit-intro__text {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 0.6613rem + 1.0323vw, 1.5rem);
+  min-width: 0;
+}
+.crit-cover {
+  width: clamp(10rem, 7rem + 7vw, 14rem);
+}
+.crit-cover__link,
+.crit-cover__link:link,
+.crit-cover__link:visited {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--res-accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.crit-cover__link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 400 / 533;
+  border-radius: 12px;
+  border: 1px solid var(--res-border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--main-color) 75%, #000),
+    var(--main-color));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.crit-cover__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+.crit-cover__link:focus-visible {
+  outline: 2px solid var(--res-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .crit-cover__link:hover img {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+  }
+}
+/* Phones and tablets held upright: cover under the text, centred */
+@media (max-width: 767.98px) {
+  .crit-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crit-cover {
+    justify-self: center;
+    width: var(--crit-solo-width);
+  }
+}
+
+/* Card grid: about 4 per row on laptops, 2 per row on phones */
+.crit-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+}
+@media (max-width: 767.98px) {
+  .crit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A card alone in its row (a one-card section, or the last of an odd number)
+     is centred and as wide as the cover card */
+  .crit-grid > .crit-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: var(--crit-solo-width);
+  }
+}
+@media (max-width: 599.98px) {
+  .crit-grid {
+    gap: 0.75rem;
+  }
+}
+
+/* One card: portrait thumbnail, number badge, title, one link */
+.crit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.9rem;
+  background: var(--res-surface);
+  border: 1px solid var(--res-border);
+  border-radius: var(--res-radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.crit-card__media {
+  position: relative;
+  aspect-ratio: 400 / 533;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--main-color) 75%, #000),
+    var(--main-color));
+}
+.crit-card__media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+/* Title — overrides the banded .container2 h3 style */
+.resources .crit-card__title {
+  flex: 1;
+  margin: 0;
+  padding: 0 0.9rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--heading-color);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+/* Number badge beside the title (kept off the picture so it never covers
+   the card's own printed title) */
+.crit-card__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.05rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: var(--main-color);
+  color: var(--text-white-color);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.crit-card__name {
+  font-family: inherit;
+}
+/* The link: a visible "Open full card" line; the whole card is clickable */
+.crit-card__link,
+.crit-card__link:link,
+.crit-card__link:visited {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline: 0.9rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--res-border);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--res-accent);
+  text-decoration: none;
+}
+.crit-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* Keyboard focus: ring around the whole card (as on the Research Tools cards) */
+.crit-card__link:focus-visible {
+  outline: none;
+}
+.crit-card:focus-within {
+  outline: 2px solid var(--res-accent);
+  outline-offset: 3px;
+}
+.crit-card:focus-within:not(:has(:focus-visible)) {
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .crit-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--res-border-hover);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  }
+  .crit-card:hover .crit-card__media img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 599.98px) {
+  .crit-card {
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+  .resources .crit-card__title {
+    padding: 0 0.65rem;
+    font-size: 0.98rem;
+    gap: 0.4rem;
+  }
+  .crit-card__num {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.78rem;
+  }
+  .crit-card__link,
+  .crit-card__link:link,
+  .crit-card__link:visited {
+    margin-inline: 0.65rem;
+    padding-top: 0.55rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---- Full-card viewer (<dialog>) ---- */
+html.viewer-open {
+  overflow: hidden; /* the page behind does not scroll */
+}
+.card-viewer {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: min(96vw, 44rem);
+  max-width: 96vw;
+  max-height: 96vh;
+  background: var(--card-bg-color);
+  color: var(--text-black-color);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+@supports (height: 100dvh) {
+  .card-viewer { max-height: 96dvh; }
+}
+.card-viewer::backdrop {
+  background: rgba(5, 10, 12, 0.82);
+}
+.card-viewer__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.card-viewer__bar,
+.card-viewer__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  padding-inline-start: 1rem;
+}
+.card-viewer__bar {
+  padding-inline-end: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-black-color) 12%, transparent);
+}
+.card-viewer__nav {
+  justify-content: space-between;
+  padding-inline-start: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--text-black-color) 12%, transparent);
+}
+.card-viewer__heading {
+  flex: 1;
+  min-width: 0;
+}
+.card-viewer__count {
+  margin: 0;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--text-black-color) 72%, transparent);
+}
+.card-viewer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--heading-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The viewer opens with focus on the card area (no ring for mouse or touch);
+   keyboard users press Tab to reach the buttons */
+.card-viewer__inner:focus {
+  outline: none;
+}
+/* Close button: 44 x 44 px tap area, with a smaller, lighter visible circle */
+.card-viewer__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--link-color, var(--main-color));
+  cursor: pointer;
+}
+.card-viewer__close-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--link-color, var(--main-color));
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+.card-viewer__close-icon svg {
+  display: block;
+}
+/* Focus ring for keyboard users only, drawn inside the 44 px area
+   so the window edge can never cut it off */
+.card-viewer__close:focus {
+  outline: none;
+}
+.card-viewer__close:focus-visible {
+  outline: 2px solid var(--link-color, var(--main-color));
+  outline-offset: 0;
+}
+.card-viewer__btn:focus:not(:focus-visible),
+.card-viewer__full:focus:not(:focus-visible) {
+  outline: none;
+}
+.card-viewer__btn:focus-visible,
+.card-viewer__full:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+.card-viewer__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.75rem;
+  overflow: auto;
+  background: color-mix(in srgb, var(--main-color) 6%, var(--card-bg-color));
+}
+/* Card size: as large as fits between the two bars, never distorted */
+.card-viewer__img {
+  display: block;
+  width: min(100%, calc((96vh - 8.5rem) * 0.75));
+  height: auto;
+  aspect-ratio: 1086 / 1448;
+  border-radius: 8px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--main-color) 75%, #000),
+    var(--main-color));
+}
+@supports (height: 100dvh) {
+  .card-viewer__img { width: min(100%, calc((96dvh - 8.5rem) * 0.75)); }
+}
+.card-viewer__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--main-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main-color) 8%, var(--card-bg-color));
+  color: var(--link-color, var(--main-color));
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.card-viewer__full,
+.card-viewer__full:link,
+.card-viewer__full:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--link-color, var(--main-color));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-viewer__btn:hover {
+    background: color-mix(in srgb, var(--main-color) 18%, var(--card-bg-color));
+  }
+  .card-viewer__close:hover .card-viewer__close-icon {
+    background: color-mix(in srgb, var(--main-color) 12%, transparent);
+  }
+}
+@media (max-width: 420px) {
+  .card-viewer__btn { padding: 0.4rem 0.75rem; font-size: 0.9rem; }
+  .card-viewer__full { font-size: 0.85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crit-card,
+  .crit-card__media img,
+  .crit-cover__link img {
+    transition: none;
+  }
+  .crit-card:hover,
+  .crit-card:hover .crit-card__media img,
+  .crit-cover__link:hover img {
+    transform: none;
+  }
+}

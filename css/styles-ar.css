@@ -2434,3 +2434,125 @@ html[lang="ar"] .footer-heading {
     padding-bottom: 4.75rem;
   }
 }
+
+/* =====================================================================
+   LEARNING RESOURCES (December 2026)
+   One section with three cards: Research Tools, Screenplay Editor and
+   the Audiovisual Criticism illustrated cards. It replaces the separate
+   Research Tools and Screenwriting sections. Three cards side by side on
+   laptops and desktops; one under another on tablets and phones.
+   The same block is in styles-en.css and styles-ar.css.
+   ===================================================================== */
+.learning-resources {
+  scroll-margin-top: 4.5rem; /* /#tools stops below the sticky menu */
+}
+
+.resources-grid {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: min(75rem, 92vw);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
+}
+
+/* One card: same look as the Work in Progress / Research Tools boxes */
+.resource-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 1.25rem 1.4rem 1.1rem;
+  background: var(--card-bg-color);
+  border: 0.1rem solid var(--heading-color);
+  border-inline-start: 0.5rem solid var(--heading-color);
+  border-radius: 10px;
+  box-shadow: 0 8px 30px var(--card-shadow-color);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  scroll-margin-top: 6rem; /* /#screenwriting and /#criticism-cards stop below the menu */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resource-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* "New" badge: gold while the cards are new.
+   MARCH 2027: remove the class new-status in index.html and ar/index.html
+   (and change the word to Available / متاح) — the badge then turns teal. */
+.wip-status.new-status {
+  background: #8C5A12;
+}
+
+.resource-item__title {
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--heading-color);
+}
+
+.resource-item__text {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
+  line-height: 1.65;
+  text-align: start;
+  opacity: 0.9;
+}
+
+/* The link at the bottom of each card */
+.resource-item__link,
+.resource-item__link:link,
+.resource-item__link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
+  color: var(--link-color, var(--main-color));
+}
+.resource-item__link:hover {
+  color: color-mix(in srgb, var(--link-color, var(--main-color)) 70%, black);
+}
+body.dark .resource-item__link:hover {
+  color: color-mix(in srgb, var(--link-color, var(--main-color)) 60%, white);
+}
+
+/* Shared rule — links with an arrow: only the words are underlined,
+   never the arrow (all states, light and dark mode).
+   Same rule as on the Teaching and card pages. */
+.has-arrow,
+a.has-arrow:link,
+a.has-arrow:visited,
+a.has-arrow:hover,
+a.has-arrow:focus-visible,
+.has-arrow .has-arrow__arrow {
+  text-decoration: none;
+}
+.has-arrow .has-arrow__text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Tablets and phones: one card under another */
+@media (max-width: 900px) {
+  .resources-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(40rem, 92vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resource-item {
+    transition: none;
+  }
+  .resource-item:hover {
+    transform: none;
+  }
+}

@@ -297,10 +297,23 @@
               <i class="fa-solid fa-briefcase nav-icon"></i>
               <span>الأنشطة الأكاديمية</span>
             </a>
-            <a href="teaching-ar.html">
-              <i class="fa-solid fa-graduation-cap nav-icon"></i>
-              <span>الخبرة التدريسية</span>
-            </a>
+            <!-- Teaching + its pages (dropdown, December 2026) -->
+            <div class="nav-dropdown">
+              <div class="nav-dropdown__row">
+                <a href="teaching-ar.html">
+                  <i class="fa-solid fa-graduation-cap nav-icon"></i>
+                  <span>الخبرة التدريسية</span>
+                </a>
+                <button type="button" class="nav-dropdown__toggle" aria-expanded="false" aria-controls="teachingMenu" aria-label="صفحات الخبرة التدريسية">
+                  <svg class="nav-dropdown__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <ul class="nav-dropdown__menu" id="teachingMenu">
+                <li><a href="/pages/profile-ar/research-tools-ar.html">أدوات البحث العلمي</a></li>
+                <li><a href="/pages/profile-ar/criticism-cards-ar.html">نظريات النقد</a></li>
+                <li><a href="/screenplay-editor/?lang=ar" target="_blank" rel="noopener">محرّر السيناريو <span class="nav-dropdown__ext" aria-hidden="true">↖</span><span class="sr-only"> (يُفتح في نافذة جديدة)</span></a></li>
+              </ul>
+            </div>
             <a href="training-ar.html">
               <i class="fa-solid fa-chalkboard-user nav-icon"></i>
               <span>التدريب</span>

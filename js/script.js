@@ -222,6 +222,107 @@ function initMenu() {
 }
 
 // ======================================================
+// Teaching dropdown in the navbar (December 2026)
+// Desktop (876 px and wider): the panel opens when the mouse rests on
+// "Teaching" or when the small arrow button is clicked; it closes when the
+// mouse leaves, with Esc, or with a click outside. Arrow keys move between
+// the links. On phones the links are always visible (CSS), so this does
+// nothing there.
+// ======================================================
+function initNavDropdown() {
+    const dropdowns = document.querySelectorAll(".nav-dropdown");
+    if (!dropdowns.length) return;
+
+    const desktop = window.matchMedia("(min-width: 876px)");
+    const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    dropdowns.forEach(dropdown => {
+        const toggle = dropdown.querySelector(".nav-dropdown__toggle");
+        const menu = dropdown.querySelector(".nav-dropdown__menu");
+        if (!toggle || !menu) return;
+
+        const links = Array.from(menu.querySelectorAll("a"));
+        let openTimer = null;
+        let closeTimer = null;
+        let openedByHover = false;
+
+        const isOpen = () => dropdown.classList.contains("is-open");
+
+        function open() {
+            clearTimeout(closeTimer);
+            dropdown.classList.add("is-open");
+            toggle.setAttribute("aria-expanded", "true");
+        }
+
+        function close() {
+            clearTimeout(openTimer);
+            clearTimeout(closeTimer);
+            openedByHover = false;
+            dropdown.classList.remove("is-open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+
+        // Arrow button: open or close (a panel opened by hover stays open)
+        toggle.addEventListener("click", () => {
+            if (isOpen() && openedByHover) {
+                openedByHover = false;
+                return;
+            }
+            isOpen() ? close() : open();
+        });
+
+        // Mouse: short pause before opening, a little longer before closing
+        dropdown.addEventListener("mouseenter", () => {
+            if (!desktop.matches || !mouse.matches) return;
+            clearTimeout(closeTimer);
+            if (isOpen()) return;
+            openTimer = setTimeout(() => {
+                openedByHover = true;
+                open();
+            }, 150);
+        });
+
+        dropdown.addEventListener("mouseleave", () => {
+            if (!desktop.matches || !mouse.matches) return;
+            clearTimeout(openTimer);
+            closeTimer = setTimeout(close, 300);
+        });
+
+        // Keyboard
+        dropdown.addEventListener("keydown", (e) => {
+            if (!desktop.matches) return;
+            const i = links.indexOf(document.activeElement);
+
+            if (e.key === "Escape" && isOpen()) {
+                close();
+                toggle.focus();
+            } else if (e.key === "ArrowDown") {
+                if (document.activeElement === toggle || i > -1) {
+                    e.preventDefault();
+                    open();
+                    links[i < links.length - 1 ? i + 1 : 0].focus();
+                }
+            } else if (e.key === "ArrowUp" && i > -1) {
+                e.preventDefault();
+                links[i > 0 ? i - 1 : links.length - 1].focus();
+            }
+        });
+
+        // Close when focus or a click moves outside the dropdown
+        dropdown.addEventListener("focusout", (e) => {
+            if (!dropdown.contains(e.relatedTarget)) close();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!dropdown.contains(e.target)) close();
+        });
+
+        // Switching between phone and desktop layout resets the panel
+        desktop.addEventListener("change", close);
+    });
+}
+
+// ======================================================
 // Language Switch
 // ======================================================
 function getLanguageSwitchTarget(path) {
@@ -1233,6 +1334,7 @@ function initDigitalResources() {
     // ==================================================
     initThemeAndNavigation();
     initMenu();
+    initNavDropdown();
     initLanguageSwitch();
     initScrollToTop();
 

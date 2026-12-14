@@ -171,7 +171,10 @@ function initMenu() {
         menuToggle.setAttribute("aria-label", "Close menu");
 
         requestAnimationFrame(() => {
-            body.classList.add("no-scroll");
+            // Only if the menu is still open (it may have been closed meanwhile)
+            if (navLinks.classList.contains("show")) {
+                body.classList.add("no-scroll");
+            }
         });
     }
 
@@ -210,8 +213,34 @@ function initMenu() {
 
     menuToggle.addEventListener("keydown", handleButtonKeydown(toggleMenu));
 
+    // NEW (December 2026): close the menu at once, without the slide/fade
+    // animation. Safari on iPhone pauses a page as soon as another tab opens,
+    // and could leave the closing animation half-finished on screen (grey
+    // overlay, half-changed menu icon, menu not responding) when you came back.
+    function closeMenuInstantly() {
+        const parts = [navLinks, menuOverlay, menuToggle]
+            .concat(Array.from(menuToggle.querySelectorAll("*")));
+
+        parts.forEach(el => { el.style.transition = "none"; });
+        closeMenu();
+        void navLinks.offsetWidth; // apply the closed state right now
+
+        setTimeout(() => {
+            parts.forEach(el => { el.style.transition = ""; });
+        }, 50);
+    }
+
     navLinks.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu);
+        // Links that open a new tab (Screenplay Editor) close the menu at once
+        const opensNewTab = link.getAttribute("target") === "_blank";
+        link.addEventListener("click", opensNewTab ? closeMenuInstantly : closeMenu);
+    });
+
+    // NEW (December 2026): whenever you leave the page or come back to it
+    // (switching tabs, the Back button), the menu is reset to fully closed.
+    document.addEventListener("visibilitychange", closeMenuInstantly);
+    window.addEventListener("pageshow", (e) => {
+        if (e.persisted) closeMenuInstantly();
     });
 
     document.addEventListener("keydown", (e) => {
@@ -319,6 +348,13 @@ function initNavDropdown() {
 
         // Switching between phone and desktop layout resets the panel
         desktop.addEventListener("change", close);
+
+        // NEW (December 2026): leaving the page (for example opening the
+        // Screenplay Editor in a new tab) closes the panel, so it is not
+        // left open when you come back
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) close();
+        });
     });
 }
 

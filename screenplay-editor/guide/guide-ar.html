@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F6F6B">
+<title>دليل المستخدم – محرر السيناريو – د. مرفت العرضاوي</title>
+<meta name="description" content="دليل خطوة بخطوة للطلاب لاستخدام محرر السيناريو المجاني: كتابة السيناريو بالعربية أو الإنجليزية، والتخطيط، والبنية، والمسودات، والتصدير إلى PDF وWord.">
+<meta name="author" content="د. مرفت العرضاوي">
+<link rel="canonical" href="https://www.alardawi.com/screenplay-editor/guide/guide-ar.html">
+<link rel="alternate" hreflang="ar" href="https://www.alardawi.com/screenplay-editor/guide/guide-ar.html">
+<link rel="alternate" hreflang="en" href="https://www.alardawi.com/screenplay-editor/guide/guide-en.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/noto-naskh-arabic-arabic-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="guide.css?v=1.2">
+</head>
+<body>
+<a class="skip" href="#content">انتقل إلى الدليل</a>
+
+<header class="g-head">
+  <div class="g-head-in">
+    <a class="g-brand" href="https://www.alardawi.com/ar/" target="_blank" rel="noopener">
+      <img src="../assets/site-logo/logo.webp" alt="" width="48" height="43">
+      <span><b>د. مرفت العرضاوي</b><span>محرر السيناريو · دليل المستخدم</span></span>
+    </a>
+    <nav aria-label="روابط الدليل">
+      <a class="g-btn solid" href="../index.html?lang=ar">افتح المحرر</a>
+      <a class="g-btn" href="guide-ar.pdf" target="_blank" rel="noopener">تحميل PDF</a>
+      <a class="g-btn" href="guide-en.html" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<div class="g-wrap">
+  <nav class="g-toc" aria-label="المحتويات">
+    <h2>المحتويات</h2>
+    <ol>
+      <li><a href="#start">قبل أن تبدأ</a></li>
+      <li><a href="#first-scene">مشهدك الأول في 5 دقائق</a></li>
+      <li><a href="#elements">عناصر السيناريو الستة</a></li>
+      <li><a href="#keys">مفتاحا Enter وTab</a></li>
+      <li><a href="#languages">العربية أو الإنجليزية أو كلتاهما</a></li>
+      <li><a href="#page-setup">صفحة العنوان وإعدادات الصفحة</a></li>
+      <li><a href="#find">المشاهد والشخصيات والبحث</a></li>
+      <li><a href="#planning">عرض التخطيط</a></li>
+      <li><a href="#structure">عرض البنية</a></li>
+      <li><a href="#drafts">المسودات</a></li>
+      <li><a href="#save-export">الحفظ والفتح والتصدير</a></li>
+      <li><a href="#ai">المساعد الذكي</a></li>
+      <li><a href="#shortcuts">اختصارات لوحة المفاتيح</a></li>
+      <li><a href="#problems">مشكلات شائعة</a></li>
+    </ol>
+  </nav>
+
+  <main id="content">
+    <div class="g-hero">
+      <h1>محرر السيناريو: دليل المستخدم</h1>
+      <p>يشرح لك هذا الدليل خطوة بخطوة كيف تكتب سيناريو منسّقاً تنسيقاً احترافياً بالعربية أو الإنجليزية، وكيف تخطّط لقصتك، وتراجع بنيتها، وتحتفظ بمسوداتك، وتسلّم نصك بصيغة PDF.</p>
+      <p>لا تحتاج إلى خبرة سابقة في برامج كتابة السيناريو. ابدأ بقراءة الأقسام من 1 إلى 4، وارجع إلى بقية الأقسام عند الحاجة.</p>
+      <p class="meta">لإصدار محرر السيناريو 1.49 · ديسمبر 2026 · د. مرفت العرضاوي، جامعة الملك عبدالعزيز</p>
+    </div>
+
+    <!-- 1 -->
+    <section class="g-sec" id="start">
+      <h2><span class="n">1</span>قبل أن تبدأ</h2>
+      <ul>
+        <li><b>المحرر مجاني ولا يحتاج إلى حساب.</b> افتحه في متصفح الإنترنت (سفاري أو كروم أو إيدج أو فايرفوكس) على حاسوب محمول أو مكتبي. الحاسوب بلوحة مفاتيح هو الأنسب؛ شاشة الجوال صغيرة جداً على كتابة السيناريو.</li>
+        <li><b>المحرر ينسّق عنك.</b> عليك أن تكتب فقط، والمحرر يضع كل سطر في مكانه الصحيح من الصفحة ويحسب عدد الصفحات. الصفحة الواحدة تعادل دقيقة تقريباً من زمن العرض.</li>
+        <li><b>يدعم العربية والإنجليزية.</b> النص العربي يُكتب من اليمين إلى اليسار بخط عربي، والنص الإنجليزي من اليسار إلى اليمين.</li>
+        <li><b>يعمل دون إنترنت</b> بعد أن تُفتح الصفحة، لأن جميع خطوطه محفوظة معه.</li>
+      </ul>
+      <div class="warn">
+        <p><b>أين يُحفظ عملي؟</b> يحفظ المحرر نصك تلقائياً <b>في هذا المتصفح على هذا الجهاز</b> (يظهر في الشريط السفلي «محفوظ في هذا المتصفح»)، و<b>لا</b> يُحفظ على الإنترنت. إذا انتقلت إلى جهاز آخر، أو استخدمت نافذة خاصة، أو مسحت سجل المتصفح، فلن تجده.</p>
+        <p>لذلك اضغط <span class="ui">حفظ</span> باستمرار، فينزّل ملفاً بامتداد <bdi>.screenplay</bdi> يمكنك الاحتفاظ به أو إرساله بالبريد أو فتحه على أي جهاز. اعتبر هذا الملف نسختك الحقيقية.</p>
+      </div>
+      <figure>
+        <img src="img/ar-toolbar.webp" alt="شريط أدوات المحرر مع أرقام توضيحية" width="2048" height="314" loading="lazy">
+        <figcaption>شريط الأدوات. الأرقام تقابل القائمة أدناه.</figcaption>
+      </figure>
+      <ul class="legend">
+        <li><b class="k">1</b>الشعار (يفتح موقع alardawi.com) ورابط <span class="ui">→ الخبرة التدريسية</span> (للعودة إلى صفحة التدريس)</li>
+        <li><b class="k">2</b>عنوان النص</li>
+        <li><b class="k">3</b>قائمة <span class="ui">العنصر</span>: نوع السطر الحالي</li>
+        <li><b class="k">4</b>لغة النص: <span class="ui">العربية</span> / <span class="ui en">English</span></li>
+        <li><b class="k">5</b>الخط العربي وحجمه</li>
+        <li><b class="k">6</b>لون الصفحة</li>
+        <li><b class="k">7</b>الورق: <bdi>A4</bdi> أو <bdi>Letter</bdi> أمريكي</li>
+        <li><b class="k">8</b><span class="ui">أرقام المشاهد</span> و<span class="ui">متابعة</span></li>
+        <li><b class="k">9</b><span class="ui">جديد</span> و<span class="ui">فتح…</span> و<span class="ui">حفظ</span></li>
+        <li><b class="k">10</b><span class="ui">حفظ PDF</span> و<span class="ui">Word</span> و<span class="ui">تصدير ▾</span></li>
+        <li><b class="k">11</b><span class="ui">المساعد الذكي ▾</span></li>
+        <li><b class="k">12</b><span class="ui">المسودات</span></li>
+        <li><b class="k">13</b><span class="ui">صفحة العنوان</span> (إظهار أو إخفاء)</li>
+        <li><b class="k">14</b><span class="ui">المشاهد</span>: لوحة جانبية للمشاهد والشخصيات والبحث</li>
+        <li><b class="k">15</b>عرض <span class="ui">التخطيط</span> وعرض <span class="ui">البنية</span></li>
+        <li><b class="k">16</b><span class="ui">مساعدة</span>: مرجع مختصر داخل المحرر</li>
+      </ul>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 2 -->
+    <section class="g-sec" id="first-scene">
+      <h2><span class="n">2</span>مشهدك الأول في 5 دقائق</h2>
+      <ol class="steps">
+        <li><b>افتح المحرر</b>، واضغط <span class="ui">جديد</span> إن كان في الصفحة نص سابق (سيسألك قبل استبدال أي شيء). تأكد أن <span class="ui">العربية</span> هي المحددة في شريط الأدوات. ولكتابة نص إنجليزي اضغط <span class="ui en">English</span>.</li>
+        <li><b>اكتب العنوان</b> في خانة العنوان في الأعلى (مثلاً: <i>المحاضرة الأخيرة</i>). سيظهر أيضاً في صفحة العنوان.</li>
+        <li><b>انقر على الصفحة الأولى.</b> السطر الأول هو <b>عنوان المشهد</b>. اكتب «داخلي. استوديو الجامعة – ليل» ثم اضغط <kbd>Enter</kbd>.</li>
+        <li>السطر الجديد هو <b>وصف الحدث</b>. صِف ما نراه: «مقاعد فارغة. جهاز عرض وحيد يطنّ. سارة (20ات) تجلس وحدها.» ثم اضغط <kbd>Enter</kbd>.</li>
+        <li>اضغط <kbd>Tab</kbd> ليتحول السطر إلى <b>الشخصية</b>. اكتب «سارة» ثم اضغط <kbd>Enter</kbd>.</li>
+        <li>أنت الآن في <b>الحوار</b>. اكتب ما تقوله، مثلاً: «مشهد واحد بس. واحد وبس.» ثم اضغط <kbd>Enter</kbd> لتعود إلى وصف الحدث.</li>
+        <li>لإنهاء المشهد اكتب «قطع إلى:» في سطر وصف ثم اضغط <kbd>Enter</kbd>. يتحول السطر إلى <b>انتقال</b>، ويصبح السطر التالي عنوان مشهد جديد.</li>
+        <li><b>اضغط <span class="ui">حفظ</span></b> للاحتفاظ بنسخة من ملفك. أحسنت!</li>
+      </ol>
+      <div class="tip"><p><b>لست متأكداً مما ستفعله المفاتيح؟</b> انظر إلى الشريط في أسفل الشاشة؛ فهو يعرض دائماً العنصر الذي أنت فيه، وما سيفعله <kbd>Enter</kbd> و<kbd>Tab</kbd> بعد ذلك.</p></div>
+      <figure>
+        <img src="img/ar-hintbar.webp" alt="الشريط السفلي يعرض العنصر الحالي والعنصر التالي عند الضغط على Enter وTab وعدد الصفحات" width="2000" height="47" loading="lazy">
+        <figcaption>الشريط السفلي: العنصر الحالي، وما يفعله Enter وTab، وعدد الصفحات، والمدة التقديرية، وحالة الحفظ.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 3 -->
+    <section class="g-sec" id="elements">
+      <h2><span class="n">3</span>عناصر السيناريو الستة</h2>
+      <p>كل سطر في السيناريو واحد من ستة عناصر. يمكنك أن ترى العنصر الحالي وتغيّره من قائمة <span class="ui">العنصر</span>.</p>
+      <div class="tbl"><table>
+        <tr><th>العنصر</th><th class="wrap">وظيفته</th><th class="wrap">شكله في الصفحة</th></tr>
+        <tr><td>عنوان المشهد</td><td class="wrap">أين ومتى يقع المشهد: «داخلي» أو «خارجي»، ثم المكان، ثم «نهار» أو «ليل». ابدأ عنوان مشهد جديداً كلما تغيّر المكان أو الزمن.</td><td class="wrap">في بداية السطر، بخط عريض</td></tr>
+        <tr><td>وصف الحدث</td><td class="wrap">ما نراه ونسمعه، بصيغة المضارع. اكتب فقط ما تستطيع الكاميرا أن تُظهره. عرّف الشخصية الجديدة عند ظهورها الأول مع عمرها، مثل: سارة (20ات).</td><td class="wrap">بعرض السطر كاملاً</td></tr>
+        <tr><td>الشخصية</td><td class="wrap">اسم الشخصية التي ستتكلم. أضف «(صوت)» للتعليق الصوتي من خارج المشهد.</td><td class="wrap">في وسط السطر</td></tr>
+        <tr><td>ملاحظة أداء</td><td class="wrap">ملاحظة قصيرة جداً عن طريقة قول الجملة أو لمن تُقال، مثل: (همساً). استخدمها نادراً.</td><td class="wrap">بين قوسين، تحت الاسم</td></tr>
+        <tr><td>الحوار</td><td class="wrap">ما تقوله الشخصية.</td><td class="wrap">عمود ضيّق تحت الاسم</td></tr>
+        <tr><td>الانتقال</td><td class="wrap">كيف ننتقل إلى المشهد التالي، مثل: «قطع إلى:» أو «مزج إلى:». كثير من النصوص الحديثة تقلّل من الانتقالات.</td><td class="wrap">في الطرف الأيسر</td></tr>
+      </table></div>
+      <figure>
+        <img src="img/ar-elements.webp" alt="مشهد قصير في الصفحة يعرض العناصر الستة" width="1400" height="635" loading="lazy">
+        <figcaption>مشهد قصير فيه العناصر الستة كما يظهر في المحرر.</figcaption>
+      </figure>
+      <div class="note"><p><b>أخطاء شائعة تجنّبها:</b> توجيهات الكاميرا في وصف الحدث («نرى»، «الكاميرا تتحرك») إلا إذا كانت ضرورية؛ وملاحظات الأداء الطويلة التي تملي على الممثل ما يشعر به؛ وكتابة أفكار الشخصية في الوصف وهي لا تظهر على الشاشة؛ ونسيان عنوان مشهد جديد عند تغيّر المكان.</p></div>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 4 -->
+    <section class="g-sec" id="keys">
+      <h2><span class="n">4</span>مفتاحا Enter وTab</h2>
+      <p>مفتاحان يقومان بمعظم العمل: <kbd>Enter</kbd> يبدأ سطراً جديداً، و<kbd>Tab</kbd> يغيّر نوع السطر الذي أنت فيه.</p>
+      <div class="tbl"><table>
+        <tr><th>إذا كنت في…</th><th>يعطيك Enter…</th><th>ويحوّل Tab السطر إلى…</th></tr>
+        <tr><td>عنوان المشهد</td><td>وصف الحدث</td><td>وصف الحدث</td></tr>
+        <tr><td>وصف الحدث</td><td>وصف الحدث</td><td>الشخصية</td></tr>
+        <tr><td>الشخصية</td><td>الحوار</td><td>الانتقال</td></tr>
+        <tr><td>ملاحظة أداء</td><td>الحوار</td><td>الحوار</td></tr>
+        <tr><td>الحوار</td><td>وصف الحدث</td><td>ملاحظة أداء</td></tr>
+        <tr><td>الانتقال</td><td>عنوان المشهد</td><td>عنوان المشهد</td></tr>
+      </table></div>
+      <ul>
+        <li><kbd>Shift</kbd>+<kbd>Tab</kbd> يغيّر السطر في الاتجاه المعاكس.</li>
+        <li>في <b>نهاية</b> سطر الشخصية أو الحوار، يضيف <kbd>Tab</kbd> ملاحظة أداء تحته.</li>
+        <li><kbd>Enter</kbd> في سطر <b>فارغ</b> يحوّله إلى وصف الحدث.</li>
+        <li>كتابة <kbd>(</kbd> في سطر حوار فارغ تجعله ملاحظة أداء.</li>
+        <li>سطر وصف يبدأ بـ «داخلي» أو «خارجي» يصبح عنوان مشهد عند الضغط على <kbd>Enter</kbd>، وسطر ينتهي بنقطتين مثل «قطع إلى:» يصبح انتقالاً.</li>
+        <li>ويمكنك الانتقال مباشرة إلى أي عنصر بـ <kbd>Alt</kbd>+<kbd>1</kbd> إلى <kbd>6</kbd> (على الماك <kbd>Option</kbd>+<kbd>1</kbd> إلى <kbd>6</kbd>)، أو اختياره من قائمة <span class="ui">العنصر</span>.</li>
+      </ul>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 5 -->
+    <section class="g-sec" id="languages">
+      <h2><span class="n">5</span>الكتابة بالعربية أو الإنجليزية أو كلتيهما</h2>
+      <ul>
+        <li>اضغط <span class="ui">العربية</span> أو <span class="ui en">English</span> في شريط الأدوات لتختار <b>لغة النص</b>. النص العربي يسير من اليمين إلى اليسار: عنوان المشهد في اليمين والانتقال في اليسار. وتتبع قوائم المحرر اللغة نفسها.</li>
+        <li>يبدأ عنوان المشهد العربي بـ «داخلي» أو «خارجي»، مثل: «داخلي. صيدلية ليلية، جدة – ليل». وينتهي الانتقال بنقطتين، مثل: «قطع إلى:».</li>
+        <li><b>الخطوط العربية:</b> في النص العربي اختر <b>Courier New (آلة كاتبة)</b> (الخط الافتراضي) أو <b>Noto Naskh Arabic</b> أو <b>Amiri</b>، وحجماً من 12 إلى 16 نقطة. خط Courier New يعطي كل حرف عربي العرض نفسه مثل الآلة الكاتبة، أما Noto Naskh Arabic وAmiri فيشبهان الخط العربي المطبوع المعتاد. يُحفظ اختيارك مع النص ويُستخدم في ملفي PDF وWord.</li>
+        <li><b>النص الإنجليزي</b> يستخدم دائماً خط Courier بحجم 12 نقطة، وهو المعيار المعتمد في الصناعة.</li>
+        <li><b>الأسطر المختلطة:</b> كل سطر يتبع أول حرف فيه. في النص الإنجليزي، السطر الذي يبدأ بكلمة عربية يُكتب من اليمين إلى اليسار بالخط العربي، والعكس صحيح. لذلك يمكنك كتابة نص إنجليزي فيه بعض الحوار العربي.</li>
+        <li><b>الحوار باللهجة السعودية أو الحجازية</b> مرحّب به. اكتب الحوار كما تتكلم شخصياتك فعلاً، واكتب وصف الحدث بعربية فصيحة واضحة.</li>
+      </ul>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 6 -->
+    <section class="g-sec" id="page-setup">
+      <h2><span class="n">6</span>صفحة العنوان وإعدادات الصفحة</h2>
+      <h3>صفحة العنوان</h3>
+      <p>صفحة العنوان فوق الصفحة الأولى. انقر عليها واكتب العنوان واسمك، وإن احتجت «مقتبس عن…» ومعلومات التواصل والمسودة والتاريخ. الخانات الفارغة لا تظهر. صفحة العنوان لا تُرقَّم ولا تُحسب ضمن عدد الصفحات. اضغط <span class="ui">صفحة العنوان</span> في شريط الأدوات لإخفائها (فلا تظهر في ملف PDF أيضاً).</p>
+      <figure class="tp">
+        <img src="img/ar-titlepage.webp" alt="صفحة العنوان وفيها عنوان النص واسم الكاتب" width="700" height="991" loading="lazy">
+        <figcaption>صفحة العنوان. معلومات التواصل في أسفل اليمين، والمسودة والتاريخ في أسفل اليسار.</figcaption>
+      </figure>
+      <h3>الورق وأرقام المشاهد والمتابعة وألوان الصفحات</h3>
+      <div class="tbl"><table>
+        <tr><th>الإعداد</th><th class="wrap">وظيفته</th></tr>
+        <tr><td><bdi>A4</bdi> / <bdi>Letter</bdi> أمريكي</td><td class="wrap">حجم الورق. استخدم <bdi>A4</bdi> في السعودية وأوروبا، و<bdi>Letter</bdi> الأمريكي للمسابقات الأمريكية. يتبعه عدد الصفحات وملفا PDF وWord.</td></tr>
+        <tr><td>أرقام المشاهد</td><td class="wrap">يرقّم كل عناوين المشاهد في الهامشين كما في نصوص الإنتاج (التصوير). اتركه مُلغى في النصوص التي تقدّمها للقراءة أو للمسابقات.</td></tr>
+        <tr><td>متابعة</td><td class="wrap">يضيف «(متابعة)» بعد اسم الشخصية حين تعود للكلام في المشهد نفسه بعد سطر وصف. والاسم الإنجليزي يأخذ <bdi>(CONT'D)</bdi>. يكون مفعّلاً تلقائياً.</td></tr>
+        <tr><td>لون الصفحة</td><td class="wrap">انقر على صفحة، ثم اختر وردي أو سماوي أو أصفر أو أخضر لتلوينها (مفيد لتمييز الصفحات المعدّلة). «أبيض» يزيل اللون. تظهر الألوان في PDF ولا تظهر في Word.</td></tr>
+      </table></div>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 7 -->
+    <section class="g-sec" id="find">
+      <h2><span class="n">7</span>المشاهد والشخصيات والبحث</h2>
+      <p>اضغط <span class="ui">المشاهد</span> (أو <kbd>Ctrl</kbd>+<kbd>F</kbd>، وعلى الماك <kbd>Cmd</kbd>+<kbd>F</kbd>) لفتح اللوحة الجانبية.</p>
+      <ul>
+        <li><b>المشاهد:</b> كل عناوين المشاهد مع رقم الصفحة. انقر على أي مشهد للانتقال إليه.</li>
+        <li><b>الشخصيات:</b> كل من يتكلم، مع عدد حوارات كل شخصية. انقر على الاسم للانتقال إلى حوارها التالي، ومرة أخرى للحوار الذي بعده. وهي طريقة سريعة لتتأكد أن شخصية ما لا تختفي نصف الفيلم.</li>
+        <li><b>البحث:</b> اكتب كلمة. <kbd>Enter</kbd> للنتيجة التالية، و<kbd>Shift</kbd>+<kbd>Enter</kbd> للسابقة، و<kbd>Esc</kbd> للعودة إلى النص.</li>
+      </ul>
+      <figure>
+        <img src="img/ar-scenes.webp" alt="اللوحة الجانبية تعرض المشاهد مع أرقام الصفحات والشخصيات مع عدد حواراتها" width="1400" height="967" loading="lazy">
+        <figcaption>لوحة المشاهد. لا تغيّر النص أبداً ولا تُطبع.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 8 -->
+    <section class="g-sec" id="planning">
+      <h2><span class="n">8</span>عرض التخطيط: الجملة الفرضية والملخص</h2>
+      <p>يبدأ النص الجيد بخطة واضحة. اضغط <span class="ui">التخطيط</span> لكتابة أول مرحلتين من مشروعك قبل السيناريو، ثم اضغط <span class="ui">العودة إلى النص</span> (أو <kbd>Esc</kbd>) للرجوع.</p>
+      <div class="tbl"><table>
+        <tr><th>التبويب</th><th class="wrap">ماذا تكتب</th><th class="wrap">الطول الإرشادي</th></tr>
+        <tr><td>الجملة الفرضية</td><td class="wrap">جملة أو جملتان: من يريد ماذا، وما الذي يقف في طريقه، وما الذي على المحك. لا تكشف النهاية.</td><td class="wrap">25–50 كلمة، حتى 3 جمل</td></tr>
+        <tr><td>الملخص</td><td class="wrap">القصة كاملة في فقرات متصلة، بالمضارع وبضمير الغائب، <b>مع النهاية</b>.</td><td class="wrap">صفحة <bdi>A4</bdi> تقريباً (350–500 كلمة)</td></tr>
+      </table></div>
+      <ul>
+        <li>عدد الكلمات والجمل للإرشاد فقط.</li>
+        <li>استخدم <b>قائمة التحقق</b> لمراجعة عملك بنفسك؛ أنت من يضع العلامات، والمحرر لا يقيّم عملك أبداً.</li>
+        <li><span class="ui">طباعة هذا العرض ▾</span> يطبع هذا التبويب أو التبويبين معاً مع العنوان والتاريخ وقائمة التحقق. اختر «حفظ بتنسيق PDF» في نافذة الطباعة لتسليمه.</li>
+        <li>يُحفظ نص التخطيط مع السيناريو، لكنه لا يدخل أبداً في ملف PDF أو Word الخاص بالسيناريو.</li>
+      </ul>
+      <figure>
+        <img src="img/ar-planning.webp" alt="عرض التخطيط: تبويب الجملة الفرضية مع عدد الكلمات وقائمة التحقق" width="1400" height="607" loading="lazy">
+        <figcaption>تبويب الجملة الفرضية مع عدد الكلمات وقائمة التحقق.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 9 -->
+    <section class="g-sec" id="structure">
+      <h2><span class="n">9</span>عرض البنية: الخط الزمني ولوحة النقاط الدرامية</h2>
+      <p>اضغط <span class="ui">البنية</span> لترى مشاهدك على نموذج بنائي. هذا العرض يقرأ فقط عناوين المشاهد ومواضعها في الصفحات، ولا يغيّر النص أبداً. انقر أي مشهد للانتقال إليه.</p>
+      <h3>الخط الزمني</h3>
+      <p>نموذج سيد فيلد: نصك كشريط من ثلاثة فصول (25% · 50% · 25%) مع علامة لكل مشهد. تُظهر العلامات الإرشادية نقطة الحبكة الأولى (نحو 25%) ونقطة الضغط الأولى (نحو 37%) ونقطة المنتصف (50%) ونقطة الضغط الثانية (نحو 62%) ونقطة الحبكة الثانية (نحو 75%)، مع أقرب مشهد لكل منها. هذه <b>إرشادات لا قواعد</b>. اسأل نفسك: هل أقرب مشهد هو فعلاً نقطة تحوّل؟</p>
+      <figure>
+        <img src="img/ar-timeline.webp" alt="الخط الزمني يعرض ثلاثة فصول وعلامات المشاهد والعلامات الإرشادية" width="1400" height="681" loading="lazy">
+        <figcaption>الخط الزمني لنص تجريبي من 15 مشهداً.</figcaption>
+      </figure>
+      <h3>لوحة النقاط الدرامية</h3>
+      <p>بطاقة لكل نقطة درامية في النموذج: <b>ورقة النقاط الاثنتي عشرة</b> (الافتراضية)، أو <b>نموذج النقاط العشر</b> للأفلام القصيرة، أو نموذج <b>«أنقذ القطة»</b> (15 نقطة، عدسة اختيارية). اسحب المشهد إلى النقطة، أو اضغط <span class="ui">تعيين إلى نقطة</span>. يمكن أن يكون المشهد في أكثر من نقطة؛ اضغط × لإزالته. لا يُعيَّن شيء تلقائياً: <b>أنت</b> من يقرر وظيفة كل مشهد.</p>
+      <figure>
+        <img src="img/ar-board.webp" alt="لوحة النقاط الدرامية وعليها المشاهد في بطاقات النقاط" width="1400" height="772" loading="lazy">
+        <figcaption>لوحة النقاط الدرامية (12 نقطة). في الواجهة العربية تظهر أسماء النقاط بالعربية مع الإنجليزية بين قوسين.</figcaption>
+      </figure>
+      <p><span class="ui">طباعة هذا العرض</span> يطبع الخط الزمني أو اللوحة، مثلاً لمناقشتها في المحاضرة.</p>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 10 -->
+    <section class="g-sec" id="drafts">
+      <h2><span class="n">10</span>المسودات</h2>
+      <p>الكتّاب المحترفون يحتفظون بكل مسوداتهم. اضغط <span class="ui">المسودات</span> لحفظ نسخة باسم من النص كما هو الآن (المسودة الأولى، المسودة الثانية، تنقيح، المسودة النهائية…). يقترح المحرر الاسم المعتاد التالي، ويمكنك كتابة أي اسم.</p>
+      <ul>
+        <li><span class="ui">عرض</span>: قراءة مسودة قديمة دون تغيير عملك.</li>
+        <li><span class="ui">مقارنة</span>: معرفة ما تغيّر بين مسودة ونسختك الحالية، أو بين مسودتين. الأسطر المضافة بالأخضر والمحذوفة بالأحمر.</li>
+        <li><span class="ui">استعادة</span>: الرجوع إلى مسودة قديمة. تُحفظ نسختك الحالية كمسودة أولاً، فلا يضيع شيء.</li>
+        <li><span class="ui">حذف</span>: إزالة مسودة لم تعد تحتاجها.</li>
+      </ul>
+      <figure class="narrow">
+        <img src="img/ar-drafts.webp" alt="نافذة المسودات وفيها المسودات المحفوظة وأزرار العرض والمقارنة والاستعادة والحذف" width="1400" height="932" loading="lazy">
+        <figcaption>نافذة المسودات.</figcaption>
+      </figure>
+      <div class="tip"><p><b>نصيحة:</b> احفظ مسودة قبل أي تغيير كبير، وقبل التسليم. تُحفظ المسودات داخل ملف <bdi>.screenplay</bdi> عند الضغط على <span class="ui">حفظ</span>، فيستطيع أستاذك أن يرى كيف تطوّر نصك. ولا تُطبع المسودات ولا تُصدَّر أبداً.</p></div>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 11 -->
+    <section class="g-sec" id="save-export">
+      <h2><span class="n">11</span>الحفظ والفتح والتصدير</h2>
+      <div class="tbl"><table>
+        <tr><th>الزر</th><th class="wrap">وظيفته</th></tr>
+        <tr><td>حفظ</td><td class="wrap">ينزّل نصك كملف <bdi>.screenplay</bdi> (عادة في مجلد التنزيلات). هذا هو الملف الذي تحتفظ به وتفتحه لاحقاً، وفيه كل شيء: النص وصفحة العنوان والإعدادات والتخطيط والبنية والمسودات.</td></tr>
+        <tr><td>فتح…</td><td class="wrap">يفتح ملف <bdi>.screenplay</bdi>، ويمكنه أيضاً فتح ملف <bdi>.fountain</bdi> من برنامج سيناريو آخر، أو نص عادي <bdi>.txt</bdi>.</td></tr>
+        <tr><td>حفظ PDF</td><td class="wrap">الصيغة المناسبة للتسليم والمشاركة. يعرض الخطوات ثم يفتح نافذة الطباعة (انظر أدناه).</td></tr>
+        <tr><td>Word</td><td class="wrap">ينزّل ملف Microsoft Word ‏(<bdi>.docx</bdi>) بتنسيق السيناريو.</td></tr>
+        <tr><td>تصدير ▾</td><td class="wrap"><b>نص عادي</b> (<bdi>.txt</bdi>)، أو <b>Fountain</b> (<bdi>.fountain</bdi>، لبرامج السيناريو الأخرى)، أو <b>Markdown</b> (<bdi>.md</bdi>، للملاحظات).</td></tr>
+      </table></div>
+      <h3>إنشاء ملف PDF</h3>
+      <ol class="steps">
+        <li>اضغط <span class="ui">حفظ PDF</span>، واقرأ الخطوات، ثم اضغط <span class="ui">متابعة</span>. تُفتح نافذة الطباعة.</li>
+        <li>عند <b>الوجهة</b> أو <b>الطابعة</b> اختر <b>حفظ بتنسيق PDF</b>. في سفاري على الماك اضغط زر <b>PDF</b> في الأسفل، ثم <b>حفظ بتنسيق PDF</b>.</li>
+        <li><b>في سفاري تحقّق من حجم الورق</b> (اضغط <b>إظهار التفاصيل</b> إن لم يظهر). يجب أن يطابق الورق المختار في المحرر (<bdi>A4</bdi> أو <bdi>Letter</bdi>)، وإلا ظهرت صفحات زائدة نصف فارغة.</li>
+        <li>اضغط <b>حفظ</b> واختر مكان الملف. افتح ملف PDF وراجعه قبل تسليمه.</li>
+      </ol>
+      <figure class="narrow">
+        <img src="img/ar-pdf.webp" alt="نافذة خطوات حفظ PDF" width="908" height="680" loading="lazy">
+        <figcaption>نافذة الخطوات التي تظهر قبل نافذة الطباعة.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 12 -->
+    <section class="g-sec" id="ai">
+      <h2><span class="n">12</span>المساعد الذكي</h2>
+      <p>المحرر <b>لا يحتوي على ذكاء اصطناعي</b>، ولا يرسل نصك إلى أي مكان. قائمة <span class="ui">المساعد الذكي ▾</span> تجهّز لك مقطعاً فقط لتلصقه بنفسك في مساعد ذكاء اصطناعي تختاره (مثل Claude أو ChatGPT).</p>
+      <ol class="steps">
+        <li>حدّد سطراً أو أكثر (أو انقر داخل سطر)، وافتح <span class="ui">المساعد الذكي ▾</span> واختر <span class="ui">سؤال…</span> (سؤال لا يغيّر نصك) أو <span class="ui">إعادة كتابة…</span> (اقتراح نسخة جديدة).</li>
+        <li>اكتب سؤالك أو تعليماتك واضغط <span class="ui">نسخ للمساعد الذكي</span>، ثم الصقه في محادثة المساعد وأرسله.</li>
+        <li><b>لإعادة الكتابة فقط:</b> انسخ رد المساعد كاملاً، واضغط <span class="ui">لصق الرد</span>، والصقه ثم اضغط <span class="ui">مقارنة</span>. تظهر أسطرك والاقتراح جنباً إلى جنب. <span class="ui">قبول</span> يستبدل الأسطر المحددة فقط (ويلغيه <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Z</kbd>)، و<span class="ui">رفض</span> لا يغيّر شيئاً.</li>
+      </ol>
+      <p>وفي عرض التخطيط، زر <span class="ui">المساعد الذكي: اسأل عن هذه الجملة</span> (أو عن هذا الملخص) ينسخ نصك مع سؤال جاهز يمكنك تعديله.</p>
+      <figure>
+        <img src="img/ar-ai.webp" alt="نافذة إعادة الكتابة مع الأسطر المحددة وخانة التعليمات" width="1400" height="672" loading="lazy">
+        <figcaption>نافذة إعادة الكتابة.</figcaption>
+      </figure>
+      <div class="note">
+        <p><b>الاستخدام الأمين للذكاء الاصطناعي في المقررات</b></p>
+        <ul>
+          <li>التزم بتعليمات أستاذك بشأن الذكاء الاصطناعي في كل تكليف، وإن ترددت فاسأل أولاً.</li>
+          <li>القصة والشخصيات والصياغة النهائية يجب أن تكون من عملك. استخدم الذكاء الاصطناعي كقارئ يطرح الأسئلة، لا ككاتب بدلاً منك.</li>
+          <li>اقرأ كل اقتراح بعين ناقدة؛ فقد يُضعف الذكاء الاصطناعي صوت الشخصية أو اللهجة السعودية، وقد يخطئ.</li>
+          <li>إذا طلب أستاذك ذلك، فاذكر أين استخدمت الذكاء الاصطناعي وكيف. وحفظ مسودة قبل قبول أي إعادة كتابة يترك سجلاً واضحاً.</li>
+        </ul>
+      </div>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 13 -->
+    <section class="g-sec" id="shortcuts">
+      <h2><span class="n">13</span>اختصارات لوحة المفاتيح</h2>
+      <p>على الماك استخدم <kbd>Cmd</kbd> بدلاً من <kbd>Ctrl</kbd>، و<kbd>Option</kbd> بدلاً من <kbd>Alt</kbd>.</p>
+      <div class="tbl"><table>
+        <tr><th>المفاتيح</th><th class="wrap">وظيفتها</th></tr>
+        <tr><td><kbd>Enter</kbd></td><td class="wrap">سطر جديد بالعنصر المعتاد التالي</td></tr>
+        <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td class="wrap">تغيير نوع السطر الحالي</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>1</kbd> … <kbd>6</kbd></td><td class="wrap">عنوان المشهد، وصف الحدث، الشخصية، ملاحظة أداء، الحوار، الانتقال</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td class="wrap">تراجع</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td class="wrap">إعادة</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td class="wrap">حفظ (ينزّل ملف <bdi>.screenplay</bdi>)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td class="wrap">فتح ملف</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td class="wrap">فتح اللوحة الجانبية والبحث</td></tr>
+        <tr><td><kbd>Esc</kbd> أو <kbd>Alt</kbd>+<kbd>0</kbd></td><td class="wrap">التنقل بين النص وشريط الأدوات. في وضع ملء الشاشة في سفاري استخدم <kbd>Option</kbd>+<kbd>0</kbd>، لأن <kbd>Esc</kbd> يُخرج من ملء الشاشة. ويغلق أيضاً عرضي التخطيط والبنية.</td></tr>
+      </table></div>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+
+    <!-- 14 -->
+    <section class="g-sec" id="problems">
+      <h2><span class="n">14</span>مشكلات شائعة</h2>
+      <details>
+        <summary>اختفى نصي.</summary>
+        <p>النسخة التلقائية موجودة فقط في المتصفح والجهاز اللذين كتبت عليهما. ارجع إلى الجهاز والمتصفح نفسيهما (وليس نافذة خاصة). وإن لم تستطع، فاضغط <span class="ui">فتح…</span> واختر آخر ملف <bdi>.screenplay</bdi> حفظته. ولهذا السبب يهمّ الحفظ المتكرر.</p>
+      </details>
+      <details>
+        <summary>في ملف PDF صفحات زائدة أو نصف فارغة.</summary>
+        <p>حجم الورق في نافذة الطباعة لا يطابق المحرر. في سفاري اضغط <b>إظهار التفاصيل</b> واختر في <b>حجم الورق</b> الورق نفسه المختار في قائمة <bdi>A4</bdi> / <bdi>Letter</bdi> في المحرر، ثم احفظ من جديد.</p>
+      </details>
+      <details>
+        <summary>فُتح المحرر بلغة غير التي أريدها.</summary>
+        <p>يُفتح المحرر بلغة آخر نص كنت تعمل عليه. اضغط <span class="ui">العربية</span> أو <span class="ui en">English</span> لتغيير لغة النص. ولبدء نص جديد باللغة الأخرى، احفظ عملك، واضغط <span class="ui">جديد</span>، ثم اختر اللغة.</p>
+      </details>
+      <details>
+        <summary>مفتاح Tab لا ينتقل بين الأزرار في سفاري.</summary>
+        <p>مفتاح Tab في سفاري يصل عادة إلى القوائم ومربعات النص فقط. اضغط <kbd>Option</kbd>+<kbd>Tab</kbd>، أو فعّل من سفاري › الإعدادات › متقدم خيار «اضغط Tab لتمييز كل عنصر في صفحة الويب».</p>
+      </details>
+      <details>
+        <summary>سطر ما بعنصر خاطئ.</summary>
+        <p>انقر داخل السطر واضغط <kbd>Tab</kbd> أو <kbd>Shift</kbd>+<kbd>Tab</kbd> حتى يصبح صحيحاً، أو اختر العنصر من قائمة <span class="ui">العنصر</span>.</p>
+      </details>
+      <details>
+        <summary>ملف Word يبدو مختلفاً على جهاز آخر.</summary>
+        <p>ملف Word لا يحمل الخطوط معه. للتسليم استخدم ملف PDF، فهو يظهر بالشكل نفسه دائماً.</p>
+      </details>
+      <details>
+        <summary>أزرار الحفظ وPDF والتصدير لا تعمل.</summary>
+        <p>ربما فتحت المحرر داخل نافذة معاينة (مثلاً داخل البريد أو تطبيق محادثة). افتح الرابط في سفاري أو كروم بدلاً من ذلك.</p>
+      </details>
+      <p>ما زلت تحتاج إلى مساعدة؟ اضغط <span class="ui">مساعدة</span> في المحرر لمرجع مختصر، أو اسأل أستاذك.</p>
+      <a class="top-link" href="#content">العودة إلى الأعلى ↑</a>
+    </section>
+  </main>
+</div>
+
+<footer class="g-foot">
+  <p>© <span id="yr">2026</span> د. مرفت العرضاوي. جميع الحقوق محفوظة. · <a href="https://www.alardawi.com/ar/" target="_blank" rel="noopener">alardawi.com</a> · <a href="../index.html?lang=ar">افتح المحرر</a></p>
+</footer>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // open every question before printing, so the PDF shows all answers
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });
+</script>
+</body>
+</html>

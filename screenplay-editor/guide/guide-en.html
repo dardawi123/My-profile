@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F6F6B">
+<title>User Guide – Screenplay Editor – Dr. Merfat Alardawi</title>
+<meta name="description" content="A step-by-step guide for students to the free Screenplay Editor: writing a screenplay in English or Arabic, planning, structure, drafts and export to PDF and Word.">
+<meta name="author" content="Dr. Merfat Alardawi">
+<link rel="canonical" href="https://www.alardawi.com/screenplay-editor/guide/guide-en.html">
+<link rel="alternate" hreflang="en" href="https://www.alardawi.com/screenplay-editor/guide/guide-en.html">
+<link rel="alternate" hreflang="ar" href="https://www.alardawi.com/screenplay-editor/guide/guide-ar.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="guide.css?v=1.2">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the guide</a>
+
+<header class="g-head">
+  <div class="g-head-in">
+    <a class="g-brand" href="https://www.alardawi.com/" target="_blank" rel="noopener">
+      <img src="../assets/site-logo/logo.webp" alt="" width="48" height="43">
+      <span><b>Dr. Merfat Alardawi</b><span>Screenplay Editor · User Guide</span></span>
+    </a>
+    <nav aria-label="Guide links">
+      <a class="g-btn solid" href="../index.html?lang=en">Open the editor</a>
+      <a class="g-btn" href="guide-en.pdf" target="_blank" rel="noopener">Download PDF</a>
+      <a class="g-btn" href="guide-ar.html" lang="ar" hreflang="ar">العربية</a>
+    </nav>
+  </div>
+</header>
+
+<div class="g-wrap">
+  <nav class="g-toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#start">Before you start</a></li>
+      <li><a href="#first-scene">Your first scene in 5 minutes</a></li>
+      <li><a href="#elements">The six screenplay elements</a></li>
+      <li><a href="#keys">Enter and Tab</a></li>
+      <li><a href="#languages">Arabic, English or both</a></li>
+      <li><a href="#page-setup">Title page and page settings</a></li>
+      <li><a href="#find">Scenes, characters and search</a></li>
+      <li><a href="#planning">Planning view</a></li>
+      <li><a href="#structure">Structure view</a></li>
+      <li><a href="#drafts">Drafts</a></li>
+      <li><a href="#save-export">Saving, opening and exporting</a></li>
+      <li><a href="#ai">AI assistant</a></li>
+      <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+      <li><a href="#problems">Common problems</a></li>
+    </ol>
+  </nav>
+
+  <main id="content">
+    <div class="g-hero">
+      <h1>Screenplay Editor: User Guide</h1>
+      <p>This guide shows you, step by step, how to write a properly formatted screenplay in English or Arabic, plan your story, look at its structure, keep drafts and hand in a PDF.</p>
+      <p>You don’t need any experience with screenwriting software. Read sections 1 to 4 first; come back to the others when you need them.</p>
+      <p class="meta">For Screenplay Editor version 1.49 · December 2026 · Dr. Merfat Alardawi, King Abdulaziz University</p>
+    </div>
+
+    <!-- 1 -->
+    <section class="g-sec" id="start">
+      <h2><span class="n">1</span>Before you start</h2>
+      <ul>
+        <li><b>It is free and needs no account.</b> Open it in a web browser (Safari, Chrome, Edge or Firefox) on a laptop or desktop computer. A computer with a keyboard works best; phones are too small for screenwriting.</li>
+        <li><b>It formats for you.</b> You just type. The editor puts each line in the right place on the page, in the standard screenplay font (Courier, 12 pt), and counts the pages. One page is roughly one minute of screen time.</li>
+        <li><b>It works in Arabic and English.</b> Arabic scripts run right to left with an Arabic font; English scripts run left to right.</li>
+        <li><b>It can work without internet</b> once the page has opened, because all its fonts are stored with it.</li>
+      </ul>
+      <div class="warn">
+        <p><b>Where is my work kept?</b> The editor saves your script automatically <b>in this browser on this computer</b> (the bottom bar says “Saved in this browser”). It is <b>not</b> saved online. If you change computers, use a private window, or clear the browser’s history, it will not be there.</p>
+        <p>So click <span class="ui">Save</span> often. It downloads a <i>.screenplay</i> file that you can keep, email, or open on any computer. Treat that file as your real copy.</p>
+      </div>
+      <figure>
+        <img src="img/en-toolbar.webp" alt="The editor's toolbar with numbered labels" width="2048" height="286" loading="lazy">
+        <figcaption>The toolbar. The numbers match the list below.</figcaption>
+      </figure>
+      <ul class="legend">
+        <li><b class="k">1</b>Logo (opens alardawi.com) and <span class="ui">← Teaching</span> (back to the Teaching page)</li>
+        <li><b class="k">2</b>Script title</li>
+        <li><b class="k">3</b><span class="ui">Element</span> menu: the type of the current line</li>
+        <li><b class="k">4</b>Script language: <span class="ui">English</span> / <span class="ui" lang="ar">العربية</span></li>
+        <li><b class="k">5</b>Font and size (Arabic scripts can choose these)</li>
+        <li><b class="k">6</b>Page colour</li>
+        <li><b class="k">7</b>Paper: A4 or US Letter</li>
+        <li><b class="k">8</b><span class="ui">Scene numbers</span> and <span class="ui">CONT'D</span></li>
+        <li><b class="k">9</b><span class="ui">New</span>, <span class="ui">Open…</span>, <span class="ui">Save</span></li>
+        <li><b class="k">10</b><span class="ui">Save as PDF</span>, <span class="ui">Word</span>, <span class="ui">Export ▾</span></li>
+        <li><b class="k">11</b><span class="ui">AI assistant ▾</span></li>
+        <li><b class="k">12</b><span class="ui">Drafts</span></li>
+        <li><b class="k">13</b><span class="ui">Title page</span> (show or hide)</li>
+        <li><b class="k">14</b><span class="ui">Scenes</span>: side panel with scenes, characters and search</li>
+        <li><b class="k">15</b><span class="ui">Planning</span> and <span class="ui">Structure</span> views</li>
+        <li><b class="k">16</b><span class="ui">Help</span>: short reference inside the editor</li>
+      </ul>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 2 -->
+    <section class="g-sec" id="first-scene">
+      <h2><span class="n">2</span>Your first scene in 5 minutes</h2>
+      <ol class="steps">
+        <li><b>Open the editor</b> and click <span class="ui">New</span> if there is already a script on the page (it asks before replacing anything). Check that <span class="ui">English</span> is underlined in the toolbar. For an Arabic script, click <span class="ui" lang="ar">العربية</span>.</li>
+        <li><b>Type a title</b> in the title box at the top (for example <i>The Last Lecture</i>). It also appears on the title page.</li>
+        <li><b>Click on page 1.</b> The first line is a <b>Scene Heading</b>. Type <code>INT. UNIVERSITY STUDIO – NIGHT</code> and press <kbd>Enter</kbd>.</li>
+        <li>The new line is <b>Action</b>. Describe what we see: <code>Empty seats. A single projector hums. SARA (20s) sits alone.</code> Press <kbd>Enter</kbd>.</li>
+        <li>Press <kbd>Tab</kbd> to turn this line into a <b>Character</b>. Type <code>SARA</code> and press <kbd>Enter</kbd>.</li>
+        <li>You are now in <b>Dialogue</b>. Type what she says and press <kbd>Enter</kbd>. You are back in Action.</li>
+        <li>To end the scene, type <code>CUT TO:</code> on an Action line and press <kbd>Enter</kbd>. It becomes a <b>Transition</b>, and the next line is a new Scene Heading.</li>
+        <li><b>Click <span class="ui">Save</span></b> to keep a copy of your file. Done!</li>
+      </ol>
+      <div class="tip"><p><b>Not sure what the keys will do?</b> Look at the bar at the bottom of the screen. It always shows the element you are in, and what <kbd>Enter</kbd> and <kbd>Tab</kbd> will do next.</p></div>
+      <figure>
+        <img src="img/en-hintbar.webp" alt="The bottom bar showing the current element, the next element for Enter and Tab, and the page count" width="2000" height="40" loading="lazy">
+        <figcaption>The bottom bar: current element, what Enter and Tab do, page count, running time and save status.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 3 -->
+    <section class="g-sec" id="elements">
+      <h2><span class="n">3</span>The six screenplay elements</h2>
+      <p>Every line of a screenplay is one of six elements. You can see and change the current one in the <span class="ui">Element</span> menu.</p>
+      <div class="tbl"><table>
+        <tr><th>Element</th><th class="wrap">What it is for</th><th class="wrap">How it looks</th></tr>
+        <tr><td>Scene Heading</td><td class="wrap">Where and when the scene happens: INT. (inside) or EXT. (outside), the place, and DAY or NIGHT. Start a new one whenever the place or time changes.</td><td class="wrap">Bold capital letters, at the left margin</td></tr>
+        <tr><td>Action</td><td class="wrap">What we see and hear, in the present tense. Write only what a camera can show. Introduce a new character in CAPITALS with their age, e.g. SARA (20s).</td><td class="wrap">Full width</td></tr>
+        <tr><td>Character</td><td class="wrap">The name of the person about to speak. Add (V.O.) for voice-over or (O.S.) for off screen.</td><td class="wrap">Capital letters, in the middle</td></tr>
+        <tr><td>Parenthetical</td><td class="wrap">A very short note on how a line is said or to whom, e.g. (whispering). Use it rarely.</td><td class="wrap">In brackets, under the name</td></tr>
+        <tr><td>Dialogue</td><td class="wrap">What the character says.</td><td class="wrap">A narrow column under the name</td></tr>
+        <tr><td>Transition</td><td class="wrap">How we move to the next scene, e.g. CUT TO:, DISSOLVE TO:. Many modern scripts use few transitions.</td><td class="wrap">Capital letters, on the right</td></tr>
+      </table></div>
+      <figure>
+        <img src="img/en-elements.webp" alt="A short scene on the page showing all six elements" width="1400" height="465" loading="lazy">
+        <figcaption>A short scene with all six elements, as it appears in the editor.</figcaption>
+      </figure>
+      <div class="note"><p><b>Common mistakes to avoid:</b> camera directions in Action (“we see”, “the camera pans”) unless they really matter; long Parentheticals that tell the actor how to feel; a character’s thoughts in Action that the audience cannot see; and forgetting a new Scene Heading when the place changes.</p></div>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 4 -->
+    <section class="g-sec" id="keys">
+      <h2><span class="n">4</span>Enter and Tab</h2>
+      <p>Two keys do almost everything. <kbd>Enter</kbd> starts a new line; <kbd>Tab</kbd> changes the type of the line you are on.</p>
+      <div class="tbl"><table>
+        <tr><th>You are in…</th><th>Enter gives you…</th><th>Tab turns the line into…</th></tr>
+        <tr><td>Scene Heading</td><td>Action</td><td>Action</td></tr>
+        <tr><td>Action</td><td>Action</td><td>Character</td></tr>
+        <tr><td>Character</td><td>Dialogue</td><td>Transition</td></tr>
+        <tr><td>Parenthetical</td><td>Dialogue</td><td>Dialogue</td></tr>
+        <tr><td>Dialogue</td><td>Action</td><td>Parenthetical</td></tr>
+        <tr><td>Transition</td><td>Scene Heading</td><td>Scene Heading</td></tr>
+      </table></div>
+      <ul>
+        <li><kbd>Shift</kbd>+<kbd>Tab</kbd> changes the line the other way round.</li>
+        <li>At the <b>end</b> of a Character or Dialogue line, <kbd>Tab</kbd> adds a Parenthetical below it.</li>
+        <li><kbd>Enter</kbd> on an <b>empty</b> line turns it into Action.</li>
+        <li>Typing <kbd>(</kbd> on an empty Dialogue line makes it a Parenthetical.</li>
+        <li>An Action line that starts with <code>INT.</code> or <code>EXT.</code> becomes a Scene Heading when you press <kbd>Enter</kbd>; one that ends with <code>TO:</code> becomes a Transition.</li>
+        <li>You can also jump straight to an element with <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>6</kbd> (on a Mac, <kbd>Option</kbd>+<kbd>1</kbd> to <kbd>6</kbd>), or choose it from the <span class="ui">Element</span> menu.</li>
+      </ul>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 5 -->
+    <section class="g-sec" id="languages">
+      <h2><span class="n">5</span>Writing in Arabic, English or both</h2>
+      <ul>
+        <li>Click <span class="ui">English</span> or <span class="ui" lang="ar">العربية</span> in the toolbar to choose the <b>script language</b>. An Arabic script runs right to left, with the Scene Heading on the right and Transitions on the left. The editor’s menus follow the same language.</li>
+        <li>Arabic Scene Headings start with <span lang="ar">داخلي</span> or <span lang="ar">خارجي</span>, e.g. <span lang="ar">داخلي. صيدلية ليلية، جدة – ليل</span>. Arabic transitions end with a colon, e.g. <span lang="ar">قطع إلى:</span></li>
+        <li><b>Arabic fonts:</b> in an Arabic script, choose <b>Courier New (typewriter)</b> (the default), <b>Noto Naskh Arabic</b> or <b>Amiri</b>, and a size from 12 to 16 pt. Courier New gives every Arabic letter the same width, like a typewriter; Noto Naskh Arabic and Amiri look like normal printed Arabic. Your choice is saved with the script and used in the PDF and Word files.</li>
+        <li><b>English scripts</b> always use Courier 12 pt, the industry standard.</li>
+        <li><b>Mixed lines:</b> each line follows its first letter. In an English script, a line that starts with an Arabic word runs right to left in the Arabic font, and the other way round. So you can write an English script with some Arabic dialogue.</li>
+        <li><b>Saudi and Hijazi dialogue</b> is welcome. Write dialogue the way your characters really speak; write Action in clear Modern Standard Arabic.</li>
+      </ul>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 6 -->
+    <section class="g-sec" id="page-setup">
+      <h2><span class="n">6</span>Title page and page settings</h2>
+      <h3>Title page</h3>
+      <p>The title page sits above page 1. Click on it and type the title, your name and, if needed, “Based on…”, contact details and the draft and date. Empty boxes are left out. The title page has no page number and does not count in the page total. Click <span class="ui">Title page</span> in the toolbar to hide it (it is then left out of the PDF too).</p>
+      <figure class="tp">
+        <img src="img/en-titlepage.webp" alt="The title page with the script title and writer's name" width="700" height="991" loading="lazy">
+        <figcaption>The title page. Contact details go bottom left, the draft and date bottom right.</figcaption>
+      </figure>
+      <h3>Paper, scene numbers, CONT'D and page colours</h3>
+      <div class="tbl"><table>
+        <tr><th>Setting</th><th class="wrap">What it does</th></tr>
+        <tr><td>A4 / US Letter</td><td class="wrap">The paper size. Use A4 in Saudi Arabia and Europe, US Letter for American competitions. The page count, PDF and Word file follow it.</td></tr>
+        <tr><td>Scene numbers</td><td class="wrap">Numbers every Scene Heading in both margins, as in production (shooting) scripts. Leave it off for scripts you submit for reading or competitions.</td></tr>
+        <tr><td>CONT'D</td><td class="wrap">Adds (CONT'D) after a name when the same character speaks again after an Action line in the same scene. Arabic names get <span lang="ar">(متابعة)</span>. On by default.</td></tr>
+        <tr><td>Page colour</td><td class="wrap">Click on a page, then choose Pink, Sky, Yellow or Green to colour that page (useful for marking revised pages). White removes the colour. Colours show in the PDF but not in Word.</td></tr>
+      </table></div>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 7 -->
+    <section class="g-sec" id="find">
+      <h2><span class="n">7</span>Scenes, characters and search</h2>
+      <p>Click <span class="ui">Scenes</span> (or press <kbd>Ctrl</kbd>+<kbd>F</kbd>, on a Mac <kbd>Cmd</kbd>+<kbd>F</kbd>) to open the side panel.</p>
+      <ul>
+        <li><b>Scenes:</b> every Scene Heading with its page. Click one to jump to it.</li>
+        <li><b>Characters:</b> everyone who speaks, with how many lines each has. Click a name to jump to their next speech; click again for the one after. This is a quick way to check that a character does not disappear for half the film.</li>
+        <li><b>Search:</b> type a word. <kbd>Enter</kbd> goes to the next match, <kbd>Shift</kbd>+<kbd>Enter</kbd> to the previous one, <kbd>Esc</kbd> back to the script.</li>
+      </ul>
+      <figure>
+        <img src="img/en-scenes.webp" alt="The side panel listing scenes with page numbers and characters with their number of lines" width="1400" height="967" loading="lazy">
+        <figcaption>The Scenes panel. It never changes your script and is not printed.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 8 -->
+    <section class="g-sec" id="planning">
+      <h2><span class="n">8</span>Planning view: logline and synopsis</h2>
+      <p>Good scripts start with a clear plan. Click <span class="ui">Planning</span> to write the first two stages of your project before the screenplay. Click <span class="ui">Back to script</span> (or press <kbd>Esc</kbd>) to return.</p>
+      <div class="tbl"><table>
+        <tr><th>Tab</th><th class="wrap">What to write</th><th class="wrap">Guide length</th></tr>
+        <tr><td>Logline</td><td class="wrap">One or two sentences: who wants what, what stands in the way, and what is at stake. Do not give away the ending.</td><td class="wrap">25–50 words, up to 3 sentences</td></tr>
+        <tr><td>Synopsis</td><td class="wrap">The whole story in connected paragraphs, in the present tense and third person, <b>including the ending</b>.</td><td class="wrap">About one A4 page (350–500 words)</td></tr>
+      </table></div>
+      <ul>
+        <li>The word and sentence counts are a guide only.</li>
+        <li>Use the <b>checklist</b> to check your own work. You tick it yourself: the editor never grades your work.</li>
+        <li><span class="ui">Print this view ▾</span> prints this tab or both tabs with your title, the date and the checklist. Choose “Save as PDF” in the print window to hand it in.</li>
+        <li>Planning text is saved with your script, but it is never part of the screenplay’s PDF or Word file.</li>
+      </ul>
+      <figure>
+        <img src="img/en-planning.webp" alt="The Planning view with the Logline tab, a word count and a checklist" width="1400" height="593" loading="lazy">
+        <figcaption>The Logline tab, with the word count and checklist.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 9 -->
+    <section class="g-sec" id="structure">
+      <h2><span class="n">9</span>Structure view: timeline and beat board</h2>
+      <p>Click <span class="ui">Structure</span> to see your scenes on a structural model. This view only reads your Scene Headings and where they fall on the pages; it never changes the script. Click any scene to jump to it.</p>
+      <h3>Timeline</h3>
+      <p>Syd Field’s Paradigm: your script as a bar in three acts (25% · 50% · 25%), with a mark for each scene. Guide marks show Plot Point I (about 25%), Pinch I (about 37%), the Midpoint (50%), Pinch II (about 62%) and Plot Point II (about 75%), with the nearest scene to each. These are <b>guidelines, not rules</b>. Ask yourself: is the nearest scene really a turning point?</p>
+      <figure>
+        <img src="img/en-timeline.webp" alt="The timeline showing three acts, scene marks and guide marks" width="1400" height="681" loading="lazy">
+        <figcaption>The timeline for a 15-scene example script.</figcaption>
+      </figure>
+      <h3>Beat board</h3>
+      <p>One card for each beat of a model: the <b>12-beat sheet</b> (default), the <b>10-beat model</b> for short films, or <b>Save the Cat</b> (15 beats, an optional lens). Drag a scene onto a beat, or click <span class="ui">Assign to beat</span>. A scene can belong to several beats; click × to remove it. Nothing is assigned automatically: <b>you</b> decide which scene does which job.</p>
+      <figure>
+        <img src="img/en-board.webp" alt="The beat board with scenes placed on beat cards" width="1400" height="772" loading="lazy">
+        <figcaption>The beat board (12 beats).</figcaption>
+      </figure>
+      <p><span class="ui">Print this view</span> prints the timeline or the board, for example to bring to a class discussion.</p>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 10 -->
+    <section class="g-sec" id="drafts">
+      <h2><span class="n">10</span>Drafts</h2>
+      <p>Professional writers keep every draft. Click <span class="ui">Drafts</span> to save a named copy of the script as it is now (First Draft, Second Draft, Polish, Final Draft…). The next usual name is suggested, but you can type any name.</p>
+      <ul>
+        <li><span class="ui">View</span>: read an old draft without changing your work.</li>
+        <li><span class="ui">Compare</span>: see what changed between a draft and your current version, or between two drafts. Added lines are green, deleted lines red.</li>
+        <li><span class="ui">Restore</span>: go back to an old draft. Your current version is saved as a draft first, so nothing is lost.</li>
+        <li><span class="ui">Delete</span>: remove a draft you no longer need.</li>
+      </ul>
+      <figure class="narrow">
+        <img src="img/en-drafts.webp" alt="The Drafts window with saved drafts and the buttons View, Compare, Restore and Delete" width="1400" height="811" loading="lazy">
+        <figcaption>The Drafts window.</figcaption>
+      </figure>
+      <div class="tip"><p><b>Tip:</b> save a draft before big changes, and before you hand in. Drafts are stored inside your <i>.screenplay</i> file when you click <span class="ui">Save</span>, so your instructor can see how your script developed. They are never printed or exported.</p></div>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 11 -->
+    <section class="g-sec" id="save-export">
+      <h2><span class="n">11</span>Saving, opening and exporting</h2>
+      <div class="tbl"><table>
+        <tr><th>Button</th><th class="wrap">What it does</th></tr>
+        <tr><td>Save</td><td class="wrap">Downloads your script as a <i>.screenplay</i> file (usually into Downloads). This is the file to keep and to open again later. It holds everything: script, title page, settings, planning, structure and drafts.</td></tr>
+        <tr><td>Open…</td><td class="wrap">Opens a <i>.screenplay</i> file. It can also open a <i>.fountain</i> file from another screenwriting app, or a plain <i>.txt</i> script.</td></tr>
+        <tr><td>Save as PDF</td><td class="wrap">The format for handing in and sharing. It shows the steps, then opens the print window (see below).</td></tr>
+        <tr><td>Word</td><td class="wrap">Downloads a Microsoft Word file (.docx) with the screenplay layout.</td></tr>
+        <tr><td>Export ▾</td><td class="wrap"><b>Plain text</b> (.txt), <b>Fountain</b> (.fountain, for other screenwriting apps) or <b>Markdown</b> (.md, for notes).</td></tr>
+      </table></div>
+      <h3>Making a PDF</h3>
+      <ol class="steps">
+        <li>Click <span class="ui">Save as PDF</span>, read the steps and click <span class="ui">Continue</span>. The print window opens.</li>
+        <li>Where it says <b>Destination</b> or <b>Printer</b>, choose <b>Save as PDF</b>. In Safari on a Mac, click the <b>PDF</b> button at the bottom, then <b>Save as PDF</b>.</li>
+        <li><b>In Safari, check the Paper Size</b> (click <b>Show Details</b> if you don’t see it). It must match the paper chosen in the editor (A4 or US Letter); otherwise you get extra, half-empty pages.</li>
+        <li>Click <b>Save</b> and choose where to keep the file. Open the PDF and check it before you submit it.</li>
+      </ol>
+      <figure class="narrow">
+        <img src="img/en-pdf.webp" alt="The Save as PDF steps window" width="1060" height="628" loading="lazy">
+        <figcaption>The steps window that appears before the print window.</figcaption>
+      </figure>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 12 -->
+    <section class="g-sec" id="ai">
+      <h2><span class="n">12</span>AI assistant</h2>
+      <p>The editor has <b>no AI of its own</b> and never sends your script anywhere. The <span class="ui">AI assistant ▾</span> menu only prepares a passage for you to paste into an AI assistant you choose (for example Claude or ChatGPT).</p>
+      <ol class="steps">
+        <li>Select one or more lines (or just click in a line), open <span class="ui">AI assistant ▾</span> and choose <span class="ui">Ask…</span> (a question; your script does not change) or <span class="ui">Rewrite…</span> (a suggested new version).</li>
+        <li>Type your question or instruction and click <span class="ui">Copy for AI assistant</span>. Paste it into your AI chat and send it.</li>
+        <li><b>For Rewrite only:</b> copy the assistant’s whole reply, click <span class="ui">Paste the reply</span>, paste it and click <span class="ui">Compare</span>. Your lines and the suggestion appear side by side. <span class="ui">Accept</span> replaces only the selected lines (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Z</kbd> undoes it); <span class="ui">Reject</span> changes nothing.</li>
+      </ol>
+      <p>In the Planning view, <span class="ui">AI assistant: Ask about this logline</span> (or synopsis) copies your text with a ready-made question that you can change.</p>
+      <figure>
+        <img src="img/en-ai.webp" alt="The Rewrite window with the selected lines and an instruction box" width="1400" height="672" loading="lazy">
+        <figcaption>The Rewrite window.</figcaption>
+      </figure>
+      <div class="note">
+        <p><b>Using AI honestly in your coursework</b></p>
+        <ul>
+          <li>Follow your instructor’s rules on AI for each assignment. When in doubt, ask first.</li>
+          <li>The story, the characters and the final words must be yours. Use AI as a reader who asks questions, not as the writer.</li>
+          <li>Read every suggestion critically: AI can flatten a character’s voice or a Saudi dialect, and it can be wrong.</li>
+          <li>If your instructor asks, say where and how you used AI. Saving a draft before you accept a rewrite keeps a clear record.</li>
+        </ul>
+      </div>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 13 -->
+    <section class="g-sec" id="shortcuts">
+      <h2><span class="n">13</span>Keyboard shortcuts</h2>
+      <p>On a Mac, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>, and <kbd>Option</kbd> instead of <kbd>Alt</kbd>.</p>
+      <div class="tbl"><table>
+        <tr><th>Keys</th><th class="wrap">What they do</th></tr>
+        <tr><td><kbd>Enter</kbd></td><td class="wrap">New line with the usual next element</td></tr>
+        <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td class="wrap">Change the type of the current line</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>1</kbd> … <kbd>6</kbd></td><td class="wrap">Scene Heading, Action, Character, Parenthetical, Dialogue, Transition</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td class="wrap">Undo</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td class="wrap">Redo</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td class="wrap">Save (downloads the .screenplay file)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td class="wrap">Open a file</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td class="wrap">Open the side panel and search</td></tr>
+        <tr><td><kbd>Esc</kbd> or <kbd>Alt</kbd>+<kbd>0</kbd></td><td class="wrap">Move between the script and the toolbar. In full-screen Safari use <kbd>Option</kbd>+<kbd>0</kbd>, because <kbd>Esc</kbd> leaves full screen. Also closes the Planning and Structure views.</td></tr>
+      </table></div>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+
+    <!-- 14 -->
+    <section class="g-sec" id="problems">
+      <h2><span class="n">14</span>Common problems</h2>
+      <details>
+        <summary>My script has disappeared.</summary>
+        <p>The automatic copy lives only in the browser and computer where you wrote it. Go back to that computer and browser (not a private window). If you can’t, click <span class="ui">Open…</span> and choose the last <i>.screenplay</i> file you saved. This is why saving often matters.</p>
+      </details>
+      <details>
+        <summary>My PDF has extra or half-empty pages.</summary>
+        <p>The paper size in the print window does not match the editor. In Safari, open <b>Show Details</b> and set <b>Paper Size</b> to the same paper as the editor’s A4 / US Letter menu, then save again.</p>
+      </details>
+      <details>
+        <summary>The editor opened in the wrong language.</summary>
+        <p>The editor opens in the language of the script you were last working on. Click <span class="ui">English</span> or <span class="ui" lang="ar">العربية</span> to change the script language. To start a fresh script in the other language, save your work, click <span class="ui">New</span>, then choose the language.</p>
+      </details>
+      <details>
+        <summary>Tab doesn’t move through the buttons in Safari.</summary>
+        <p>Safari’s Tab key normally reaches only menus and text boxes. Hold <kbd>Option</kbd> while pressing <kbd>Tab</kbd>, or turn on Safari › Settings › Advanced › “Press Tab to highlight each item on a webpage”.</p>
+      </details>
+      <details>
+        <summary>A line has the wrong element.</summary>
+        <p>Click in the line and press <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd> until it is right, or choose the element from the <span class="ui">Element</span> menu.</p>
+      </details>
+      <details>
+        <summary>My Word file looks different on another computer.</summary>
+        <p>A Word file cannot carry fonts with it. For handing in, use the PDF, which always looks the same.</p>
+      </details>
+      <details>
+        <summary>Save, PDF or Export don’t work.</summary>
+        <p>You may have opened the editor inside a preview window (for example in an email or a messaging app). Open the link in Safari or Chrome instead.</p>
+      </details>
+      <p>Still stuck? Click <span class="ui">Help</span> in the editor for a short reference, or ask your instructor.</p>
+      <a class="top-link" href="#content">Back to top ↑</a>
+    </section>
+  </main>
+</div>
+
+<footer class="g-foot">
+  <p>© <span id="yr">2026</span> Dr. Merfat Alardawi. All Rights Reserved. · <a href="https://www.alardawi.com/" target="_blank" rel="noopener">alardawi.com</a> · <a href="../index.html?lang=en">Open the editor</a></p>
+</footer>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // open every question before printing, so the PDF shows all answers
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });
+</script>
+</body>
+</html>

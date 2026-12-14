@@ -3,7 +3,9 @@
    v1.47: Structure view (timeline + beat board), tested first as a separate test copy.
    v1.48: Planning view (logline + synopsis), tested first as a separate test copy; Arabic counts follow number agreement.
    v1.49: small "Back to Teaching" link beside the logo in the top bar (follows the page language, same tab);
-          new scripts start with Courier New as the Arabic font. */
+          new scripts start with Courier New as the Arabic font.
+   v1.50: student user guide (guide/ folder, EN + AR pages and PDFs) linked from the top of Help;
+          Help also closes with a click outside it. */
 (function () {
 'use strict';
 
@@ -114,7 +116,7 @@ const T = {
     copy: y => `© ${y} Dr. Merfat Alardawi. All Rights Reserved.`,
     siteHome: 'https://www.alardawi.com/',
     backArrow: '←', backTeaching: 'Teaching', backTitle: 'Back to Teaching', backPath: '/pages/profile-en/teaching-en.html',
-    guideLink: 'Full user guide for students', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
+    guideLink: 'Full user guide', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
     ownerTitle: 'Assistant Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
     ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Academic Profiles',
     siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
@@ -194,7 +196,7 @@ const T = {
     copy: y => `© ${y} د. مرفت العرضاوي. جميع الحقوق محفوظة.`,
     siteHome: 'https://www.alardawi.com/ar/',
     backArrow: '→', backTeaching: 'الخبرة التدريسية', backTitle: 'العودة إلى الخبرة التدريسية', backPath: '/pages/profile-ar/teaching-ar.html',
-    guideLink: 'دليل المستخدم الكامل للطلاب', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
+    guideLink: 'دليل المستخدم كاملاً', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
     ownerTitle: 'أستاذ مساعد في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
     ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'الحسابات الأكاديمية',
     siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],

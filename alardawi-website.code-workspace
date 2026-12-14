@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "Alardawi-site/Alardawi.com"
+		},
+		{
+			"path": "Alardawi-site/Website-backup"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "Alardawi.com",
+		"liveServer.settings.port": 5501
+	}
+}

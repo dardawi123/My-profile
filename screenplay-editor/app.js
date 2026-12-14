@@ -1,7 +1,9 @@
 /* Screenplay Editor — behaviour (used by index.html)
    v1.46: "AI assistant" menu (Ask / Rewrite / Paste suggestion), tested first as a separate test copy.
    v1.47: Structure view (timeline + beat board), tested first as a separate test copy.
-   v1.48: Planning view (logline + synopsis), tested first as a separate test copy; Arabic counts follow number agreement. */
+   v1.48: Planning view (logline + synopsis), tested first as a separate test copy; Arabic counts follow number agreement.
+   v1.49: small "Back to Teaching" link beside the logo in the top bar (follows the page language, same tab);
+          new scripts start with Courier New as the Arabic font. */
 (function () {
 'use strict';
 
@@ -111,6 +113,8 @@ const T = {
     previewWarn: '⚠ You are viewing the editor inside a preview window, which blocks Save, PDF and Text. Download this file to your computer and double-click it to open it in your web browser.',
     copy: y => `© ${y} Dr. Merfat Alardawi. All Rights Reserved.`,
     siteHome: 'https://www.alardawi.com/',
+    backArrow: '←', backTeaching: 'Teaching', backTitle: 'Back to Teaching', backPath: '/pages/profile-en/teaching-en.html',
+    guideLink: 'Full user guide for students', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
     ownerTitle: 'Assistant Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
     ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Academic Profiles',
     siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
@@ -189,6 +193,8 @@ const T = {
     previewWarn: '⚠ المحرر مفتوح داخل نافذة معاينة تمنع الحفظ وتصدير PDF والنص. نزّل هذا الملف إلى جهازك ثم انقر عليه مرتين ليفتح في المتصفح.',
     copy: y => `© ${y} د. مرفت العرضاوي. جميع الحقوق محفوظة.`,
     siteHome: 'https://www.alardawi.com/ar/',
+    backArrow: '→', backTeaching: 'الخبرة التدريسية', backTitle: 'العودة إلى الخبرة التدريسية', backPath: '/pages/profile-ar/teaching-ar.html',
+    guideLink: 'دليل المستخدم الكامل للطلاب', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
     ownerTitle: 'أستاذ مساعد في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
     ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'الحسابات الأكاديمية',
     siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
@@ -330,7 +336,7 @@ const SAMPLE = {
 /* ===================== DOCUMENT ===================== */
 const ed = document.getElementById('editor');
 const paper = document.getElementById('paper');
-const state = { lang: 'en', arFont: 'naskh', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [],
+const state = { lang: 'en', arFont: 'couriernew', arSize: 12, title: '', pageColors: {}, titlePage: null, paper: 'a4', sceneNumbers: false, contd: true, drafts: [],
                 structure: null,     // v1.47: Structure view data (beat assignments), see STRUCTURE VIEW
                 planning: null };    // v1.48: logline and synopsis, see PLANNING VIEW
 const tx = () => T[state.lang];
@@ -891,11 +897,19 @@ function applyLanguage() {
   document.title = state.title ? state.title + ' — ' + L.appName : L.appName;
   // header logo/name and footer links point to the English or Arabic website
   document.getElementById('brandLink').href = L.siteHome;
+  // v1.49: small "Back to Teaching" link beside the logo (same tab, follows the page language)
+  const backLink = document.getElementById('backLink');
+  backLink.href = 'https://www.alardawi.com' + L.backPath;
+  backLink.title = L.backTitle;
   document.getElementById('copyText').textContent = L.copy(new Date().getFullYear());
   document.getElementById('siteLinks').innerHTML = L.siteLinks.map(([name, path]) =>
     `<li><a href="https://www.alardawi.com${path}" target="_blank" rel="noopener">${name}</a></li>`).join('');
   blocks().forEach(b => { b.dataset.ph = L.types[typeOf(b)]; applyDir(b, getText(b)); });
-  document.getElementById('helpBody').innerHTML = HELP[state.lang];
+  // v1.50: one line at the top of Help opens the student user guide (guide/guide-en.html or guide-ar.html) in a new tab,
+  // with a second link that opens the same guide as a PDF in a new tab (guide/guide-en.pdf or guide-ar.pdf);
+  // the Help text itself is unchanged
+  document.getElementById('helpBody').innerHTML =
+    `<p class="help-guide"><a href="guide/guide-${state.lang}.html" target="_blank" rel="noopener" title="${L.guideTip}">${L.guideLink} <span aria-hidden="true">${state.lang === 'ar' ? '←' : '→'}</span></a> <a class="help-pdf" href="guide/guide-${state.lang}.pdf" target="_blank" rel="noopener" title="${L.guidePdfTip}">${L.guidePdf}</a></p>` + HELP[state.lang];
   document.getElementById('helpClose').textContent = L.close;
   pageColorBtn.title = L.tipPageColor;
   pageColorMenu.setAttribute('aria-label', L.pageColor);
@@ -1016,6 +1030,12 @@ document.getElementById('btnHelp').onclick = () => {
   requestAnimationFrame(() => { helpDlg.scrollTop = 0; });
 };
 document.getElementById('helpClose').onclick = () => helpDlg.close();
+// v1.50: a click anywhere outside the Help window (on the dark backdrop) also closes it
+helpDlg.addEventListener('click', e => {
+  if (e.target !== helpDlg) return;
+  const r = helpDlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) helpDlg.close();
+});
 
 let lastPos = null;
 document.addEventListener('selectionchange', () => {
@@ -3744,12 +3764,21 @@ let urlLang = null;
 try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') urlLang = q; } catch { /* ignore */ }
 const startLang = urlLang || 'en';
 // v1.43: a first visit (or a private window, which has nothing saved) opens on a blank page, same as New
-loadDoc(saved || { lang: startLang, title: '', blocks: [{ type: 'scene', text: '' }] });
+// v1.49: new scripts start with Courier New as the Arabic font (Dr. Alardawi's choice, 13 Dec); saved scripts keep theirs
+loadDoc(saved || { lang: startLang, arFont: 'couriernew', title: '', blocks: [{ type: 'scene', text: '' }] });
 if (saved && urlLang && urlLang !== state.lang) {
   const d = getDoc();
   const isExample = JSON.stringify(d.blocks.map(b => [b.type, b.text])) === JSON.stringify(SAMPLE[state.lang]);
   const isEmpty = d.blocks.every(b => !(b.text || '').trim()) && !titlePageUsed(d) && !(d.drafts && d.drafts.length);
   if (isExample || isEmpty) setLanguage(urlLang);
+}
+// v1.49: an empty page (no script text, no title page, no drafts) always starts with the default Arabic font,
+// Courier New, even if an older empty page was saved with another font. A written script keeps its own font.
+if (saved && state.arFont !== 'couriernew') {
+  const d = getDoc();
+  if (d.blocks.every(b => !(b.text || '').trim()) && !titlePageUsed(d) && !(d.drafts && d.drafts.length)) {
+    state.arFont = 'couriernew'; applyLanguage(); refresh(); saveSoon();
+  }
 }
 if (document.fonts) document.fonts.ready.then(refresh);
 ed.focus();

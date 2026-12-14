@@ -76,6 +76,15 @@ html[lang=ar] { --ui-font: "Noto Naskh Arabic", "Inter", system-ui, sans-serif; 
 .toolbar .brand-name { font-family: var(--display-font); font-weight: 700; font-size: 17px; white-space: nowrap; }
 .toolbar .brand-app { font-size: 12px; font-weight: 500; white-space: nowrap; }   /* solid white: faded text failed the contrast check */
 html[lang=ar] .toolbar .brand-name { font-weight: 700; }
+/* v1.49: "Back to Teaching" link beside the logo; the arrow sits on the reading-start side (left in English, right in Arabic) */
+.toolbar .back-link {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 5px;
+  color: var(--accent-ink); font-size: 13px; font-weight: 500; line-height: 1.3; text-decoration: none; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.45);
+}
+/* hover: no underline (in Arabic it cut through the dots under the letters); the box lights up instead */
+.toolbar .back-link:hover { background: rgba(255,255,255,.16); border-color: #fff; }
+.toolbar .back-arrow { font-size: 14px; line-height: 1; }
 .toolbar input[type=text] {
   font: inherit; font-size: 14px; padding: 6px 9px; border: 1px solid transparent; border-radius: 5px; width: 210px;
   background: var(--bar); color: var(--ink);
@@ -181,7 +190,15 @@ kbd {
 /* ---------- help ---------- */
 dialog { border: 0; background: var(--bar); color: var(--ink); border-radius: 10px; padding: 22px 26px; max-width: 560px; box-shadow: 0 8px 40px rgba(0,0,0,.3); }
 dialog::backdrop { background: rgba(0,0,0,.35); }
-#helpDlg:focus { outline: none; }   /* Help gets focus on open (to stay at the top); no ring around the window */
+#helpDlg:focus { outline: none; }
+/* v1.50: link to the student user guide, first line of Help */
+.help-guide { margin: 0 0 16px; }
+.help-guide a { display: inline-block; padding: 7px 14px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+.help-guide { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.help-guide a:hover { background: #17534F; }
+.help-guide a.help-pdf { background: var(--field); color: var(--accent); border: 1px solid var(--accent); padding: 6px 13px; }
+.help-guide a.help-pdf:hover { background: #fff; color: #17534F; }
+.help-guide a:focus-visible { outline: 3px solid #E9C46A; outline-offset: 2px; }   /* Help gets focus on open (to stay at the top); no ring around the window */
 dialog h2 { margin-top: 0; color: var(--accent); font-size: 21px; font-family: var(--display-font); }
 dialog table { border-collapse: collapse; width: 100%; font-size: 14px; }
 dialog td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }

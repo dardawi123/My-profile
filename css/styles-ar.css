@@ -2741,8 +2741,10 @@ a.has-arrow:focus-visible,
   font-size: clamp(1rem, 0.8806rem + 0.5161vw, 1.3rem);
   line-height: 1.7;
   text-wrap: pretty;
-  max-width: min(70ch, 100%);
+  /* same width as the other Home section descriptions (min(85ch, 90vw)), centred */
+  width: min(85ch, 90vw);
   margin: -1rem auto 0.5rem; /* same gap under the title as the other Home sections */
+  margin-inline: calc((100% - min(85ch, 90vw)) / 2);
 }
 
 .student-productions .heading {

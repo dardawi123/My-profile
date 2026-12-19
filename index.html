@@ -542,24 +542,26 @@
       </ul>
     </section>
 
-    <!-- Project section design -->
-    <section class="main project">
-      <h2 class="heading"><span>Students' Works</span></h2>
+    <!-- Student Productions (December 2026): the former two sections (poster slider
+         and video) merged into one. Posters come from js/swiper-project.js;
+         the video loads only when Play is pressed. -->
+    <section class="main project student-productions" id="student-productions" aria-labelledby="student-productions-title">
+      <h2 class="heading" id="student-productions-title"><span>Student Productions</span></h2>
+      <p class="student-productions__intro">A selection of films, documentaries, animations and podcasts created by my students under my supervision, reflecting their creativity and passion for storytelling across different media.</p>
 
       <div class="new-swiper swiper">
         <div class="swiper-wrapper" id="swiperWrapper"></div>
-      <div class="swiper-pagination"></div>
+        <div class="swiper-pagination"></div>
       </div>
-    </section>  
 
-    <!-- Video section design -->
-    <section class="container">
-      <h2 class="heading"><span>Students' Creativity</span></h2>
-      <div class="video-wrapper">
-        <div class="youtube-facade" data-id="ZlmwBTcLURQ">
-          <img src="https://i.ytimg.com/vi/ZlmwBTcLURQ/hqdefault.jpg"
-              alt="Play video" loading="lazy" width="480" height="360">
-          <button class="youtube-play" aria-label="Play video"></button>
+      <div class="student-productions__featured">
+        <h3 class="student-productions__subtitle"><span class="student-productions__line">Student Creativity:</span> <span class="student-productions__line">Drama and Documentary Films</span></h3>
+        <div class="video-wrapper">
+          <div class="youtube-facade" data-id="ZlmwBTcLURQ">
+            <img src="https://i.ytimg.com/vi/ZlmwBTcLURQ/hqdefault.jpg"
+                alt="Play video" loading="lazy" width="480" height="360">
+            <button class="youtube-play" aria-label="Play video"></button>
+          </div>
         </div>
       </div>
     </section>

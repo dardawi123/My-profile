@@ -499,28 +499,29 @@
       </ul>
     </section>
 
-    <!-- Project section design -->
-    <section class="main project">
-      <h2 class="heading">نماذج <span>من أعمال طالباتي</span></h2>
+    <!-- Student Productions (December 2026): the former two sections (poster slider
+         and video) merged into one. Posters come from js/swiper-project.js;
+         the video loads only when Play is pressed. -->
+    <section class="main project student-productions" id="student-productions" aria-labelledby="student-productions-title">
+      <h2 class="heading" id="student-productions-title"><span>نماذج من إنتاج طالباتي</span></h2>
+      <p class="student-productions__intro">مختارات من الأفلام والوثائقيات والرسوم المتحركة والبودكاست، أنتجتها طالباتي تحت إشرافي، وتعكس إبداعهن وشغفهن بفن السرد عبر وسائط متنوعة.</p>
 
       <div class="new-swiper swiper">
         <div class="swiper-wrapper" id="swiperWrapper"></div>
         <div class="swiper-pagination"></div>
       </div>
-    </section>
 
-    <!-- Video section design-->
-    <section class="container">
-      <h2 class="heading">عروض <span>من إبداع طالباتي</span></h2>
-      <div class="video-wrapper">
-        <div class="youtube-facade" data-id="ZlmwBTcLURQ">
-          <img src="https://i.ytimg.com/vi/ZlmwBTcLURQ/hqdefault.jpg"
-              alt="تشغيل الفيديو" loading="lazy" width="480" height="360">
-          <button class="youtube-play" aria-label="تشغيل الفيديو"></button>
+      <div class="student-productions__featured">
+        <h3 class="student-productions__subtitle"><span class="student-productions__line">إبداع طالباتي:</span> <span class="student-productions__line">أفلام ووثائقيات</span></h3>
+        <div class="video-wrapper">
+          <div class="youtube-facade" data-id="ZlmwBTcLURQ">
+            <img src="https://i.ytimg.com/vi/ZlmwBTcLURQ/hqdefault.jpg"
+                alt="تشغيل الفيديو" loading="lazy" width="480" height="360">
+            <button class="youtube-play" aria-label="تشغيل الفيديو"></button>
+          </div>
         </div>
       </div>
     </section>
-
 
     <!-- Footer -->
     <!-- Footer: main section (December 2026) -->

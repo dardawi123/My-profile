@@ -2755,3 +2755,30 @@ a.has-arrow:focus-visible,
     white-space: nowrap;
   }
 }
+
+/* ======================================================
+   Home hero: university line (December 2026)
+   Sits under the title, above the rotating badge.
+   The title's own gap moves under this line.
+====================================================== */
+.home-content .static-title {
+  margin-bottom: 0.3rem;
+}
+
+.home-content .affiliation {
+  max-width: none;
+  margin-top: 0;
+  margin-bottom: clamp(1rem, 0.8011rem + 0.8602vw, 1.5rem);
+  font-family: var(--font-body);
+  /* never larger than the title above it (same phone limit as .static-title) */
+  font-size: min(clamp(0.95rem, 0.85rem + 0.42vw, 1.2rem), calc((100vw - 40px) / 22.8));
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  color: color-mix(in srgb, var(--text-black-color) 72%, transparent);
+}
+
+/* Dark mode: a little softer, so it stays quieter than the title */
+body.dark .home-content .affiliation {
+  color: color-mix(in srgb, var(--text-black-color) 62%, transparent);
+}

@@ -2827,3 +2827,27 @@ button.close_btn {
 .popup_box:focus {
   outline: none;
 }
+
+/* ======================================================
+   Home: Academic Highlights cards (December 2026)
+   Shorter cards (less empty space) and the citation source line.
+   Home pages only: subpages use .highlight-card, not .stat-card.
+====================================================== */
+.research-highlights .stat-card {
+  padding: 1.1rem 1.25rem 1rem;
+}
+
+.research-highlights .stat-card i {
+  margin-bottom: 0.45rem;
+}
+
+.research-highlights .stat-card h3 {
+  margin-bottom: 0.25rem;
+}
+
+.research-highlights .highlights-source {
+  margin: 1.4rem auto 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--text-black-color) 68%, transparent);
+}

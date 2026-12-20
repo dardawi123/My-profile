@@ -43,6 +43,7 @@ async function loadResearch() {
     const labels = {
       en: {
         viewDetails: 'View Details',
+        close: 'Close',
         overview: 'Overview:',
         focus: 'Research Focus:',
         themes: 'Key Themes:',
@@ -51,6 +52,7 @@ async function loadResearch() {
       },
       ar: {
         viewDetails: 'عرض التفاصيل',
+        close: 'إغلاق',
         overview: 'نبذة:',
         focus: 'محور البحث:',
         themes: 'الموضوعات الرئيسة:',
@@ -76,8 +78,8 @@ async function loadResearch() {
           </div>
 
           <div class="btn2">
-            <a href="#" data-tab="${item.id}">
-              ${t.viewDetails}
+            <a href="#" data-tab="${item.id}" aria-haspopup="dialog">
+              ${t.viewDetails}<span class="sr-only">: ${title}</span>
             </a>
           </div>
 
@@ -86,14 +88,14 @@ async function loadResearch() {
         <div class="popup_wrap" id="${item.id}">
           <div class="overlay"></div>
 
-          <div class="popup_box">
+          <div class="popup_box" role="dialog" aria-modal="true" aria-labelledby="${item.id}-title" tabindex="-1">
 
             <div class="model_header">
-              <h2>
-                <i class="fa-solid ${item.icon}"></i>
+              <h2 id="${item.id}-title">
+                <i class="fa-solid ${item.icon}" aria-hidden="true"></i>
                 ${title}
               </h2>
-              <div class="close_btn"></div>
+              <button type="button" class="close_btn" aria-label="${t.close}"></button>
             </div>
 
             <div class="model_body">

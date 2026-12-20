@@ -512,6 +512,32 @@ function initPopupModal() {
         return;
     }
 
+    // Keyboard and screen-reader support (December 2026):
+    // focus moves into the pop-up, Tab stays inside it, Esc closes it,
+    // and focus returns to the "View Details" link that opened it.
+    let lastTrigger = null;
+
+    function openModal(modal, trigger) {
+        lastTrigger = trigger || null;
+        modal.classList.add("show");
+        document.body.classList.add("no-scroll");
+
+        const box = modal.querySelector(".popup_box");
+        if (box) {
+            box.focus({ preventScroll: true });
+        }
+    }
+
+    function closeModal(modal) {
+        modal.classList.remove("show");
+        document.body.classList.remove("no-scroll");
+
+        if (lastTrigger) {
+            lastTrigger.focus({ preventScroll: true });
+            lastTrigger = null;
+        }
+    }
+
     document.addEventListener("click", (e) => {
 
         // OPEN POPUP
@@ -527,8 +553,7 @@ function initPopupModal() {
                 );
 
             if (modal) {
-                modal.classList.add("show");
-                document.body.classList.add("no-scroll");
+                openModal(modal, link);
             }
         }
 
@@ -541,19 +566,58 @@ function initPopupModal() {
             const modal = closeBtn.closest(".popup_wrap");
 
             if (modal) {
-                modal.classList.remove("show");
-                document.body.classList.remove("no-scroll");
+                closeModal(modal);
             }
         }
 
         // CLICK OUTSIDE
         if (e.target.classList.contains("popup_wrap")) {
-
-            e.target.classList.remove("show");
-            document.body.classList.remove("no-scroll");
-
+            closeModal(e.target);
         }
 
+    });
+
+    document.addEventListener("keydown", (e) => {
+
+        const modal = document.querySelector(".popup_wrap.show");
+        if (!modal) return;
+
+        // ESC closes the pop-up
+        if (e.key === "Escape") {
+            e.preventDefault();
+            closeModal(modal);
+            return;
+        }
+
+        // TAB stays inside the pop-up
+        if (e.key === "Tab") {
+            const box = modal.querySelector(".popup_box");
+            const items = Array.from(
+                modal.querySelectorAll(
+                    '.popup_box a[href], .popup_box button, .popup_box [tabindex]:not([tabindex="-1"])'
+                )
+            );
+
+            if (items.length === 0) {
+                e.preventDefault();
+                return;
+            }
+
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+
+            if (e.shiftKey && (active === first || active === box)) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && active === last) {
+                e.preventDefault();
+                first.focus();
+            } else if (!box.contains(active)) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
     });
 }
 

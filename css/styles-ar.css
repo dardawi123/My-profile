@@ -2769,3 +2769,31 @@ a.has-arrow:focus-visible,
   line-height: 1.4;
   color: var(--heading-color);
 }
+
+/* ======================================================
+   Home hero: university line (December 2026)
+   Sits under the title, above the rotating badge.
+   The title's own gap moves under this line.
+====================================================== */
+.home-content .static-title {
+  margin-bottom: 0.55rem;
+}
+
+.home-content .affiliation {
+  max-width: none;
+  margin-top: 0;
+  /* The Arabic badge (Amiri) has a taller line, so this gap is smaller
+     than in styles-en.css to look the same on screen */
+  margin-bottom: clamp(0.5rem, 0.3rem + 0.55vw, 0.85rem);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 0.85rem + 0.42vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: right;
+  color: color-mix(in srgb, var(--text-black-color) 72%, transparent);
+}
+
+/* Dark mode: a little softer, so it stays quieter than the title */
+body.dark .home-content .affiliation {
+  color: color-mix(in srgb, var(--text-black-color) 62%, transparent);
+}

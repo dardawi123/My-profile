@@ -2782,9 +2782,10 @@ a.has-arrow:focus-visible,
 .home-content .affiliation {
   max-width: none;
   margin-top: 0;
-  /* The Arabic badge (Amiri) has a taller line, so this gap is smaller
-     than in styles-en.css to look the same on screen */
-  margin-bottom: clamp(0.5rem, 0.3rem + 0.55vw, 0.85rem);
+  /* smaller than in styles-en.css: the Arabic line and badge add their
+     own space, so this makes the visible gap match English (checked
+     side by side in Safari, 20 Dec 2026) */
+  margin-bottom: clamp(0.8rem, 0.72rem + 0.69vw, 1.2rem);
   font-family: var(--font-body);
   font-size: clamp(0.95rem, 0.85rem + 0.42vw, 1.2rem);
   font-weight: 400;

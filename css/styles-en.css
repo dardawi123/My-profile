@@ -2782,3 +2782,32 @@ a.has-arrow:focus-visible,
 body.dark .home-content .affiliation {
   color: color-mix(in srgb, var(--text-black-color) 62%, transparent);
 }
+
+/* ======================================================
+   Research cards pop-up: real close button (December 2026)
+   The × is now a <button> (keyboard and screen readers).
+   These lines keep it looking exactly like before.
+====================================================== */
+button.close_btn {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+/* White ring on the teal pop-up header, keyboard only */
+.close_btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--text-white-color);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* The pop-up box receives focus when it opens; no ring needed */
+.popup_box:focus {
+  outline: none;
+}

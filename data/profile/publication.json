@@ -3,6 +3,18 @@
   {
     "id": "pub-2026-001",
     "year": 2026,
+    "type": "book-chapter",
+    "authors": "Alardawi, M.",
+    "title": "Film criticism in Saudi Arabia: From journalism to theory",
+    "editors": "I. Alfraih",
+    "book": "Saudi cinema: Contexts and patterns (in Arabic)",
+    "publisher": "Riyadh: King Saud University Press",
+    "pages": "554–614"
+  },
+
+  {
+    "id": "pub-2026-002",
+    "year": 2026,
     "type": "journal-article",
     "authors": "Alardawi, M.",
     "title": "Exploring Saudi women’s consumption of Turkish dramas",
@@ -14,7 +26,7 @@
   },
 
   {
-    "id": "pub-2026-002",
+    "id": "pub-2026-003",
     "year": 2026,
     "type": "journal-article",
     "authors": "Alardawi, M.",
@@ -260,12 +272,12 @@
   },
 
   {
-   "id": "pub-2015-001",
-    "year": 2015,
+   "id": "pub-2016-001",
+    "year": 2016,
     "type": "book",
     "authors": "Alardawi, M.",
-    "title": "New media between rooting and endoscopy",
-    "publisher": "Irbid, Jordan: Modern Books World",
+    "title": "New media: Between foundations and theory (in Arabic)",
+    "publisher": "Irbid, Jordan: Modern Books' World",
     "link": "https://www.neelwafurat.com/itempage.aspx?id=lbb265215-249187&search=books"
   },
 

@@ -2087,3 +2087,91 @@ html[lang="ar"] .footer-heading {
     margin-inline-start: 0.25em;
   }
 }
+
+/* ===========================
+Books and Book Chapters (December 2026)
+=========================== */
+.books-section .book-item {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: clamp(1rem, 0.6rem + 1.5vw, 2rem);
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.books-section .book-cover {
+  width: 150px;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.research-overview .book-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
+}
+
+.research-overview .book-meta {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  text-align: start;
+  opacity: 0.8;
+}
+
+.research-overview .book-chapter {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.book-chapter__title {
+  color: var(--link-color);
+}
+
+.research-overview .book-desc {
+  text-align: start;
+}
+
+.books-section .book-item + .book-item {
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--text-black-color) 12%, transparent);
+}
+
+.research-overview .book-title a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+.research-overview .book-title a:hover,
+.research-overview .book-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.45em;       /* line sits below the letters, not through them */
+  text-decoration-skip-ink: none;      /* one clean, unbroken line (best for Arabic) */
+}
+
+.research-overview .book-title a:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (max-width: 560px) {
+  .books-section .book-item {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .books-section .book-cover {
+    width: 140px;
+  }
+
+  .research-overview .book-title,
+  .research-overview .book-meta,
+  .research-overview .book-chapter,
+  .research-overview .book-desc {
+    text-align: center;
+  }
+}

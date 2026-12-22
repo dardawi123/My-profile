@@ -521,8 +521,11 @@ function formatCitation(pub) {
                 `In: `;
 
             if (pub.editors) {
+                // "(ed.)" for one editor, "(eds.)" for more (December 2026)
+                const several =
+                    /,| and | & /.test(pub.editors);
                 citation +=
-                    `${pub.editors} (eds.) `;
+                    `${pub.editors} (${several ? "eds." : "ed."}) `;
             }
 
             if (pub.book) {

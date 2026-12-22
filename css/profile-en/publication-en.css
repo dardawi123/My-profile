@@ -2175,17 +2175,19 @@ Books and Book Chapters (December 2026)
 @media (max-width: 560px) {
   .books-section .book-item {
     grid-template-columns: 1fr;
-    justify-items: center;
   }
 
+  /* Cover stays centred; the text below it starts at the normal side
+     (left in English, right in Arabic) - December 2026 */
   .books-section .book-cover {
     width: 140px;
+    justify-self: center;
   }
 
   .research-overview .book-title,
   .research-overview .book-meta,
   .research-overview .book-chapter,
   .research-overview .book-desc {
-    text-align: center;
+    text-align: start;
   }
 }

@@ -16,7 +16,8 @@
     <meta name="author" content="Dr. Merfat Alardawi">
 
     <!-- INDEXING -->
-    <meta name="robots" content="index,follow,max-image-preview:large">
+    <!-- TEST ONLY: remove noindex before upload -->
+    <meta name="robots" content="noindex,nofollow">
 
     <!-- CANONICAL -->
     <link rel="canonical" href="https://www.alardawi.com/pages/profile-en/teaching-en.html">
@@ -396,6 +397,13 @@
           <h1 class="sub-title">Teaching</h1>
         </div>
 
+        <!-- Teaching summary cards (December 2026) -->
+        <div class="teach-summary" role="list" aria-label="Teaching at a glance">
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">12</span> <span class="teach-summary__label">Undergraduate courses</span></div>
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">4</span> <span class="teach-summary__label">Graduate courses</span></div>
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">3</span> <span class="teach-summary__label">Teaching resources</span></div>
+        </div>
+
         <!-- Teaching Interests Biograph -->
         <section class="container2">
           <h2>Teaching Interests</h2>
@@ -413,37 +421,59 @@
         <!-- Undergraduate Courses -->
         <section class="container2">
           <h2 class="title">Undergraduate Courses</h2>
-          <ol class="courses-list">
-            <li>Writing for Audiovisual Production</li>
-            <li>Audiovisual Advertising</li>
-            <li>Practical Workshop</li>
-            <li>Graduation Project</li>
-            <li>Cooperative Training</li>
-            <li>Public Speaking and Presentation Skills</li>
-            <li>Public Opinion</li>
-            <li>Communication Skills</li>
-            <li>Thinking and Learning Skills</li>
-            <li>Drama and Documentary Production</li>
-            <li>Principles of Advertising</li>
-            <li>Digital Marketing</li>
-          </ol>
+          <!-- Courses in three groups (December 2026); numbers run 1–12 across the groups -->
+          <div class="teach-groups">
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>Production and Writing</h3>
+              <ol class="courses-list">
+                <li>Writing for Audiovisual Production</li>
+                <li>Drama and Documentary Production</li>
+                <li>Practical Workshop</li>
+                <li>Graduation Project</li>
+                <li>Cooperative Training</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>Advertising and Marketing</h3>
+              <ol class="courses-list" start="6">
+                <li>Audiovisual Advertising</li>
+                <li>Principles of Advertising</li>
+                <li>Digital Marketing</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>Communication Skills</h3>
+              <ol class="courses-list" start="9">
+                <li>Public Speaking and Presentation Skills</li>
+                <li>Public Opinion</li>
+                <li>Communication Skills</li>
+                <li>Thinking and Learning Skills</li>
+              </ol>
+            </div>
+          </div>
         </section>
 
         <!-- Graduate Courses -->
         <section class="container2">
           <h2>Graduate Courses</h2>
 
-          <h3>Master’s-Level Courses</h3>
-          <ol class="courses-list">
-            <li>Communication and Media Theories</li>
-            <li>Digital Society</li>
-            <li>Communication Skills in the Family</li>
-          </ol>
-
-          <h3>Doctoral-Level Courses</h3>
-          <ol class="courses-list">
-            <li>Audiovisual Criticism <a class="course-cards-link has-arrow" href="/pages/profile-en/criticism-cards-en.html"><span class="has-arrow__text">View the cards</span> <span class="tools-arrow" aria-hidden="true">→</span></a></li>
-          </ol>
+          <!-- Master's and Doctoral as two cards (December 2026) -->
+          <div class="teach-levels">
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>Master’s-Level Courses</h3>
+              <ol class="courses-list">
+              <li>Communication and Media Theories</li>
+              <li>Digital Society</li>
+              <li>Communication Skills in the Family</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>Doctoral-Level Courses</h3>
+              <ol class="courses-list">
+              <li>Audiovisual Criticism <a class="course-cards-link has-arrow" href="/pages/profile-en/criticism-cards-en.html"><span class="has-arrow__text">View the cards</span> <span class="tools-arrow" aria-hidden="true">→</span></a></li>
+              </ol>
+            </div>
+          </div>
         </section>
 
         <!-- Curriculum Development -->

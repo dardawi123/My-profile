@@ -16,7 +16,8 @@
     <meta name="author" content="د. مرفت العرضاوي">
 
     <!-- INDEXING -->
-    <meta name="robots" content="index,follow,max-image-preview:large">
+    <!-- TEST ONLY: remove noindex before upload -->
+    <meta name="robots" content="noindex,nofollow">
 
     <!-- CANONICAL -->
     <link rel="canonical" href="https://www.alardawi.com/pages/profile-ar/teaching-ar.html">
@@ -359,6 +360,13 @@
           <h1 class="sub-title">الخبرة التدريسية</h1>
         </div>
 
+        <!-- Teaching summary cards (December 2026) -->
+        <div class="teach-summary" role="list" aria-label="لمحة عن التدريس">
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">١٢</span> <span class="teach-summary__label">مقررات البكالوريوس</span></div>
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">٤</span> <span class="teach-summary__label">مقررات الدراسات العليا</span></div>
+          <div class="teach-summary__card" role="listitem"><span class="teach-summary__num">٣</span> <span class="teach-summary__label">مصادر تعليمية</span></div>
+        </div>
+
         <!-- Teaching Interests Biograph -->
         <section class="container2">
           <h2>الاهتمامات التدريسية</h2>
@@ -368,37 +376,59 @@
         <!-- Undergraduate Courses -->
         <section class="container2">
           <h2 class="title">مقررات مرحلة البكالوريوس</h2>
-          <ol class="courses-list">
-            <li>كتابة في الإنتاج المرئي والمسموع</li>
-            <li>الإعلان المرئي والمسموع</li>
-            <li>ورشة تطبيقية</li>
-            <li>مشروع تخرج</li>
-            <li>تدريب تعاوني</li>
-            <li>مهارات الإلقاء والتقديم</li>
-            <li>الرأي العام</li>
-            <li>مهارات الاتصال</li>
-            <li>مهارات التفكير والتعلم</li>
-            <li>الإنتاج الدرامي والوثائقي</li>
-            <li>أسس الإعلان</li>
-            <li>التسويق الرقمي</li>
-          </ol>
+          <!-- Courses in three groups (December 2026); numbers run 1–12 across the groups -->
+          <div class="teach-groups">
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>الإنتاج والكتابة</h3>
+              <ol class="courses-list">
+                <li>كتابة في الإنتاج المرئي والمسموع</li>
+                <li>الإنتاج الدرامي والوثائقي</li>
+                <li>ورشة تطبيقية</li>
+                <li>مشروع تخرج</li>
+                <li>تدريب تعاوني</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>الإعلان والتسويق</h3>
+              <ol class="courses-list" start="6">
+                <li>الإعلان المرئي والمسموع</li>
+                <li>أسس الإعلان</li>
+                <li>التسويق الرقمي</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>مهارات الاتصال</h3>
+              <ol class="courses-list" start="9">
+                <li>مهارات الإلقاء والتقديم</li>
+                <li>الرأي العام</li>
+                <li>مهارات الاتصال</li>
+                <li>مهارات التفكير والتعلم</li>
+              </ol>
+            </div>
+          </div>
         </section>
 
         <!-- Graduate Courses -->
         <section class="container2">
           <h2>مقررات الدراسات العليا</h2>
 
-          <h3>مقررات مرحلة الماجستير</h3>
-          <ol class="courses-list">
-            <li>نظريات الاتصال والإعلام</li>
-            <li>مجتمع رقمي</li>
-            <li>مهارات الاتصال في الأسرة</li>
-          </ol>
-
-          <h3>مقررات مرحلة الدكتوراه</h3>
-          <ol class="courses-list">
-            <li>النقد المرئي والمسموع <a class="course-cards-link has-arrow" href="/pages/profile-ar/criticism-cards-ar.html"><span class="has-arrow__text">البطاقات المصوّرة</span> <span class="tools-arrow" aria-hidden="true">→</span></a></li>
-          </ol>
+          <!-- Master's and Doctoral as two cards (December 2026) -->
+          <div class="teach-levels">
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>مقررات مرحلة الماجستير</h3>
+              <ol class="courses-list">
+              <li>نظريات الاتصال والإعلام</li>
+              <li>مجتمع رقمي</li>
+              <li>مهارات الاتصال في الأسرة</li>
+              </ol>
+            </div>
+            <div class="teach-card">
+              <h3 class="teach-card__title"><span class="teach-card__icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>مقررات مرحلة الدكتوراه</h3>
+              <ol class="courses-list">
+              <li>النقد المرئي والمسموع <a class="course-cards-link has-arrow" href="/pages/profile-ar/criticism-cards-ar.html"><span class="has-arrow__text">البطاقات المصوّرة</span> <span class="tools-arrow" aria-hidden="true">→</span></a></li>
+              </ol>
+            </div>
+          </div>
         </section>
 
         <!-- Curriculum Development -->

@@ -2710,3 +2710,104 @@ html.viewer-open {
     margin-inline-start: 0.25em;
   }
 }
+
+/* =====================================
+   Teaching page: summary cards and course cards (December 2026)
+   Summary cards under the title; undergraduate courses in three
+   grouped cards (numbers 1-12 run across the groups); Master's and
+   Doctoral as two cards side by side. Phones: one column.
+===================================== */
+.teach-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 1.3011rem + 0.8602vw, 2rem);
+}
+
+.teach-summary__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--card-bg-color);
+  border: 1px solid color-mix(in srgb, var(--main-color) 15%, transparent);
+  text-align: center;
+}
+
+.teach-summary__num {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1rem + 1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--heading-color);
+}
+
+.teach-summary__label {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.teach-groups,
+.teach-levels {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.teach-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: training-counter; }
+.teach-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Undergraduate numbers continue from one card to the next (1-12) */
+.teach-groups .courses-list { counter-reset: none; }
+
+.teach-card {
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--main-color) 18%, transparent);
+  border-top: 4px solid var(--main-color);
+  background: color-mix(in srgb, var(--main-color) 4%, var(--card-bg-color));
+}
+
+.container2 h3.teach-card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+  color: var(--heading-color);
+}
+
+.teach-card__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--main-color);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.teach-card .courses-list + h3 { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .teach-groups { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .teach-levels { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .teach-summary { gap: 0.6rem; }
+  .teach-summary__card { padding: 0.75rem 0.4rem; }
+  .teach-summary__label { font-size: 0.82rem; }
+}

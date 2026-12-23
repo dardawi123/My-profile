@@ -2177,3 +2177,7 @@ Books and Book Chapters (December 2026)
     text-align: start;
   }
 }
+
+/* Link target from Home "View books and chapters" (December 2026): stops the
+   fixed menu bar covering the card heading */
+#books { scroll-margin-top: 110px; }

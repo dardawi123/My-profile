@@ -2851,3 +2851,8 @@ button.close_btn {
   font-size: 0.9rem;
   color: color-mix(in srgb, var(--text-black-color) 68%, transparent);
 }
+
+/* Home Work in Progress: "Recently Published" item (December 2026).
+   JUNE 2027: hide the item in index.html and ar/index.html (this CSS can stay). */
+.wip-status.recently-published { background: #047857; }
+.wip-text .wip-link { color: var(--link-color, var(--main-color)); font-weight: 600; white-space: nowrap; }

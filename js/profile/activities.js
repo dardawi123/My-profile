@@ -32,7 +32,7 @@ async function initActivities() {
         ar: {
             all: "جميع الأنشطة",
             conference: "المؤتمرات",
-            seminar: "الندوات",
+            seminar: "السيمنارات",
             workshop: "ورش العمل",
             forum: "الملتقيات",
             program: "البرامج",
@@ -285,7 +285,7 @@ const ACTIVITY_TYPE_LABELS = {
     ar: {
         workshop: "ورشة عمل",
         conference: "مؤتمر",
-        seminar: "ندوة",
+        seminar: "سيمنار",
         forum: "ملتقى",
         program: "برنامج",
         festival: "مهرجان"

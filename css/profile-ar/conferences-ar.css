@@ -680,14 +680,14 @@ table td:nth-child(2) {
 /* Header Sticky */
 .header-sticky {
   position: sticky;
-  top: var(--navbar-height);
+  top: calc(var(--navbar-height) - 1px); /* 1px higher: closes the thin gap under the menu bar */
   z-index: 200;
   background: var(--card-bg-color);
 }
 
 .activity-table th {
   position: sticky;
-  top: calc(var(--navbar-height) + var(--sticky-height));
+  top: calc(var(--navbar-height) + var(--sticky-height) - 2px);
   background-color: var(--main-color);
   z-index: 100;
 }

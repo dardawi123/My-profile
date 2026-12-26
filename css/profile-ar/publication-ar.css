@@ -814,7 +814,7 @@ Publication Filters
   border: 1px solid var(--main-color);
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--main-color) 10%, white);
-  color: var(--main-color);
+  color: var(--text-popup-color);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.2;
@@ -886,14 +886,14 @@ table td:nth-child(2) {
 /* Header Sticky */
 .header-sticky {
   position: sticky;
-  top: var(--navbar-height);
+  top: calc(var(--navbar-height) - 1px); /* 1px higher: closes the thin gap under the menu bar */
   z-index: 200;
   background: var(--card-bg-color);
 }
 
 .publication-table th {
   position: sticky;
-  top: calc(var(--navbar-height) + var(--sticky-height));
+  top: calc(var(--navbar-height) + var(--sticky-height) - 2px);
   background-color: var(--main-color);
   z-index: 100;
 }

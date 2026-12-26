@@ -1494,3 +1494,57 @@ function initDigitalResources() {
     }
 
 });
+// ======================================================
+// Table header stays with the last row (December 2026)
+// ======================================================
+function initTableHeadCopy() {
+    const bar = document.querySelector(".header-sticky");
+    const table = document.querySelector(".publication-table, .activity-table");
+    if (!bar || !table || !("ResizeObserver" in window)) return;
+
+    const target = table.closest(".table-body-wrapper") || table;
+    if (target.parentElement !== bar.parentElement) return;
+    const thead = table.querySelector("thead");
+    const body = table.querySelector("tbody");
+
+    // same look as the real header row; hidden from screen readers
+    const copy = document.createElement("table");
+    copy.className = "table-head-copy";
+    copy.setAttribute("aria-hidden", "true");
+    copy.appendChild(thead.cloneNode(true));
+
+    let queued = false;
+    function update() {
+        queued = false;
+        const rows = Array.from(body.rows).filter(r => r.offsetHeight > 0);
+        const on = table.offsetHeight > 0 && rows.length > 0;
+        if (!on) {
+            bar.classList.remove("has-head-copy");
+            copy.remove();
+            return;
+        }
+        const gap = parseFloat(getComputedStyle(bar.parentElement).rowGap) || 0;
+        const set = (k, v) => {
+            const px = `${v}px`;
+            if (bar.parentElement.style.getPropertyValue(k) !== px) bar.parentElement.style.setProperty(k, px);
+        };
+        set("--head-gap", gap);
+        set("--head-height", thead.getBoundingClientRect().height);
+        set("--last-row", rows[rows.length - 1].getBoundingClientRect().height);
+        if (!copy.isConnected) bar.appendChild(copy);
+        target.classList.add("head-copy-target");
+        bar.classList.add("has-head-copy");
+    }
+    function queue() {
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+    }
+    new ResizeObserver(queue).observe(table);
+    new MutationObserver(queue).observe(table, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    window.addEventListener("resize", queue);
+    queue();
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initTableHeadCopy);
+} else {
+    initTableHeadCopy();
+}

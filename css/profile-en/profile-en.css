@@ -1766,3 +1766,24 @@ html[lang="ar"] .footer-heading {
     margin-inline-start: 0.25em;
   }
 }
+
+/* ==========================================================================
+   Header card: academic title on one line on phones (December 2026).
+   This line may use a little of the card's side space.
+   Text size and all other lines are unchanged.
+   ========================================================================== */
+@media (max-width: 430px) {
+  .profile-info .position.short {
+    margin-inline: -12px;
+  }
+}
+
+/* ==========================================================================
+   Footer: academic title on one line (December 2026). On tablets and small
+   computers the first column is never narrower than its longest line.
+   ========================================================================== */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .footer-main__inner {
+    grid-template-columns: minmax(max-content, 1.3fr) 1fr 1fr;
+  }
+}

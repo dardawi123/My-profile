@@ -2231,3 +2231,13 @@ Books and Book Chapters (December 2026)
 .has-head-copy ~ .head-copy-target th {
   position: static;
 }
+
+/* ==========================================================================
+   Footer: academic title on one line (December 2026). On tablets and small
+   computers the first column is never narrower than its longest line.
+   ========================================================================== */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .footer-main__inner {
+    grid-template-columns: minmax(max-content, 1.3fr) 1fr 1fr;
+  }
+}

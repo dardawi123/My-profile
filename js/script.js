@@ -797,7 +797,7 @@ function initPublicationsFilter() {
 
         const sticky =
             document.querySelector(
-                ".publication-sticky"
+                ".header-sticky"
             );
 
         if (sticky) {
@@ -837,7 +837,7 @@ function initActivitiesFilter() {
         ar: {
             all: "جميع الأنشطة",
             conference: "المؤتمرات",
-            seminar: "الندوات",
+            seminar: "السيمنارات",
             workshop: "ورش العمل",
             forum: "الملتقيات",
             program: "البرامج",
@@ -954,7 +954,7 @@ function initActivitiesFilter() {
 
         const sticky =
             document.querySelector(
-                ".publication-sticky"
+                ".header-sticky"
             );
 
         if (sticky) {

@@ -260,11 +260,12 @@ html[lang=ar] .site-footer { --sf-body: "IBM Plex Sans Arabic", system-ui, sans-
 .sf-about p { font-size: 0.95rem; line-height: 1.6; opacity: 0.85; }
 .sf-about .sf-name { font-family: var(--sf-display); font-size: 1.35rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.4rem; opacity: 1; }
 html[lang=ar] .sf-about .sf-name { font-weight: 700; }
-.sf-heading { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem !important; opacity: 0.9; }
+.sf-heading { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem !important; opacity: 0.9; width: fit-content; padding-bottom: 0.35rem; border-bottom: 1px solid rgba(255, 255, 255, 0.5); }
 html[lang=ar] .sf-heading { letter-spacing: 0; font-size: 0.95rem; }
 .sf-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
 .sf-links a { color: var(--sf-white); text-decoration: none; font-size: 0.95rem; opacity: 0.9; }
 .sf-links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.2em; }
+html[lang=ar] .sf-links a:hover { text-underline-offset: 0.45em; text-decoration-skip-ink: none; }
 .sf-icons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .sf-icons a {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%;
@@ -317,6 +318,7 @@ html[lang=ar] .sf-heading { letter-spacing: 0; font-size: 0.95rem; }
 @media (max-width: 560px) {
   .sf-main { grid-template-columns: 1fr; gap: 1.75rem; text-align: center; }
   .sf-links ul { justify-items: center; } .sf-icons { justify-content: center; }
+  .sf-heading { margin-inline: auto !important; }
 }
 
 /* ---------- side panel: search, scenes, characters (never printed) ---------- */

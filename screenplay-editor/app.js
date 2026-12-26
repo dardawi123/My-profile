@@ -5,7 +5,8 @@
    v1.49: small "Back to Teaching" link beside the logo in the top bar (follows the page language, same tab);
           new scripts start with Courier New as the Arabic font.
    v1.50: student user guide (guide/ folder, EN + AR pages and PDFs) linked from the top of Help;
-          Help also closes with a click outside it. */
+          Help also closes with a click outside it.
+   v1.50.3: footer matches alardawi.com (Contact and Profiles, Criticism Theories link, "opens in a new tab" for screen readers). */
 (function () {
 'use strict';
 
@@ -118,10 +119,11 @@ const T = {
     backArrow: '←', backTeaching: 'Teaching', backTitle: 'Back to Teaching', backPath: '/pages/profile-en/teaching-en.html',
     guideLink: 'Full user guide', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
     ownerTitle: 'Assistant Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
-    ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Academic Profiles',
+    ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Contact and Profiles', newTab: '(opens in a new tab)',
     siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
                 ['Publications', '/pages/profile-en/publication-en.html'], ['Academic Activities', '/pages/profile-en/conferences-en.html'],
                 ['Teaching', '/pages/profile-en/teaching-en.html'], ['Research Tools', '/pages/profile-en/research-tools-en.html'],
+                ['Criticism Theories', '/pages/profile-en/criticism-cards-en.html'],
                 ['Training', '/pages/profile-en/training-en.html'], ['Download CV (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-en.pdf']],
     pageColor: 'Page color', tipPageColor: 'Color of the page you are typing on (also in the PDF)',
     pageColors: { white: 'White', red: 'Pink', blue: 'Sky', yellow: 'Yellow', green: 'Green' },
@@ -198,10 +200,11 @@ const T = {
     backArrow: '→', backTeaching: 'الخبرة التدريسية', backTitle: 'العودة إلى الخبرة التدريسية', backPath: '/pages/profile-ar/teaching-ar.html',
     guideLink: 'دليل المستخدم كاملاً', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
     ownerTitle: 'أستاذ مساعد في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
-    ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'الحسابات الأكاديمية',
+    ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'التواصل والحسابات', newTab: '(يُفتح في نافذة جديدة)',
     siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
                 ['النشر العلمي', '/pages/profile-ar/publication-ar.html'], ['الأنشطة الأكاديمية', '/pages/profile-ar/conferences-ar.html'],
                 ['الخبرة التدريسية', '/pages/profile-ar/teaching-ar.html'], ['أدوات البحث العلمي', '/pages/profile-ar/research-tools-ar.html'],
+                ['نظريات النقد', '/pages/profile-ar/criticism-cards-ar.html'],
                 ['التدريب', '/pages/profile-ar/training-ar.html'], ['تحميل السيرة الذاتية (PDF)', '/assets/cv/Dr-Merfat-Alardawi-CV-ar.pdf']],
     pageColor: 'لون الصفحة', tipPageColor: 'لون الصفحة التي تكتب فيها (يظهر أيضاً في PDF)',
     pageColors: { white: 'أبيض', red: 'وردي', blue: 'سماوي', yellow: 'أصفر', green: 'أخضر' },
@@ -905,7 +908,12 @@ function applyLanguage() {
   backLink.title = L.backTitle;
   document.getElementById('copyText').textContent = L.copy(new Date().getFullYear());
   document.getElementById('siteLinks').innerHTML = L.siteLinks.map(([name, path]) =>
-    `<li><a href="https://www.alardawi.com${path}" target="_blank" rel="noopener">${name}</a></li>`).join('');
+    `<li><a href="https://www.alardawi.com${path}" target="_blank" rel="noopener">${name}<span class="sr-only"> ${L.newTab}</span></a></li>`).join('');
+  // footer icons: the name stays as written in index.html; screen readers also hear that the link opens a new tab
+  document.querySelectorAll('.sf-icons a[target="_blank"]').forEach(a => {
+    a.dataset.name = a.dataset.name || a.getAttribute('aria-label');
+    a.setAttribute('aria-label', `${a.dataset.name} ${L.newTab}`);
+  });
   blocks().forEach(b => { b.dataset.ph = L.types[typeOf(b)]; applyDir(b, getText(b)); });
   // v1.50: one line at the top of Help opens the student user guide (guide/guide-en.html or guide-ar.html) in a new tab,
   // with a second link that opens the same guide as a PDF in a new tab (guide/guide-en.pdf or guide-ar.pdf);

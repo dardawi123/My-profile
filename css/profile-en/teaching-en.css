@@ -513,7 +513,7 @@ Academic Hero
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: .75rem;
   font-size: min(clamp(1.5rem, 1.0624rem + 1.8925vw, 2.6rem), calc((100vw - 90px) / 12));
   text-transform: uppercase;
@@ -614,7 +614,7 @@ Academic Highlights
 .highlight-card i {
   font-size: 2rem;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: 0.75rem;
   display: block;
 }
@@ -629,7 +629,7 @@ Academic Highlights
 .highlight-card small {
   display: block;
   color: var(--heading-color);
-  -webkit-text-stroke: 0 var(--main-color);
+  -webkit-text-stroke: 0 currentColor;
 }
 
 .main-title {
@@ -640,7 +640,7 @@ Academic Highlights
   text-align: center;
   font-family: var(--font-display);
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   font-size: clamp(2.2rem, 1.5rem + 2vw, 3.5rem);
   font-weight: 600;
   line-height: 1.2;

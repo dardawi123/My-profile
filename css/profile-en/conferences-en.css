@@ -522,7 +522,7 @@ Academic Hero
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: .75rem;
   font-size: min(clamp(1.5rem, 1.0624rem + 1.8925vw, 2.6rem), calc((100vw - 90px) / 12));
   text-transform: uppercase;
@@ -619,7 +619,7 @@ Academic Highlights
 .highlight-card i {
   font-size: 2rem;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: 0.75rem;
   display: block;
 }
@@ -634,7 +634,7 @@ Academic Highlights
 .highlight-card small {
   display: block;
   color: var(--heading-color);
-  -webkit-text-stroke: 0 var(--main-color);
+  -webkit-text-stroke: 0 currentColor;
 }
 
 .main-title {
@@ -646,7 +646,7 @@ Academic Highlights
   font-weight: 600;
   text-align: center;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   font-size: clamp(2.2rem, 1.5rem + 2vw, 3.5rem);
   line-height: 1.2;
   letter-spacing: 1px;
@@ -780,7 +780,7 @@ table td:nth-child(2) {
 #activity-heading {
   padding-bottom: 8px;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
 }
 
 /* ===========================================================================
@@ -1928,5 +1928,42 @@ html[lang="ar"] .footer-heading {
   .nav-dropdown__ext {
     font-size: 0.85em;
     margin-inline-start: 0.25em;
+  }
+}
+
+/* =====================================================================
+   ACTIVITIES OVERVIEW (December 2026)
+   Introduction card above the filter buttons. Same look as the
+   "Teaching Interests" card on the Teaching page.
+   ===================================================================== */
+.activities-intro {
+  gap: clamp(0.9rem, 0.6613rem + 1.0323vw, 1.5rem);
+}
+.container2.activities-intro h2 {
+  padding: 0;
+  color: var(--heading-color);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+.activities-intro p {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);
+  line-height: 1.7;
+  text-align: justify;
+  color: var(--text-black-color);
+  text-wrap: pretty;
+  word-spacing: -0.01em;
+}
+
+/* Phones: hyphenation, so justified lines have no wide gaps */
+@media (max-width: 600px) {
+  .activities-intro p {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 3;
+    -webkit-hyphenate-limit-lines: 2;
   }
 }

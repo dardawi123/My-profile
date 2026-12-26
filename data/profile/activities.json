@@ -136,7 +136,7 @@
       "ar": "الآثار الاجتماعية والنفسية لإدمان الإنترنت"
     },
     "description": {
-      "en": "Participated in the 1st Conference on New Media: Reality and Challenges and presented a paper entitled",
+      "en": "Participated in the 1<sup>st</sup> Conference on New Media: Reality and Challenges and presented a paper entitled",
       "ar": "المشاركة في المؤتمر الأول للإعلام الجديد: الواقع والتحديات بورقة علمية بعنوان"
     },
     "roles": ["Presenter"],
@@ -633,8 +633,8 @@
       "ar": "النقد السينمائي: أدوات وتقنيات التحليل"
     },
     "description": {
-      "en": "Presented and organised the 3<sup>rd</sup> Student Seminar on Film Criticism, titled",
-      "ar": "قدمت ونظمت الندوة الطلابية الثالثة للنقد السينمائي بعنوان"
+      "en": "Presented and organised the 1<sup>st</sup> Student Seminar on Film Criticism, titled",
+      "ar": "قدمت ونظمت السيمنار العلمي الأول للنقد السينمائي الطلابي بعنوان"
     },
     "roles": ["Presenter", "Organiser"],
     "dates": {

@@ -790,7 +790,7 @@ body.dark .multiple-text {
 .stat-card i {
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: 1rem;
   transition: transform 0.3s ease;
 }

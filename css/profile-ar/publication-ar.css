@@ -891,7 +891,8 @@ table td:nth-child(2) {
   background: var(--card-bg-color);
 }
 
-.publication-table th {
+.publication-table th,
+.table-head-copy th {
   position: sticky;
   top: calc(var(--navbar-height) + var(--sticky-height) - 2px);
   background-color: var(--main-color);
@@ -961,7 +962,9 @@ tbody tr:last-child td:last-child::after {
    element, so the buggy code path is never invoked.
    =========================================================================== */
 .publication-table th:first-child::after,
-.publication-table th:last-child::after {
+.publication-table th:last-child::after,
+.table-head-copy th:first-child::after,
+.table-head-copy th:last-child::after {
   content: "";
   position: absolute;
   top: 0;
@@ -971,12 +974,14 @@ tbody tr:last-child td:last-child::after {
   pointer-events: none;
 }
 
-.publication-table th:first-child::after {
+.publication-table th:first-child::after,
+.table-head-copy th:first-child::after {
   right: 0;
   background: radial-gradient(circle at 0% 100%, transparent 10px, var(--card-bg-color) 10px);
 }
 
-.publication-table th:last-child::after {
+.publication-table th:last-child::after,
+.table-head-copy th:last-child::after {
   left: 0;
   background: radial-gradient(circle at 100% 100%, transparent 10px, var(--card-bg-color) 10px);
 }
@@ -2188,3 +2193,27 @@ Books and Book Chapters (December 2026)
 /* Link target from Home "View books and chapters" (December 2026): stops the
    fixed menu bar covering the card heading */
 #books { scroll-margin-top: 110px; }
+
+/* =====================================================================
+   TABLE HEADER STAYS WITH THE LAST ROW (December 2026)
+   The filter bar and a copy of the table header row stick as one block.
+   js/script.js (initTableHeadCopy) measures the last visible row, so the
+   block stops there and never covers it. Without the script, the table
+   works as before.
+   ===================================================================== */
+.header-sticky.has-head-copy {
+  margin-bottom: var(--last-row, 0px);
+}
+.table-head-copy {
+  margin-top: var(--head-gap, 0px);
+}
+.has-head-copy .table-head-copy th {
+  position: relative;
+  top: auto;
+}
+.has-head-copy ~ .head-copy-target {
+  margin-top: calc(-1 * (var(--head-gap, 0px) + var(--head-height, 0px) + var(--last-row, 0px)));
+}
+.has-head-copy ~ .head-copy-target th {
+  position: static;
+}

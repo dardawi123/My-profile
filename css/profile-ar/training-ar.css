@@ -513,7 +513,7 @@ Academic Hero
 .profile-info .profile-name {
   font-family: var(--font-display);
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: .75rem;
   font-size: clamp(2rem, 1rem + 3vw, 3rem);
   font-weight: 700;
@@ -562,7 +562,7 @@ Academic Hero
   content: '';
   position: absolute;
   top: 0;
-  left: -100%;
+  left: calc(-100% - 4px); /* 4 px extra: no thin line shows at the edge */
   width: 100%;
   height: 100%;
   background-color: var(--main-color); /* Color that will fill on hover */
@@ -605,7 +605,7 @@ Academic Highlights
 .highlight-card i {
   font-size: 2rem;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   margin-bottom: 0.75rem;
   display: block;
 }
@@ -620,7 +620,7 @@ Academic Highlights
 .highlight-card small {
   display: block;
   color: var(--heading-color);
-  -webkit-text-stroke: 0 var(--main-color);
+  -webkit-text-stroke: 0 currentColor;
 }
 
 .main-title {
@@ -631,7 +631,7 @@ Academic Highlights
   font-family: var(--font-display);
   text-align: center;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   font-size: clamp(2.2rem, 1.5rem + 2vw, 3.5rem);
   font-weight: 700;
   line-height: 1.2;
@@ -654,7 +654,7 @@ Academic Highlights
 .container2 h2 {
   font-family: var(--font-display);
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
   font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
   font-weight: 700;
   line-height: 1.3;
@@ -684,7 +684,7 @@ Academic Highlights
   font-family: var(--font-display);
   font-weight: 500;
   color: var(--heading-color);
-  -webkit-text-stroke: 0.5px var(--main-color);
+  -webkit-text-stroke: 0.5px currentColor;
 }
 
 .summary-label {
@@ -1499,7 +1499,8 @@ html[lang="ar"] .footer-heading {
 .footer-links a:hover {
   opacity: 1;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.45em; /* Arabic: lower, so letters like ي do not cut the line */
+  text-decoration-skip-ink: none;
 }
 .footer-icons {
   display: flex;
@@ -1740,4 +1741,27 @@ html[lang="ar"] .footer-heading {
     font-size: 0.85em;
     margin-inline-start: 0.25em;
   }
+}
+
+/* =====================================================================
+   TRAINING OVERVIEW (December 2026)
+   Introduction card between the number cards and the course list. Same look as the
+   "Teaching Interests" card on the Teaching page.
+   ===================================================================== */
+.training-intro {
+  gap: clamp(0.9rem, 0.6613rem + 1.0323vw, 1.5rem);
+}
+.container2.training-intro h2 {
+  padding: 0;
+  color: var(--heading-color);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  -webkit-text-stroke: 0.7px currentColor;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.training-intro p {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);
+  line-height: 1.7;
+  text-align: justify;
+  color: var(--text-black-color);
 }

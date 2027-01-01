@@ -7,7 +7,8 @@
    v1.50: student user guide (guide/ folder, EN + AR pages and PDFs) linked from the top of Help;
           Help also closes with a click outside it.
    v1.50.3: footer matches alardawi.com (Contact and Profiles, Criticism Theories link, "opens in a new tab" for screen readers).
-   v1.50.4: academic title is now Associate Professor / أستاذ مشارك (footer); English footer title stays on one line at 901-1100px. */
+   v1.50.4: academic title is now Associate Professor / أستاذ مشارك (footer); English footer title stays on one line at 901-1100px.
+   v1.50.5: Home link added at the top of the footer's Explore list (EN and AR home pages). */
 (function () {
 'use strict';
 
@@ -121,7 +122,7 @@ const T = {
     guideLink: 'Full user guide', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
     ownerTitle: 'Associate Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
     ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Contact and Profiles', newTab: '(opens in a new tab)',
-    siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
+    siteLinks: [['Home', '/'], ['Biography', '/pages/profile-en/profile-en.html'],
                 ['Publications', '/pages/profile-en/publication-en.html'], ['Academic Activities', '/pages/profile-en/conferences-en.html'],
                 ['Teaching', '/pages/profile-en/teaching-en.html'], ['Research Tools', '/pages/profile-en/research-tools-en.html'],
                 ['Criticism Theories', '/pages/profile-en/criticism-cards-en.html'],
@@ -202,7 +203,7 @@ const T = {
     guideLink: 'دليل المستخدم كاملاً', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
     ownerTitle: 'أستاذ مشارك في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
     ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'التواصل والحسابات', newTab: '(يُفتح في نافذة جديدة)',
-    siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
+    siteLinks: [['الرئيسية', '/ar/'], ['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
                 ['النشر العلمي', '/pages/profile-ar/publication-ar.html'], ['الأنشطة الأكاديمية', '/pages/profile-ar/conferences-ar.html'],
                 ['الخبرة التدريسية', '/pages/profile-ar/teaching-ar.html'], ['أدوات البحث العلمي', '/pages/profile-ar/research-tools-ar.html'],
                 ['نظريات النقد', '/pages/profile-ar/criticism-cards-ar.html'],

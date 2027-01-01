@@ -1787,3 +1787,12 @@ html[lang="ar"] .footer-heading {
     grid-template-columns: minmax(max-content, 1.3fr) 1fr 1fr;
   }
 }
+
+/* ==========================================================================
+   Footer: short academic title on narrow phones (January 2027). At 368px and
+   narrower the full title needs two lines, so "Assoc. Prof. ..." shows instead.
+   ========================================================================== */
+@media (max-width: 368px) {
+  .footer-title-full { display: none; }
+  .footer-title-short[hidden] { display: block; }
+}

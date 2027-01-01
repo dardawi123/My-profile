@@ -6,7 +6,8 @@
           new scripts start with Courier New as the Arabic font.
    v1.50: student user guide (guide/ folder, EN + AR pages and PDFs) linked from the top of Help;
           Help also closes with a click outside it.
-   v1.50.3: footer matches alardawi.com (Contact and Profiles, Criticism Theories link, "opens in a new tab" for screen readers). */
+   v1.50.3: footer matches alardawi.com (Contact and Profiles, Criticism Theories link, "opens in a new tab" for screen readers).
+   v1.50.4: academic title is now Associate Professor / أستاذ مشارك (footer); English footer title stays on one line at 901-1100px. */
 (function () {
 'use strict';
 
@@ -118,7 +119,7 @@ const T = {
     siteHome: 'https://www.alardawi.com/',
     backArrow: '←', backTeaching: 'Teaching', backTitle: 'Back to Teaching', backPath: '/pages/profile-en/teaching-en.html',
     guideLink: 'Full user guide', guideTip: 'Opens the illustrated student guide in a new tab', guidePdf: 'Download PDF', guidePdfTip: 'Opens the student guide as a PDF in a new tab (to save or print it)',
-    ownerTitle: 'Assistant Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
+    ownerTitle: 'Associate Professor of Drama and Film Studies', ownerFaculty: 'Faculty of Communication and Media',
     ownerUni: 'King Abdulaziz University, Jeddah', visitors: 'Site Visitors', explore: 'Explore', profiles: 'Contact and Profiles', newTab: '(opens in a new tab)',
     siteLinks: [['Biography', '/pages/profile-en/profile-en.html'],
                 ['Publications', '/pages/profile-en/publication-en.html'], ['Academic Activities', '/pages/profile-en/conferences-en.html'],
@@ -199,7 +200,7 @@ const T = {
     siteHome: 'https://www.alardawi.com/ar/',
     backArrow: '→', backTeaching: 'الخبرة التدريسية', backTitle: 'العودة إلى الخبرة التدريسية', backPath: '/pages/profile-ar/teaching-ar.html',
     guideLink: 'دليل المستخدم كاملاً', guideTip: 'يفتح دليل الطلاب المصوّر في تبويب جديد', guidePdf: 'تحميل PDF', guidePdfTip: 'يفتح دليل الطلاب بصيغة PDF في تبويب جديد (للحفظ أو الطباعة)',
-    ownerTitle: 'أستاذ مساعد في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
+    ownerTitle: 'أستاذ مشارك في الدراما ودراسات الأفلام', ownerFaculty: 'كلية الاتصال والإعلام',
     ownerUni: 'جامعة الملك عبدالعزيز، جدة', visitors: 'زوار الموقع', explore: 'تصفّح الموقع', profiles: 'التواصل والحسابات', newTab: '(يُفتح في نافذة جديدة)',
     siteLinks: [['السيرة الذاتية', '/pages/profile-ar/profile-ar.html'],
                 ['النشر العلمي', '/pages/profile-ar/publication-ar.html'], ['الأنشطة الأكاديمية', '/pages/profile-ar/conferences-ar.html'],

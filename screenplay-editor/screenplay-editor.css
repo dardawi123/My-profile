@@ -322,6 +322,11 @@ html[lang=ar] .sf-links a:hover { text-underline-offset: 0.45em; text-decoration
   .sf-links ul { justify-items: center; } .sf-icons { justify-content: center; }
   .sf-heading { margin-inline: auto !important; }
 }
+/* v1.50.6: short English academic title on narrow phones, where the full one needs two lines (same as alardawi.com) */
+@media (max-width: 368px) {
+  html[lang=en] .sf-title-full { display: none; }
+  html[lang=en] .sf-title-short[hidden] { display: block; }
+}
 
 /* ---------- side panel: search, scenes, characters (never printed) ---------- */
 /* Sits under the toolbar on the left (right for Arabic). Wide screens: the pages move over to make room.

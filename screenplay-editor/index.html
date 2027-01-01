@@ -127,7 +127,7 @@
 <!-- Font Awesome (icons) -->
 <link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fontawesome/css/fa-subset.min.css"></noscript>
-<link rel="stylesheet" href="screenplay-editor.css?v=1.50.4">
+<link rel="stylesheet" href="screenplay-editor.css?v=1.50.6">
 </head>
 <body>
 <h1 class="sr-only">Screenplay Editor – Dr. Merfat Alardawi</h1>
@@ -342,7 +342,8 @@
   <div class="sf-main">
     <div class="sf-col sf-about">
       <p class="sf-name" data-ui="owner"></p>
-      <p data-ui="ownerTitle"></p>
+      <p class="sf-title-full" data-ui="ownerTitle"></p>
+      <p class="sf-title-short" data-ui="ownerTitleShort" hidden></p>
       <p data-ui="ownerFaculty"></p>
       <p data-ui="ownerUni"></p>
     </div>
@@ -438,7 +439,7 @@
 </dialog>
 <dialog id="helpDlg"><div id="helpBody"></div><button class="close" id="helpClose"></button></dialog>
 
-<script src="app.js?v=1.50.5"></script>
+<script src="app.js?v=1.50.6"></script>
 <script src="visitor-counter.js?v=1.36" defer></script>
 </body>
 </html>
